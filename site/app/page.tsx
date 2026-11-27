@@ -1,5 +1,6 @@
 import Gauge from '@/components/Gauge';
 import HistoryChart from '@/components/HistoryChart';
+import FactorCard from '@/components/FactorCard';
 import { V1ReportData } from '@/lib/types';
 
 // This would normally be fetched from published/latest.json
@@ -92,6 +93,98 @@ export default async function Home() {
             <p>Majors data as of {data.bts_as_of} (BTS) / {data.fred_as_of} (FRED)</p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
             <p className="mt-2 text-xs">Page generated: {formatDate(data.generated_at)} ET</p>
+          </div>
+        </section>
+        
+        {/* Factor Cards */}
+        <section className="bg-white rounded-lg shadow-sm p-6">
+          <h2 className="text-2xl font-bold mb-4">What&apos;s Driving the Scores</h2>
+          
+          {/* Majors Factors */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-3">Majors Hiring Factors</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {data.majors.components && (
+                <>
+                  <FactorCard
+                    name="BTS Year-over-Year Growth"
+                    description="Employment change vs. same month last year"
+                    score={data.majors.components.yoy || 0}
+                    weight={15}
+                    impact="medium"
+                    dataSource="BTS Schedule P-1(a)"
+                    asOf={data.bts_as_of}
+                  />
+                  <FactorCard
+                    name="BTS 3-Month Momentum"
+                    description="Employment trend over recent quarter"
+                    score={data.majors.components.mom3 || 0}
+                    weight={30}
+                    impact="high"
+                    dataSource="BTS Schedule P-1(a)"
+                    asOf={data.bts_as_of}
+                  />
+                  <FactorCard
+                    name="BLS Year-over-Year Growth"
+                    description="Industry-wide employment change vs. last year"
+                    score={data.majors.components.fyoy || 0}
+                    weight={15}
+                    impact="medium"
+                    dataSource="FRED CES4348100001"
+                    asOf={data.fred_as_of}
+                  />
+                  <FactorCard
+                    name="BLS 3-Month Momentum"
+                    description="Industry employment trend over recent quarter"
+                    score={data.majors.components.fmom3 || 0}
+                    weight={40}
+                    impact="high"
+                    dataSource="FRED CES4348100001"
+                    asOf={data.fred_as_of}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+          
+          {/* Regionals Factors */}
+          {!data.regionals.insufficient_data && (
+            <div>
+              <h3 className="text-lg font-semibold mb-3">Regional Hiring Factors</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <FactorCard
+                  name="Sign-on Bonus Index"
+                  description="Median new-hire FO and cadet bonuses across carriers"
+                  score={data.regionals.bonus_score || 0}
+                  weight={85}
+                  impact="high"
+                  dataSource={`${data.regionals.n_carriers_with_bonus} carriers`}
+                  asOf={new Date(data.regionals_fetched_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                />
+                <FactorCard
+                  name="Hiring Minimums"
+                  description="Total time and certificate requirements"
+                  score={data.regionals.minimums_score || 50}
+                  weight={15}
+                  impact="low"
+                  dataSource="Carrier recruiting pages"
+                  asOf={new Date(data.regionals_fetched_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                  experimental={true}
+                />
+              </div>
+            </div>
+          )}
+          
+          {/* Methodology note */}
+          <div className="mt-4 pt-4 border-t">
+            <h4 className="text-sm font-semibold mb-2">Where the weights come from</h4>
+            <p className="text-xs text-gray-600">
+              <strong>Majors weights</strong> (15% / 30% / 15% / 40%) were chosen by 10-year backtest 
+              to maximize correlation with major airline hiring announcements and staffing changes.
+              {' '}
+              <strong>Regionals split</strong> (85% bonuses / 15% minimums) is a judgment call: 
+              bonuses are the primary hiring signal; minimums add context but aren&apos;t backtested.
+            </p>
           </div>
         </section>
         
