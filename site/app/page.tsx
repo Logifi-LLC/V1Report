@@ -39,13 +39,22 @@ async function getData(): Promise<V1ReportData> {
       score: 0.0,
       zone: 'ice-cold',
       bonus_index_k: 15.0,
-      n_carriers: 1
+      n_carriers_with_bonus: 1,
+      n_carriers_total: 6
     },
     regional_carriers: [],
     history_12m: [],
     sources: [],
-    deliveries_placeholder: true,
-    guidance_placeholder: true
+    deliveries_tile: {
+      available: false,
+      placeholder: true,
+      reason: 'No free source available'
+    },
+    guidance_tile: {
+      available: false,
+      placeholder: true,
+      reason: 'No aggregated free source'
+    }
   };
 }
 
@@ -165,7 +174,7 @@ export default async function Home() {
                   {data.regionals.minimums_score && (
                     <div className="flex justify-between text-xs text-gray-500">
                       <dt>Minimums factor:</dt>
-                      <dd>{data.regionals.minimums_score} (weight: {(data.regionals.minimums_weight * 100).toFixed(0)}%)</dd>
+                      <dd>{data.regionals.minimums_score} (weight: {((data.regionals.minimums_weight || 0.15) * 100).toFixed(0)}%)</dd>
                     </div>
                   )}
                 </dl>
