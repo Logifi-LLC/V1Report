@@ -93,8 +93,8 @@ export function getZone(score: number): GaugeReading['zone'] {
 export function getZoneColor(zone: GaugeReading['zone']): string {
   const colors = {
     'ice-cold': '#1e3a8a',
-    'cold': '#3b82f6',
-    'neutral': '#94a3b8',
+    'cold': '#0891b2',
+    'neutral': '#64748b',
     'warm': '#f59e0b',
     'hot': '#dc2626',
   };
