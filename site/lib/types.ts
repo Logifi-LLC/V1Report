@@ -67,8 +67,14 @@ export interface V1ReportData {
   };
   guidance_tile?: {
     available: boolean;
-    placeholder: boolean;
-    reason: string;
+    items?: Array<{
+      airline: string;
+      guidance: string;
+      source_url: string;
+      date: string;
+      quarter: string;
+    }>;
+    summary?: string;
   };
 }
 

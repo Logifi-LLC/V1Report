@@ -23,15 +23,30 @@ export default function HistoryChart({ data }: HistoryChartProps) {
   const xScale = (i: number) => padding.left + (i / (data.length - 1)) * chartWidth;
   const yScale = (value: number) => padding.top + chartHeight - (value / 100) * chartHeight;
   
-  // Create path for majors
+  // Create path for majors (always has data)
   const majorsPath = data
     .map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i)} ${yScale(d.majors)}`)
     .join(' ');
   
-  // Create path for regionals
-  const regionalsPath = data
-    .map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i)} ${yScale(d.regionals)}`)
-    .join(' ');
+  // Create path for regionals with null handling (gaps in the line)
+  const regionalsSegments: string[] = [];
+  let currentSegment: string[] = [];
+  
+  data.forEach((d, i) => {
+    if (d.regionals !== null && d.regionals !== undefined) {
+      const command = currentSegment.length === 0 ? 'M' : 'L';
+      currentSegment.push(`${command} ${xScale(i)} ${yScale(d.regionals)}`);
+    } else {
+      if (currentSegment.length > 0) {
+        regionalsSegments.push(currentSegment.join(' '));
+        currentSegment = [];
+      }
+    }
+  });
+  
+  if (currentSegment.length > 0) {
+    regionalsSegments.push(currentSegment.join(' '));
+  }
   
   // Format month labels (show every 2nd month)
   const formatMonth = (dateStr: string) => {
@@ -86,21 +101,26 @@ export default function HistoryChart({ data }: HistoryChartProps) {
           strokeLinejoin="round"
         />
         
-        {/* Regionals line */}
-        <path
-          d={regionalsPath}
-          fill="none"
-          stroke="#f59e0b"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {/* Regionals line segments (with gaps for null) */}
+        {regionalsSegments.map((segment, idx) => (
+          <path
+            key={idx}
+            d={segment}
+            fill="none"
+            stroke="#f59e0b"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
         
         {/* Data points */}
         {data.map((d, i) => (
           <g key={i}>
             <circle cx={xScale(i)} cy={yScale(d.majors)} r="4" fill="#3b82f6" />
-            <circle cx={xScale(i)} cy={yScale(d.regionals)} r="4" fill="#f59e0b" />
+            {d.regionals !== null && d.regionals !== undefined && (
+              <circle cx={xScale(i)} cy={yScale(d.regionals)} r="4" fill="#f59e0b" />
+            )}
           </g>
         ))}
         

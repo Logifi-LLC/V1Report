@@ -51,9 +51,7 @@ async function getData(): Promise<V1ReportData> {
       reason: 'No free source available'
     },
     guidance_tile: {
-      available: false,
-      placeholder: true,
-      reason: 'No aggregated free source'
+      available: false
     }
   };
 }
@@ -144,6 +142,34 @@ export default async function Home() {
               )}
             </div>
             
+            {/* Industry Guidance */}
+            <div className="border rounded-lg p-4">
+              <h3 className="font-semibold text-lg mb-3">Industry Guidance</h3>
+              {data.guidance_tile?.available && data.guidance_tile.items ? (
+                <div>
+                  <p className="text-sm mb-3">{data.guidance_tile.summary}</p>
+                  <div className="space-y-2">
+                    {data.guidance_tile.items.slice(0, 2).map((item, idx) => (
+                      <div key={idx} className="text-xs">
+                        <div className="font-medium text-gray-700">{item.airline} ({item.quarter})</div>
+                        <div className="text-gray-600">{item.guidance}</div>
+                        <a 
+                          href={item.source_url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline"
+                        >
+                          Source →
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-600 italic">No recent guidance available</p>
+              )}
+            </div>
+            
             {/* Regional Hiring */}
             <div className="border rounded-lg p-4">
               <h3 className="font-semibold text-lg mb-3">Regional Hiring & Bonuses</h3>
@@ -211,22 +237,6 @@ export default async function Home() {
               )}
             </div>
             
-            {/* Airline Guidance - Placeholder */}
-            <div className="border rounded-lg p-4 bg-gray-50">
-              <h3 className="font-semibold text-lg mb-3">Airline Hiring Guidance</h3>
-              {data.guidance_tile?.placeholder ? (
-                <div>
-                  <p className="text-sm text-gray-600 italic mb-2">
-                    Placeholder: No aggregated free source
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {data.guidance_tile.reason}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-600">No data available</p>
-              )}
-            </div>
           </div>
         </section>
         

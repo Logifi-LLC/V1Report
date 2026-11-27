@@ -85,8 +85,17 @@ def score_regionals_v2(
     Returns:
         Dict with score, components, n_carriers, insufficient_data flag
     """
-    # Extract bonuses
-    bonuses = [d['bonus'] for d in bonus_data if d.get('bonus') is not None]
+    # Extract bonuses (prioritize fo_sign_on and cadet, exclude DEC)
+    bonuses = []
+    for d in bonus_data:
+        # v3 format: fo_sign_on_bonus or cadet_bonus (not dec_captain_bonus)
+        if d.get('fo_sign_on_bonus'):
+            bonuses.append(d['fo_sign_on_bonus'])
+        elif d.get('cadet_bonus'):
+            bonuses.append(d['cadet_bonus'])
+        # Fallback to old format
+        elif d.get('bonus') is not None:
+            bonuses.append(d['bonus'])
     
     # Insufficient data check
     if len(bonuses) < 3:
@@ -158,7 +167,9 @@ def load_live_regionals_json(path: Path) -> tuple:
         bonus_data.append({
             'carrier': carrier['carrier'],
             'code': carrier['code'],
-            'bonus': carrier.get('bonus')
+            'bonus': carrier.get('bonus'),  # Old format
+            'fo_sign_on_bonus': carrier.get('fo_sign_on_bonus'),  # v3
+            'cadet_bonus': carrier.get('cadet_bonus')  # v3
         })
         
         minimums_data.append({

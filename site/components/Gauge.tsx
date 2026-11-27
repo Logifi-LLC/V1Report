@@ -15,8 +15,8 @@ export default function Gauge({ title, reading, size = 240 }: GaugeProps) {
   // Handle insufficient data case
   const isInsufficientData = score === null || score === undefined;
   
-  // Calculate needle angle: 0° at left (score 0), 180° at right (score 100)
-  const angle = isInsufficientData ? 0 : (score / 100) * 180 - 90; // -90° to 90°
+  // Calculate needle angle: middle position for insufficient data
+  const angle = isInsufficientData ? 90 : (score / 100) * 180; // 0° to 180° from left
   
   const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
   const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
@@ -47,7 +47,7 @@ export default function Gauge({ title, reading, size = 240 }: GaugeProps) {
           <path
             d="M 20 100 A 80 80 0 0 1 180 100"
             fill="none"
-            stroke={`url(#gauge-gradient-${title})`}
+            stroke={isInsufficientData ? '#d1d5db' : `url(#gauge-gradient-${title})`}
             strokeWidth="20"
             strokeLinecap="round"
           />
@@ -60,18 +60,23 @@ export default function Gauge({ title, reading, size = 240 }: GaugeProps) {
           <circle cx="180" cy="100" r="2" fill="#dc2626" />
           
           {/* Needle */}
-          <g transform={`rotate(${angle + 90} 100 100)`}>
-            <line
-              x1="100"
-              y1="100"
-              x2="100"
-              y2="30"
-              stroke="#374151"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <circle cx="100" cy="100" r="6" fill="#374151" />
-          </g>
+          {!isInsufficientData && (
+            <g transform={`rotate(${angle} 100 100)`}>
+              <line
+                x1="100"
+                y1="100"
+                x2="100"
+                y2="30"
+                stroke="#374151"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <circle cx="100" cy="100" r="6" fill="#374151" />
+            </g>
+          )}
+          {isInsufficientData && (
+            <circle cx="100" cy="100" r="6" fill="#9ca3af" />
+          )}
           
           {/* Zone labels */}
           <text x="20" y="115" fontSize="8" fill="#6b7280" textAnchor="middle">0</text>

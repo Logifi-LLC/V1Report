@@ -118,6 +118,25 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
         "",
         format_carrier_table(latest_data['regional_carriers']),
         "",
+        "INDUSTRY GUIDANCE",
+        "-" * 50,
+    ])
+    
+    if latest_data.get('guidance_tile', {}).get('available'):
+        for item in latest_data['guidance_tile']['items']:
+            text_lines.extend([
+                f"{item['airline']} ({item['quarter']})",
+                f"  {item['guidance']}",
+                f"  Source: {item['source_url']}",
+                f"  Date: {item['date']}",
+                ""
+            ])
+    else:
+        text_lines.append("No guidance available")
+    
+    text_lines.extend([
+        "",
+        "",
         "=" * 80,
         "",
         "ACTIONS",

@@ -109,10 +109,20 @@ def generate_latest_json_v2(
                 'fetched_at': carrier['fetched_at']
             }
         else:
+            # Get primary bonus (FO or cadet, not DEC)
+            primary_bonus = carrier.get('fo_sign_on_bonus') or carrier.get('cadet_bonus') or carrier.get('bonus')
+            bonus_type = None
+            if carrier.get('fo_sign_on_bonus'):
+                bonus_type = 'FO Sign-on'
+            elif carrier.get('cadet_bonus'):
+                bonus_type = 'Cadet'
+            
             carrier_data = {
                 'name': carrier['carrier'],
                 'code': carrier['code'],
-                'bonus': carrier.get('bonus'),
+                'bonus': primary_bonus,
+                'bonus_type': bonus_type,
+                'dec_captain_bonus': carrier.get('dec_captain_bonus'),
                 'bonus_context': carrier.get('bonus_context', ''),
                 'minimums': carrier.get('minimums', {}),
                 'minimums_text': carrier.get('minimums_text', ''),
@@ -174,11 +184,14 @@ def generate_latest_json_v2(
         'reason': 'No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only.'
     }
     
-    # Guidance tile (placeholder - no aggregated free source)
+    # Guidance tile - sample data for Derek's approval
+    from fetch_guidance import get_sample_guidance, generate_guidance_summary
+    guidance_items = get_sample_guidance()
+    
     guidance_tile = {
-        'available': False,
-        'placeholder': True,
-        'reason': 'Airline hiring guidance is provided in quarterly earnings calls and investor presentations but not aggregated in a free public database. Would require manual extraction from SEC filings and transcripts.'
+        'available': True,
+        'items': guidance_items,
+        'summary': generate_guidance_summary(guidance_items)
     }
     
     # Build complete data structure

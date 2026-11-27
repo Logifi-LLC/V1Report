@@ -80,39 +80,59 @@ class LiveExtractionResult:
 
 
 def detect_bot_challenge(html: str, text: str) -> bool:
-    """Detect if page is a bot challenge/block page."""
-    bot_indicators = [
-        'cloudflare',
-        'just a moment',
-        'checking your browser',
-        'captcha',
-        'access denied',
-        'blocked',
-        'ddos protection',
-        'security check'
+    """Detect if page is a bot challenge/block page - judge by expected content presence."""
+    lower_text = text.lower()
+    
+    # Check for actual pilot/aviation content
+    pilot_indicators = [
+        'pilot', 'captain', 'first officer', 'aviation', 
+        'airline', 'flight', 'training', 'bonus', 'hiring'
     ]
     
-    lower_text = text.lower()
-    lower_html = html.lower()
+    has_pilot_content = any(ind in lower_text for ind in pilot_indicators)
     
-    for indicator in bot_indicators:
-        if indicator in lower_text or indicator in lower_html:
+    # Only flag as blocked if BOTH conditions are true:
+    # 1. No pilot content AND
+    # 2. Has block indicators
+    if not has_pilot_content:
+        block_indicators = [
+            'just a moment',
+            'checking your browser',
+            'access denied',
+            'ddos protection'
+        ]
+        
+        for indicator in block_indicators:
+            if indicator in lower_text:
+                return True
+        
+        # Very small page (< 1KB) with no pilot content
+        if len(html) < 1000:
             return True
-    
-    # Very small page (< 1KB) might be a redirect or block
-    if len(html) < 1000 and 'pilot' not in lower_text:
-        return True
     
     return False
 
 
-def classify_bonus(amount: float, context: str) -> str:
+def classify_bonus(amount: float, context: str, full_text: str = '') -> str:
     """Classify bonus type from context."""
     ctx_lower = context.lower()
+    full_lower = full_text.lower()
     
-    # DEC captain
-    if any(x in ctx_lower for x in ['direct entry captain', 'dec', 'experienced captain', 'type rated']):
+    # Check wider context for DEC indicators
+    wide_context = ctx_lower + ' ' + full_lower
+    
+    # DEC captain - check for explicit terms (even partial)
+    if any(x in ctx_lower for x in ['direct-entry captain', 'direct entry captain', 'dec captain', 'experienced captain', 'type rated']):
         return 'dec_captain'
+    
+    # DEC - check abbreviations and URL patterns
+    if any(x in wide_context for x in ['dec-referral', '/dec', ' dec ']):
+        return 'dec_captain'
+    
+    # DEC captain - high amount heuristic
+    if amount >= 90000:  # $90k+ very likely DEC
+        if any(x in wide_context for x in ['captain', 'entry captain', 'direct entry', 'experienced']):
+            return 'dec_captain'
     
     # Cadet
     if 'cadet' in ctx_lower:
@@ -122,8 +142,12 @@ def classify_bonus(amount: float, context: str) -> str:
     if 'retention' in ctx_lower:
         return 'retention'
     
-    # First officer sign-on (default)
-    if any(x in ctx_lower for x in ['first officer', 'fo ', 'sign on', 'sign-on', 'hiring bonus']):
+    # First officer sign-on (explicit FO or lower amounts with new hire)
+    if any(x in ctx_lower for x in ['first officer', 'fo ']):
+        return 'fo_sign_on'
+    
+    # New hire with moderate amounts
+    if 'new hire' in ctx_lower and amount < 60000:
         return 'fo_sign_on'
     
     return 'unknown'
@@ -243,7 +267,9 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
         # Extract bonuses with classification
         amounts = extract_amounts_classified(text)
         if amounts:
-            for amt, ctx, bonus_type in amounts:
+            for amt, ctx, initial_type in amounts:
+                # Re-classify with full text context
+                bonus_type = classify_bonus(amt, ctx, text)
                 result.bonuses.append(BonusExtraction(amt, bonus_type, ctx))
                 
                 # Classify into buckets
@@ -332,7 +358,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
         'endeavor': {
             'name': 'Endeavor Air',
             'code': '9E',
-            'url': 'https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html',
+            'url': 'https://www.endeavorair.com/pilots',  # Compensation URL is broken (S3 access denied)
             'fetch_mode': 'playwright',
             'crawl_delay': 0
         },

@@ -1,52 +1,74 @@
 {
-  "generated_at": "2026-11-27T20:56:00.181969",
+  "generated_at": "2026-11-27T21:36:59.980830",
+  "snapshot_dir": "/workspace/data/snapshots/regionals_20261127_213626",
   "carriers": {
     "endeavor": {
       "carrier": "Endeavor Air",
       "code": "9E",
-      "fetched_at": "2026-11-27T20:55:28.747786",
+      "fetched_at": "2026-11-27T21:36:26.194406",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
       "fetch_error": null,
-      "bonus": null,
-      "bonus_context": "",
+      "failure_reason": "No extractable data found in 41252 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
-      "url": "https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html",
-      "html_size": 3440,
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ],
-      "confidence": "low"
+      "url": "https://www.endeavorair.com/pilots",
+      "html_size": 41252,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/endeavor/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_213626/endeavor/page.png",
+      "excerpts": [],
+      "confidence": "failed"
     },
     "envoy": {
       "carrier": "Envoy Air",
       "code": "MQ",
-      "fetched_at": "2026-11-27T20:55:32.238591",
+      "fetched_at": "2026-11-27T21:36:31.076550",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
       "fetch_error": null,
-      "bonus": null,
-      "bonus_context": "",
+      "failure_reason": "No extractable data found in 298 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
       "url": "https://www.envoyair.com/pilots",
-      "html_size": 300,
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ],
-      "confidence": "low"
+      "html_size": 298,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/envoy/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_213626/envoy/page.png",
+      "excerpts": [],
+      "confidence": "failed"
     },
     "piedmont": {
       "carrier": "Piedmont Airlines",
       "code": "PT",
-      "fetched_at": "2026-11-27T20:55:35.209233",
+      "fetched_at": "2026-11-27T21:36:34.099440",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
       "fetch_error": null,
-      "bonus": null,
-      "bonus_context": "",
+      "failure_reason": null,
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": 4500.0,
+      "dec_captain_bonus": null,
+      "bonuses": [
+        {
+          "amount": 4500.0,
+          "type": "cadet",
+          "context": "   Cadet Program Looking to start your pilot career? Join Piedmont\u2019s pilot Cadet Program, receive a "
+        }
+      ],
       "minimums": {
         "total_time": 500,
         "certificate": "ATP"
@@ -59,70 +81,110 @@
       },
       "url": "https://piedmont-airlines.com/pilots/",
       "html_size": 72566,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/piedmont/page.html",
+      "screenshot_path": null,
       "excerpts": [
-        "Minimums: 500 TT, ATP"
+        "Cadet: $4,500",
+        "Minimums: 500 TT, ATP",
+        "Pay: {'captain': 165.0, 'first_officer': 102.0}"
       ],
-      "confidence": "low"
+      "confidence": "medium"
     },
     "mesa": {
       "carrier": "Mesa Airlines",
       "code": "YV",
-      "fetched_at": "2026-11-27T20:55:47.305665",
+      "fetched_at": "2026-11-27T21:36:46.251917",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
       "fetch_error": null,
-      "bonus": 110000.0,
-      "bonus_context": "\n\n\n\n    Apply Here\n  \n\n\n\n\nDirect-Entry Captain Program\n\n\n\n\n\n$110,000 sign on bonus paid at completion of trainingUnlimited longe",
+      "failure_reason": null,
+      "fo_sign_on_bonus": 40000.0,
+      "cadet_bonus": null,
+      "dec_captain_bonus": 110000.0,
+      "bonuses": [
+        {
+          "amount": 110000.0,
+          "type": "dec_captain",
+          "context": "irect-Entry Captain Referral Program            Apply Here        Direct-Entry Captain Program      "
+        },
+        {
+          "amount": 40000.0,
+          "type": "fo_sign_on",
+          "context": "re        Near-Entry Captain Program      New hire to Mesa750+ hours towards 121 upgrade eligibility"
+        }
+      ],
       "minimums": {
         "certificate": "ATP"
       },
       "minimums_text": "ATP",
       "class_dates": [],
-      "pay_rates": {},
+      "pay_rates": {
+        "first_officer": 75.0
+      },
       "url": "https://www.mesa-air.com/home-1",
-      "html_size": 495244,
+      "html_size": 495242,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/mesa/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_213626/mesa/page.png",
       "excerpts": [
-        "Bonus: $110,000",
-        "Minimums: ATP"
+        "FO Sign-on: $40,000",
+        "DEC Captain: $110,000",
+        "Minimums: ATP",
+        "Pay: {'first_officer': 75.0}"
       ],
-      "confidence": "medium"
+      "confidence": "high"
     },
     "psa": {
       "carrier": "PSA Airlines",
       "code": "OH",
-      "fetched_at": "2026-11-27T20:55:52.161848",
+      "fetched_at": "2026-11-27T21:36:51.713579",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
       "fetch_error": null,
-      "bonus": null,
-      "bonus_context": "",
+      "failure_reason": "No extractable data found in 308 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
       "url": "https://psaairlines.com/first-officers/",
       "html_size": 308,
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ],
-      "confidence": "low"
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/psa/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_213626/psa/page.png",
+      "excerpts": [],
+      "confidence": "failed"
     },
     "republic": {
       "carrier": "Republic Airways",
       "code": "YX",
-      "fetched_at": "2026-11-27T20:55:55.158849",
+      "fetched_at": "2026-11-27T21:36:54.701601",
       "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
       "fetch_error": null,
-      "bonus": null,
-      "bonus_context": "",
+      "failure_reason": null,
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {},
+      "pay_rates": {
+        "captain": 93.65
+      },
       "url": "https://careers.rjet.com/airline-careers/pilot/",
-      "html_size": 561147,
+      "html_size": 561160,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_213626/republic/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_213626/republic/page.png",
       "excerpts": [
-        "No bonus/minimums/dates found"
+        "Pay: {'captain': 93.65}"
       ],
-      "confidence": "low"
+      "confidence": "failed"
     }
   }
 }

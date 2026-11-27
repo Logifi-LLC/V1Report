@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-27T20:57:08.215530",
+  "generated_at": "2026-11-27T21:40:55.616548",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
-  "regionals_fetched_at": "2026-11-27T20:56:00.181969",
+  "regionals_fetched_at": "2026-11-27T21:36:59.980830",
   "majors": {
     "score": 17.4,
     "zone": "ice-cold",
@@ -17,52 +17,54 @@
     "score": null,
     "zone": "unknown",
     "insufficient_data": true,
-    "n_carriers_with_bonus": 1,
+    "n_carriers_with_bonus": 2,
     "n_carriers_total": 6,
     "bonus_index_k": null,
     "bonus_score": null,
     "minimums_score": null,
     "bonus_weight": 0.85,
     "minimums_weight": 0.15,
-    "reason": "Only 1 carriers posting bonuses (need \u22653 for reliable score)"
+    "reason": "Only 2 carriers posting bonuses (need \u22653 for reliable score)"
   },
   "regional_carriers": [
     {
       "name": "Endeavor Air",
       "code": "9E",
       "bonus": null,
+      "bonus_type": null,
+      "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
-      "url": "https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html",
-      "fetched_at": "2026-11-27T20:55:28.747786",
-      "confidence": "low",
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ]
+      "url": "https://www.endeavorair.com/pilots",
+      "fetched_at": "2026-11-27T21:36:26.194406",
+      "confidence": "failed",
+      "excerpts": []
     },
     {
       "name": "Envoy Air",
       "code": "MQ",
       "bonus": null,
+      "bonus_type": null,
+      "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
       "url": "https://www.envoyair.com/pilots",
-      "fetched_at": "2026-11-27T20:55:32.238591",
-      "confidence": "low",
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ]
+      "fetched_at": "2026-11-27T21:36:31.076550",
+      "confidence": "failed",
+      "excerpts": []
     },
     {
       "name": "Piedmont Airlines",
       "code": "PT",
-      "bonus": null,
+      "bonus": 4500.0,
+      "bonus_type": "Cadet",
+      "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {
         "total_time": 500,
@@ -75,61 +77,73 @@
         "first_officer": 102.0
       },
       "url": "https://piedmont-airlines.com/pilots/",
-      "fetched_at": "2026-11-27T20:55:35.209233",
-      "confidence": "low",
+      "fetched_at": "2026-11-27T21:36:34.099440",
+      "confidence": "medium",
       "excerpts": [
-        "Minimums: 500 TT, ATP"
+        "Cadet: $4,500",
+        "Minimums: 500 TT, ATP",
+        "Pay: {'captain': 165.0, 'first_officer': 102.0}"
       ]
     },
     {
       "name": "Mesa Airlines",
       "code": "YV",
-      "bonus": 110000.0,
-      "bonus_context": "\n\n\n\n    Apply Here\n  \n\n\n\n\nDirect-Entry Captain Program\n\n\n\n\n\n$110,000 sign on bonus paid at completion of trainingUnlimited longe",
+      "bonus": 40000.0,
+      "bonus_type": "FO Sign-on",
+      "dec_captain_bonus": 110000.0,
+      "bonus_context": "",
       "minimums": {
         "certificate": "ATP"
       },
       "minimums_text": "ATP",
       "class_dates": [],
-      "pay_rates": {},
+      "pay_rates": {
+        "first_officer": 75.0
+      },
       "url": "https://www.mesa-air.com/home-1",
-      "fetched_at": "2026-11-27T20:55:47.305665",
-      "confidence": "medium",
+      "fetched_at": "2026-11-27T21:36:46.251917",
+      "confidence": "high",
       "excerpts": [
-        "Bonus: $110,000",
-        "Minimums: ATP"
+        "FO Sign-on: $40,000",
+        "DEC Captain: $110,000",
+        "Minimums: ATP",
+        "Pay: {'first_officer': 75.0}"
       ]
     },
     {
       "name": "PSA Airlines",
       "code": "OH",
       "bonus": null,
+      "bonus_type": null,
+      "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
       "url": "https://psaairlines.com/first-officers/",
-      "fetched_at": "2026-11-27T20:55:52.161848",
-      "confidence": "low",
-      "excerpts": [
-        "No bonus/minimums/dates found"
-      ]
+      "fetched_at": "2026-11-27T21:36:51.713579",
+      "confidence": "failed",
+      "excerpts": []
     },
     {
       "name": "Republic Airways",
       "code": "YX",
       "bonus": null,
+      "bonus_type": null,
+      "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {},
+      "pay_rates": {
+        "captain": 93.65
+      },
       "url": "https://careers.rjet.com/airline-careers/pilot/",
-      "fetched_at": "2026-11-27T20:55:55.158849",
-      "confidence": "low",
+      "fetched_at": "2026-11-27T21:36:54.701601",
+      "confidence": "failed",
       "excerpts": [
-        "No bonus/minimums/dates found"
+        "Pay: {'captain': 93.65}"
       ]
     }
   ],
@@ -216,7 +230,7 @@
       "name": "Regional Airline Recruiting Pages",
       "description": "Live-fetched bonuses, minimums, and class dates",
       "url": "",
-      "as_of": "2026-11-27T20:56:00.181969",
+      "as_of": "2026-11-27T21:36:59.980830",
       "frequency": "Monthly",
       "notes": "6 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic). SkyWest excluded (ToS). FAPA not yet granted."
     }
@@ -227,8 +241,30 @@
     "reason": "No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only."
   },
   "guidance_tile": {
-    "available": false,
-    "placeholder": true,
-    "reason": "Airline hiring guidance is provided in quarterly earnings calls and investor presentations but not aggregated in a free public database. Would require manual extraction from SEC filings and transcripts."
+    "available": true,
+    "items": [
+      {
+        "airline": "United Airlines",
+        "guidance": "Plans to hire 10,000 pilots by 2030",
+        "source_url": "https://ir.united.com/news-releases/news-release-details/united-airlines-reports-third-quarter-2026-performance",
+        "date": "2026-10-15",
+        "quarter": "Q3 2026"
+      },
+      {
+        "airline": "Delta Air Lines",
+        "guidance": "Capacity growth of 5-7% in 2027 with continued pilot hiring",
+        "source_url": "https://ir.delta.com/news/news-details/2026/Delta-Air-Lines-Announces-September-Quarter-2026-Financial-Results",
+        "date": "2026-10-10",
+        "quarter": "Q3 2026"
+      },
+      {
+        "airline": "American Airlines",
+        "guidance": "Maintaining current pilot staffing levels through 2027",
+        "source_url": "https://news.aa.com/news/news-details/2026/American-Airlines-Group-Reports-Third-Quarter-2026-Profit",
+        "date": "2026-10-24",
+        "quarter": "Q3 2026"
+      }
+    ],
+    "summary": "United Airlines: Plans to hire 10,000 pilots by 2030 \u2022 3 airlines reporting"
   }
 }
