@@ -15,21 +15,34 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   // Handle insufficient data case
   const isInsufficientData = score === null || score === undefined;
   
-  // Fix needle angle calculation:
+  // Needle angle calculation:
   // Score 0 = -90° (left), Score 50 = 0° (up), Score 100 = +90° (right)
-  // The needle starts vertical (pointing up) at rotation 0°
-  // We need: 0 score → -90°, 50 score → 0°, 100 score → +90°
   const needleAngle = isInsufficientData ? 0 : ((score / 100) * 180) - 90;
-  
-  // Unit test the angle calculation
-  // score=0: (0/100)*180-90 = -90° ✓ (left)
-  // score=17: (17/100)*180-90 = -59.4° ✓ (left of center)
-  // score=50: (50/100)*180-90 = 0° ✓ (straight up)
-  // score=83: (83/100)*180-90 = 59.4° ✓ (right of center)
-  // score=100: (100/100)*180-90 = 90° ✓ (right)
   
   const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
   const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
+  
+  // Calculate zone label positions at angular midpoints
+  // Ice Cold: 0-20 → midpoint 10 → -72° from vertical
+  // Cold: 20-40 → midpoint 30 → -36°
+  // Neutral: 40-60 → midpoint 50 → 0°
+  // Warm: 60-80 → midpoint 70 → +36°
+  // Hot: 80-100 → midpoint 90 → +72°
+  const zoneLabelPositions = [
+    { score: 10, angle: -72, label: 'Ice Cold', color: '#1e3a8a' },
+    { score: 30, angle: -36, label: 'Cold', color: '#0891b2' },
+    { score: 50, angle: 0, label: 'Neutral', color: '#64748b' },
+    { score: 70, angle: 36, label: 'Warm', color: '#f59e0b' },
+    { score: 90, angle: 72, label: 'Hot', color: '#dc2626' },
+  ].map(({ score, angle, label, color }) => {
+    const rad = (angle * Math.PI) / 180;
+    const r = 95; // Label radius
+    const cx = 100;
+    const cy = 105;
+    const x = cx + r * Math.cos(rad);
+    const y = cy + r * Math.sin(rad);
+    return { x, y, label, color };
+  });
   
   return (
     <div className="flex flex-col items-center">
@@ -37,15 +50,15 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
         {title}
       </h2>
       
-      <div className="relative" style={{ width: size, height: size / 2 + 60 }}>
+      <div className="relative" style={{ width: size, height: size / 2 + 80 }}>
         {/* SVG gauge - Premium Fear & Greed style */}
         <svg
-          viewBox="0 0 200 130"
+          viewBox="0 0 200 150"
           className="w-full h-auto"
           style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))' }}
         >
           <defs>
-            {/* Smooth gradient: Blue → Teal → Amber → Red */}
+            {/* Smooth gradient: Blue → Teal → Amber → Red - ALWAYS defined */}
             <linearGradient id={`premium-gradient-${title}`} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#1e3a8a" />      {/* Ice Cold - Deep Blue */}
               <stop offset="10%" stopColor="#0891b2" />     {/* Cold - Cyan */}
@@ -82,7 +95,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             opacity="0.3"
           />
           
-          {/* Main gradient arc */}
+          {/* Main gradient arc - GREY ONLY when isInsufficientData is true */}
           <path
             d="M 15 105 A 85 85 0 0 1 185 105"
             fill="none"
@@ -92,7 +105,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             opacity={isInsufficientData ? 0.5 : 1}
           />
           
-          {/* Subtle tick marks at zone boundaries */}
+          {/* Tick marks at zone boundaries: 0, 20, 40, 60, 80, 100 */}
           {[0, 20, 40, 60, 80, 100].map((tickScore) => {
             const tickAngle = ((tickScore / 100) * 180) - 90;
             const tickRad = (tickAngle * Math.PI) / 180;
@@ -119,36 +132,34 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             );
           })}
           
-          {/* Zone labels */}
-          <text x="15" y="122" fontSize="9" fill="#1e3a8a" textAnchor="start" fontWeight="600">
-            Ice Cold
-          </text>
-          <text x="47" y="65" fontSize="9" fill="#0891b2" textAnchor="middle" fontWeight="600">
-            Cold
-          </text>
-          <text x="100" y="38" fontSize="9" fill="#64748b" textAnchor="middle" fontWeight="600">
-            Neutral
-          </text>
-          <text x="153" y="65" fontSize="9" fill="#f59e0b" textAnchor="middle" fontWeight="600">
-            Warm
-          </text>
-          <text x="185" y="122" fontSize="9" fill="#dc2626" textAnchor="end" fontWeight="600">
-            Hot
-          </text>
+          {/* Zone labels at angular midpoints */}
+          {zoneLabelPositions.map((pos, i) => (
+            <text
+              key={i}
+              x={pos.x}
+              y={pos.y}
+              fontSize="9"
+              fill={pos.color}
+              textAnchor="middle"
+              fontWeight="600"
+            >
+              {pos.label}
+            </text>
+          ))}
           
-          {/* Premium needle with shadow */}
+          {/* Premium needle with shadow - SHORTENED to end at arc (radius 85) */}
           {!isInsufficientData && (
             <g transform={`rotate(${needleAngle} 100 105)`} filter={`url(#glow-${title})`}>
               {/* Needle shadow */}
               <path
-                d="M 97 105 L 100 32 L 103 105 Z"
+                d="M 97 105 L 100 20 L 103 105 Z"
                 fill="#000000"
                 opacity="0.15"
                 transform="translate(2, 2)"
               />
-              {/* Needle body */}
+              {/* Needle body - tip at y=20 (85 pixels from center at y=105) */}
               <path
-                d="M 97 105 L 100 32 L 103 105 Z"
+                d="M 97 105 L 100 20 L 103 105 Z"
                 fill={`url(#needle-gradient-${title})`}
                 stroke="#1f2937"
                 strokeWidth="1"
@@ -166,7 +177,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           )}
         </svg>
         
-        {/* Big score number and zone label */}
+        {/* Big score number and zone label - MOVED BELOW the arc/hub */}
         <div className="absolute bottom-0 left-0 right-0 text-center pb-2">
           {isInsufficientData ? (
             <>
@@ -178,7 +189,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           ) : (
             <>
               <div 
-                className="text-6xl font-bold tabular-nums"
+                className="text-5xl font-bold tabular-nums"
                 style={{ 
                   color,
                   textShadow: '0 2px 4px rgba(0,0,0,0.1)'
@@ -187,7 +198,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
                 {Math.round(score)}
               </div>
               <div 
-                className="text-base font-bold mt-1 uppercase tracking-wider"
+                className="text-sm font-bold mt-1 uppercase tracking-wider"
                 style={{ color }}
               >
                 {label}
