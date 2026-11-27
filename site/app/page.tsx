@@ -203,9 +203,10 @@ export default async function Home() {
               <strong>Majors weights</strong> (15% / 30% / 15% / 40%) were chosen by 10-year backtest 
               to maximize correlation with major airline hiring announcements and staffing changes.
               {' '}
-              <strong>Regionals weights</strong> (30% YoY / 70% 3-mo momentum) with bonus overlay is loosely backtested: 
-              BTS headcount tracks known cycles (2020 freeze, 2022 shortage, 2024 slowdown); 
-              bonus boost is new and adds 0-20 points when bonuses are high.
+              <strong>Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
+              (30% / 70% weights) plus bonus overlay. Constant-panel excludes shutdowns from comparisons 
+              (ExpressJet Aug 2022: pilots moved to other carriers, not hiring freeze). 
+              Bonus boost adds 0-20 points when bonuses are high.
             </p>
           </div>
         </section>

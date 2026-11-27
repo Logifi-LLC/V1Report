@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T22:11:18.286915",
+  "generated_at": "2026-11-27T22:36:21.362835",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
@@ -14,19 +14,19 @@
     }
   },
   "regionals": {
-    "score": 13.971074380165287,
-    "zone": "ice-cold",
-    "base_score": 13.471074380165287,
+    "score": 58.987394957983184,
+    "zone": "neutral",
+    "base_score": 58.487394957983184,
     "bonus_boost": 0.5,
-    "yoy": 0.8724488450833734,
-    "mom3": -0.9169306679834368,
-    "yoy_pct": 25.6198347107438,
-    "mom3_pct": 8.264462809917356,
+    "yoy": 5.395622178690052,
+    "mom3": 0.8184087406053697,
+    "yoy_pct": 77.3109243697479,
+    "mom3_pct": 50.42016806722689,
     "yoy_weight": 0.3,
     "mom3_weight": 0.7,
     "bonus_index_k": 5.0,
     "n_carriers_with_bonus": 3,
-    "empfte": 535667.0
+    "empfte": 49498.0
   },
   "regional_carriers": [
     {

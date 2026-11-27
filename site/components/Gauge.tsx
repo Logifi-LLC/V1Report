@@ -46,7 +46,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
     // Convert needle angle to SVG angle (subtract 90° because SVG 0° is right, not up)
     const svgAngle = needleAngle - 90;
     const rad = (svgAngle * Math.PI) / 180;
-    const r = 92; // Label radius (pulled inward from 95 to avoid clipping)
+    const r = 108; // Label radius OUTSIDE arc (arc r=85 + stroke/2=10 = 95, labels at 108 for clear gap)
     const cx = 115; // Shifted right to center in wider viewBox
     const cy = 105;
     const x = cx + r * Math.cos(rad);
