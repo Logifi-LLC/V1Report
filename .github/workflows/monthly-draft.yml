@@ -1,0 +1,87 @@
+name: Monthly Draft
+
+on:
+  schedule:
+    # 1st of month at 10 AM ET (3 PM UTC)
+    - cron: '0 15 1 * *'
+    # 7th of month at 10 AM ET (after BLS Employment Situation)
+    - cron: '0 15 7 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (log email, do not send)'
+        required: false
+        default: 'true'
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy requests beautifulsoup4 lxml pyyaml resend playwright
+        playwright install chromium
+    
+    - name: Fetch BTS P-1(a)
+      env:
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      run: |
+        python pipeline/fetch_bts.py || echo "BTS fetch failed - will use latest historical"
+    
+    - name: Fetch FRED
+      env:
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      run: |
+        python pipeline/fetch_fred.py "$FRED_API_KEY" || echo "FRED fetch failed - will use latest historical"
+    
+    - name: Fetch regional pages
+      run: |
+        python pipeline/fetch_regionals.py --playwright || echo "Regional fetch failed - will use latest historical"
+    
+    - name: Score and draft
+      run: |
+        # This would call a draft generation script
+        # For now, just regenerate latest.json
+        python pipeline/publish_data.py
+    
+    - name: Send approval email
+      env:
+        RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'v1report@logifi.io' }}
+        V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
+        APPROVAL_SECRET: ${{ secrets.APPROVAL_SECRET }}
+        DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+      run: |
+        if [ "$DRY_RUN" = "true" ]; then
+          echo "DRY RUN MODE - Email would be sent to $V1_TO_EMAIL"
+          echo "Subject: V1 Report draft - $(date +%B\ %Y) - needs your OK"
+          echo ""
+          echo "Derek,"
+          echo ""
+          echo "New V1 Report draft is ready for your review."
+          echo ""
+          cat site/public/data/latest.json | head -30
+          echo ""
+          echo "[Approve link would be here]"
+        else
+          echo "Live email send not implemented yet - use dry run"
+          exit 1
+        fi
+    
+    - name: Save draft artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: monthly-draft-${{ github.run_number }}
+        path: |
+          site/public/data/latest.json
+          data/snapshots/
+        retention-days: 30

@@ -1,0 +1,147 @@
+# Regional airline recruiting page sources
+# Each carrier specifies fetch mode, URLs, and special handling
+
+carriers:
+  endeavor:
+    name: Endeavor Air
+    code: 9E
+    fetch_mode: http  # Static HTML pages work with curl
+    urls:
+      landing: https://www.endeavorair.com/pilots
+      compensation: https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html
+      qualifications: https://www.endeavorair.com/careers/pilots/Qualifications.html
+    notes: |
+      Compensation page has pay rates in HTML. No traditional sign-on bonus seen.
+      Qualifications page has hour minimums in an IMAGE, needs Playwright snapshot.
+      robots.txt returned S3 AccessDenied (not a disallow).
+    crawl_delay: 0
+    extract:
+      - type: pay_rate
+        selector: text
+      - type: minimums
+        selector: image_ocr_placeholder
+  
+  envoy:
+    name: Envoy Air
+    code: MQ
+    fetch_mode: playwright  # Akamai 403 on plain curl
+    urls:
+      landing: https://www.envoyair.com/pilots
+    notes: |
+      WordPress site behind Akamai. Plain curl gets 403.
+      Mentions 50% Pilot Supply premium, captain pay rates.
+      ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
+    crawl_delay: 0
+    tos_restricted: true
+    extract:
+      - type: pay_rate
+        selector: text
+      - type: bonus
+        selector: text
+      - type: minimums
+        selector: text
+  
+  piedmont:
+    name: Piedmont Airlines
+    code: PT
+    fetch_mode: http  # Static HTML, curl works
+    urls:
+      landing: https://piedmont-airlines.com/pilots/
+    notes: |
+      WordPress site. Static HTML with FO/captain pay, cadet program $4,500 bonus.
+      Cadet bonus is NOT the same as FO sign-on - parsers must label program.
+      robots.txt: User-agent * allowed, Crawl-delay 10.
+    crawl_delay: 10
+    extract:
+      - type: pay_rate
+        selector: text
+      - type: bonus
+        selector: text
+        context: cadet
+      - type: minimums
+        selector: text
+  
+  mesa:
+    name: Mesa Airlines
+    code: YV
+    fetch_mode: playwright  # Squarespace hydrates in client
+    urls:
+      landing: https://www.mesa-air.com/home-1  # Careers page (confirm in production)
+    notes: |
+      Squarespace site. Raw HTML does not contain bonus/pay - client hydration required.
+      Shows $110k DEC sign-on, $40k near-entry bonus, pay rates.
+      robots.txt is standard Squarespace (blocks /api/, ?format=json, AI bots).
+    crawl_delay: 0
+    extract:
+      - type: bonus
+        selector: text
+      - type: pay_rate
+        selector: text
+  
+  psa:
+    name: PSA Airlines
+    code: OH
+    fetch_mode: playwright  # Akamai 403 on plain curl
+    urls:
+      landing: https://psaairlines.com/first-officers/
+    notes: |
+      WordPress behind Akamai. Plain curl gets 403.
+      Shows FO/captain pay, "$100,000 in bonuses" for experienced captains.
+      ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
+    crawl_delay: 0
+    tos_restricted: true
+    extract:
+      - type: pay_rate
+        selector: text
+      - type: bonus
+        selector: text
+      - type: minimums
+        selector: text
+  
+  republic:
+    name: Republic Airways
+    code: YX
+    fetch_mode: playwright  # React app, client-rendered
+    urls:
+      landing: https://careers.rjet.com/airline-careers/pilot/
+      posting: https://careers.rjet.com/jobs/jr-005024/commercial-airline-pilot-first-officer/
+    notes: |
+      Phenom/React app. Large JS bundle, client-rendered.
+      FO posting lists FAA/company minimums in general terms.
+      No posted sign-on bonus seen (webpack "$20" false positives).
+      robots.txt allows / (disallows search query strings).
+      DISCLOSURE REQUIRED: Derek flies for Republic - always include in table even if "none posted".
+    crawl_delay: 0
+    disclosure_required: true
+    extract:
+      - type: minimums
+        selector: text
+      - type: bonus
+        selector: text
+
+excluded:
+  skywest:
+    name: SkyWest Airlines
+    code: OO
+    reason: |
+      Terms of Use (Jan 2024) prohibit: compiling database/directory, manual monitoring/copying,
+      data mining, robots, similar extraction tools without written permission.
+      robots.txt sets Content-Signal: ai-train=no, use=reference.
+      DO NOT SCRAPE. Link on sources page only (no extracted figures).
+    urls:
+      landing: https://skywest.com/skywest-airline-jobs/career-guides/pilot-jobs/
+
+  fapa:
+    name: FAPA
+    reason: |
+      Not yet granted permission. Empty slot for later.
+      Do not scrape FAPA or systematically collect their data.
+    urls:
+      landing: https://fapa.aero/
+
+  vectors_to_hired:
+    name: Vectors To Hired
+    reason: |
+      Not allowed. Do not scrape.
+    urls:
+      landing: https://www.vectorstohired.com/

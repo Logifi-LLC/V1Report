@@ -1,0 +1,65 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      approval_token:
+        description: 'Approval token (from email link)'
+        required: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Verify approval token
+      if: github.event.inputs.approval_token != ''
+      env:
+        APPROVAL_SECRET: ${{ secrets.APPROVAL_SECRET }}
+        APPROVAL_TOKEN: ${{ github.event.inputs.approval_token }}
+      run: |
+        # TODO: Verify HMAC signature
+        echo "Approval token verification not implemented yet"
+        echo "Manual workflow_dispatch assumed to be Derek's approval"
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy
+    
+    - name: Publish data
+      run: |
+        # Regenerate latest.json (in production, this would copy from drafts/)
+        python pipeline/publish_data.py
+        
+        # Copy to data/published for history
+        mkdir -p data/published
+        cp site/public/data/latest.json data/published/$(date +%Y-%m).json
+    
+    - name: Commit and push
+      run: |
+        git config user.name "V1 Report Bot"
+        git config user.email "v1report@logifi.io"
+        
+        git add site/public/data/latest.json data/published/
+        
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "Publish V1 Report for $(date +%B\ %Y)"
+          git push
+        fi
+    
+    - name: Trigger Vercel deployment
+      run: |
+        echo "Vercel auto-deploys on push to main"
+        echo "Site will be live at v1report.vercel.app in ~2 minutes"

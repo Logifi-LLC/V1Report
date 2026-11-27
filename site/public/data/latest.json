@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-11-27T20:42:16.979202",
+  "bts_as_of": "2026-09",
+  "fred_as_of": "2026-10",
+  "regionals_fetched_at": "2026-10-01T00:00:00",
+  "majors": {
+    "score": 17.4,
+    "zone": "ice-cold",
+    "components": {
+      "yoy": 47.9,
+      "mom3": 15.1,
+      "fyoy": 15.1,
+      "fmom3": 8.4
+    }
+  },
+  "regionals": {
+    "score": 0.0,
+    "zone": "ice-cold",
+    "bonus_index_k": 15.0,
+    "n_carriers": 1
+  },
+  "regional_carriers": [],
+  "history_12m": [
+    {
+      "date": "2025-10-01",
+      "majors": 13.7,
+      "regionals": 0.0
+    },
+    {
+      "date": "2025-11-01",
+      "majors": 19.7,
+      "regionals": 0.0
+    },
+    {
+      "date": "2025-12-01",
+      "majors": 21.8,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-01-01",
+      "majors": 24.8,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-02-01",
+      "majors": 31.3,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-03-01",
+      "majors": 35.1,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-04-01",
+      "majors": 41.2,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-05-01",
+      "majors": 34.7,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-06-01",
+      "majors": 31.1,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-07-01",
+      "majors": 27.1,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-08-01",
+      "majors": 19.4,
+      "regionals": 0.0
+    },
+    {
+      "date": "2026-09-01",
+      "majors": 17.4,
+      "regionals": 0.0
+    }
+  ],
+  "sources": [
+    {
+      "name": "BTS Schedule P-1(a)",
+      "description": "Monthly carrier employment (EMPFTE)",
+      "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF",
+      "as_of": "2026-09",
+      "frequency": "Monthly"
+    },
+    {
+      "name": "FRED CES4348100001",
+      "description": "All Employees, Air Transportation",
+      "url": "https://fred.stlouisfed.org/series/CES4348100001",
+      "as_of": "2026-10",
+      "frequency": "Monthly"
+    },
+    {
+      "name": "Regional Airline Recruiting Pages",
+      "description": "Posted hiring bonuses and minimums",
+      "url": "",
+      "as_of": "2026-10",
+      "frequency": "Monthly"
+    }
+  ],
+  "deliveries_placeholder": true,
+  "guidance_placeholder": true
+}
