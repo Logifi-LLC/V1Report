@@ -156,25 +156,28 @@ def score_regionals_variant(bts_raw, variant_name, window_months=120,
     """Score Regionals gauge (base only, no bonus) with baseline variant."""
     print(f"\nScoring Regionals - {variant_name}...")
     
-    # Regional panel (using same map as Majors to match backtest)
+    sys.path.insert(0, '/workspace/pipeline')
+    from scoring_regionals_unified import score_regionals_base_unified, detect_shutdowns, constant_panel_pct_change, constant_panel_mom3
+    
+    # Create panel
     reg_panel = panel(bts_raw, REG, 'EMPFTE')
     reg_filtered = shutdown_filter(reg_panel)
+    shutdowns = detect_shutdowns(reg_filtered)
     
-    # Aggregate (sum across carriers)
-    reg_total = reg_filtered.sum(axis=1, min_count=1)
-    
-    # Calculate momentum
-    yoy = reg_total.pct_change(12)
-    mom3_series = reg_total.rolling(3, min_periods=3).mean()
-    mom3_val = mom3_series.pct_change(3)
+    # Constant-panel momentum
+    yoy = constant_panel_pct_change(reg_filtered, shutdowns, 12)
+    mom3_val = constant_panel_mom3(reg_filtered, shutdowns)
     
     # Calculate percentiles with variant
     yoy_pct = pct_trailing_variant(yoy, window_months, exclude_periods=exclude_periods, winsorize=winsorize)
     mom3_pct = pct_trailing_variant(mom3_val, window_months, exclude_periods=exclude_periods, winsorize=winsorize)
     
+    # EMPFTE total
+    empfte_total = reg_filtered.sum(axis=1, min_count=1)
+    
     # Combine
     result = pd.DataFrame({
-        'empfte': reg_total,
+        'empfte': empfte_total,
         'yoy_raw': yoy,
         'mom3_raw': mom3_val,
         'yoy_pct': yoy_pct,

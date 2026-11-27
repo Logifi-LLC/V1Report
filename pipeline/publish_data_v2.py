@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from scoring_core import score_majors_m3
 from data_loader import load_historical_bts, load_historical_fred
-from scoring_regionals_v3 import score_regionals_v3, load_live_regionals_json
+from scoring_regionals_unified import score_regionals_unified as score_regionals_v3
+from scoring_regionals_v3 import load_live_regionals_json
 
 
 def get_zone(score: Optional[float]) -> str:
