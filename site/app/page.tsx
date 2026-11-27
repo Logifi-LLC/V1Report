@@ -143,7 +143,7 @@ export default async function Home() {
             </div>
             
             {/* Industry Guidance */}
-            <div className="border rounded-lg p-4">
+            <div className="border rounded-lg p-4 bg-gray-50">
               <h3 className="font-semibold text-lg mb-3">Industry Guidance</h3>
               {data.guidance_tile?.available && data.guidance_tile.items ? (
                 <div>
@@ -166,7 +166,11 @@ export default async function Home() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-gray-600 italic">No recent guidance available</p>
+                <p className="text-sm text-gray-600 italic">
+                  {data.guidance_tile?.awaiting_approval 
+                    ? 'Awaiting first approved update' 
+                    : 'No recent guidance available'}
+                </p>
               )}
             </div>
             
@@ -218,9 +222,16 @@ export default async function Home() {
                         ) : (
                           <>
                             {carrier.bonus ? (
-                              <div className="text-gray-600">💰 ${(carrier.bonus / 1000).toFixed(0)}k bonus</div>
+                              <div className="text-gray-600">
+                                💰 ${(carrier.bonus / 1000).toFixed(1)}k {carrier.bonus_type || 'bonus'}
+                              </div>
                             ) : (
                               <div className="text-gray-500">No bonus posted</div>
+                            )}
+                            {carrier.dec_captain_bonus && (
+                              <div className="text-gray-600">
+                                💼 ${(carrier.dec_captain_bonus / 1000).toFixed(0)}k DEC Captain
+                              </div>
                             )}
                             {carrier.minimums_text && (
                               <div className="text-gray-600">📋 {carrier.minimums_text}</div>

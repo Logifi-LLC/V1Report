@@ -67,6 +67,8 @@ export interface V1ReportData {
   };
   guidance_tile?: {
     available: boolean;
+    awaiting_approval?: boolean;
+    message?: string;
     items?: Array<{
       airline: string;
       guidance: string;

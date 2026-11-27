@@ -118,21 +118,25 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
         "",
         format_carrier_table(latest_data['regional_carriers']),
         "",
-        "INDUSTRY GUIDANCE",
+        "INDUSTRY GUIDANCE (SAMPLE - for approval)",
         "-" * 50,
+        "NOTE: Sample guidance below. Approve for Derek to research and add real",
+        "guidance from airline earnings releases before next publish.",
+        ""
     ])
     
-    if latest_data.get('guidance_tile', {}).get('available'):
-        for item in latest_data['guidance_tile']['items']:
-            text_lines.extend([
-                f"{item['airline']} ({item['quarter']})",
-                f"  {item['guidance']}",
-                f"  Source: {item['source_url']}",
-                f"  Date: {item['date']}",
-                ""
-            ])
-    else:
-        text_lines.append("No guidance available")
+    # Show sample guidance in email for Derek to approve
+    from fetch_guidance import get_sample_guidance
+    sample_guidance = get_sample_guidance()
+    
+    for item in sample_guidance:
+        text_lines.extend([
+            f"{item['airline']} ({item['quarter']}) [SAMPLE]",
+            f"  {item['guidance']}",
+            f"  Source: {item['source_url']}",
+            f"  Date: {item['date']}",
+            ""
+        ])
     
     text_lines.extend([
         "",

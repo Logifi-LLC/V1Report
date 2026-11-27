@@ -184,14 +184,12 @@ def generate_latest_json_v2(
         'reason': 'No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only.'
     }
     
-    # Guidance tile - sample data for Derek's approval
-    from fetch_guidance import get_sample_guidance, generate_guidance_summary
-    guidance_items = get_sample_guidance()
-    
+    # Guidance tile - awaiting first approved update
+    # Sample data only appears in dry-run email, never on public site
     guidance_tile = {
-        'available': True,
-        'items': guidance_items,
-        'summary': generate_guidance_summary(guidance_items)
+        'available': False,
+        'awaiting_approval': True,
+        'message': 'Awaiting first approved update'
     }
     
     # Build complete data structure

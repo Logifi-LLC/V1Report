@@ -177,7 +177,7 @@ def extract_amounts_classified(text: str) -> List[Tuple[float, str, str]]:
         
         has_positive = bool(re.search(r'bonus|retention|incentive|sign|cadet', ctx, re.IGNORECASE))
         has_negative = bool(re.search(
-            r'first year(?! bonus)|total compensation|combined|annual salary|per month|guarantee|between',
+            r'first year(?! bonus)|total compensation|combined|annual salary|per month|\d+.*hour.*guarantee|between',
             ctx,
             re.IGNORECASE
         ))
@@ -353,49 +353,89 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
 
 
 async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
-    """Fetch all 6 carriers with rigorous extraction."""
+    """Fetch all carriers with rigorous extraction (Pass 4: 10 carriers)."""
     config = {
+        # Original 6 carriers
         'endeavor': {
             'name': 'Endeavor Air',
             'code': '9E',
-            'url': 'https://www.endeavorair.com/pilots',  # Compensation URL is broken (S3 access denied)
+            'url': 'https://www.endeavorair.com/pilots',
             'fetch_mode': 'playwright',
-            'crawl_delay': 0
+            'crawl_delay': 0,
+            'notes': 'S3 access denied on compensation page'
         },
         'envoy': {
             'name': 'Envoy Air',
             'code': 'MQ',
             'url': 'https://www.envoyair.com/pilots',
             'fetch_mode': 'playwright',
-            'crawl_delay': 0
+            'crawl_delay': 0,
+            'notes': 'Akamai WAF blocks automated access'
         },
         'piedmont': {
             'name': 'Piedmont Airlines',
             'code': 'PT',
             'url': 'https://piedmont-airlines.com/pilots/',
             'fetch_mode': 'http',
-            'crawl_delay': 10
+            'crawl_delay': 10,
+            'notes': 'Static HTML, robots.txt Crawl-delay: 10'
         },
         'mesa': {
             'name': 'Mesa Airlines',
             'code': 'YV',
             'url': 'https://www.mesa-air.com/home-1',
             'fetch_mode': 'playwright',
-            'crawl_delay': 0
+            'crawl_delay': 0,
+            'notes': 'Squarespace site, client-rendered'
         },
         'psa': {
             'name': 'PSA Airlines',
             'code': 'OH',
             'url': 'https://psaairlines.com/first-officers/',
             'fetch_mode': 'playwright',
-            'crawl_delay': 0
+            'crawl_delay': 0,
+            'notes': 'Akamai WAF blocks automated access'
         },
         'republic': {
             'name': 'Republic Airways',
             'code': 'YX',
             'url': 'https://careers.rjet.com/airline-careers/pilot/',
             'fetch_mode': 'playwright',
-            'crawl_delay': 0
+            'crawl_delay': 0,
+            'notes': ''
+        },
+        # Pass 4: Added carriers
+        'air_wisconsin': {
+            'name': 'Air Wisconsin',
+            'code': 'ZW',
+            'url': 'https://www.airwis.com/pilots',
+            'fetch_mode': 'http',
+            'crawl_delay': 0,
+            'notes': 'No robots.txt, accessible via HTTP'
+        },
+        'gojet': {
+            'name': 'GoJet Airlines',
+            'code': 'G7',
+            'url': 'https://www.gojetairlines.com/pilot',
+            'fetch_mode': 'playwright',
+            'crawl_delay': 0,
+            'notes': 'WordPress site, robots.txt allows crawl'
+        },
+        'commutair': {
+            'name': 'CommutAir',
+            'code': 'C5',
+            'url': 'https://www.commutair.com/careers',
+            'fetch_mode': 'playwright',
+            'crawl_delay': 0,
+            'notes': 'Careers parent page'
+        },
+        'skywest': {
+            'name': 'SkyWest Airlines',
+            'code': 'OO',
+            'url': 'https://www.skywest.com/skywest-airline-jobs/pilot-jobs/',
+            'fetch_mode': 'excluded',
+            'crawl_delay': 0,
+            'notes': 'Terms of use bar automated access and data compilation'
         }
     }
     
@@ -409,6 +449,17 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
     results = {}
     
     for carrier_key in config.keys():
+        # Skip excluded carriers
+        if config[carrier_key].get('fetch_mode') == 'excluded':
+            result = LiveExtractionResult(config[carrier_key]['name'], config[carrier_key]['code'])
+            result.url = config[carrier_key]['url']
+            result.fetch_success = False
+            result.failure_reason = config[carrier_key].get('notes', 'Excluded: Terms bar automated access')
+            result.confidence = 'excluded'
+            results[carrier_key] = result
+            print(f"  ⊘ {config[carrier_key]['name']} - EXCLUDED: {result.failure_reason}")
+            continue
+        
         result = await fetch_and_extract_carrier_v3(carrier_key, config, snapshot_dir)
         results[carrier_key] = result
         
