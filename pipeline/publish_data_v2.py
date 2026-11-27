@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from scoring_core import score_majors_m3
 from data_loader import load_historical_bts, load_historical_fred
-from scoring_regionals_v2 import score_regionals_v2, load_live_regionals_json
+from scoring_regionals_v3 import score_regionals_v3, load_live_regionals_json
 
 
 def get_zone(score: Optional[float]) -> str:
@@ -58,14 +58,10 @@ def generate_latest_json_v2(
     majors_date = majors_latest.name
     
     # Load live regionals
-    bonus_data, minimums_data = load_live_regionals_json(live_regionals_path)
+    bonus_data = load_live_regionals_json(live_regionals_path)
     
-    # Score regionals v2 (with minimums)
-    from data_loader import load_historical_bonuses
-    historical = load_historical_bonuses()
-    historical_median = historical.median(axis=1)
-    
-    regionals_result = score_regionals_v2(bonus_data, minimums_data, historical_median)
+    # Score regionals v3 (BTS base + bonus overlay)
+    regionals_result = score_regionals_v3(bts_df, bonus_data)
     
     # Build majors data
     majors_data = {
@@ -79,22 +75,22 @@ def generate_latest_json_v2(
         }
     }
     
-    # Build regionals data
+    # Build regionals data (v3: BTS base + bonus overlay)
     regionals_data = {
         'score': regionals_result.get('score'),
         'zone': get_zone(regionals_result.get('score')),
-        'insufficient_data': regionals_result.get('insufficient_data', False),
-        'n_carriers_with_bonus': regionals_result.get('n_carriers_with_bonus', 0),
-        'n_carriers_total': regionals_result.get('n_carriers_total', 0),
+        'base_score': regionals_result.get('base_score'),
+        'bonus_boost': regionals_result.get('bonus_boost'),
+        'yoy': regionals_result.get('yoy'),
+        'mom3': regionals_result.get('mom3'),
+        'yoy_pct': regionals_result.get('yoy_pct'),
+        'mom3_pct': regionals_result.get('mom3_pct'),
+        'yoy_weight': regionals_result.get('yoy_weight', 0.3),
+        'mom3_weight': regionals_result.get('mom3_weight', 0.7),
         'bonus_index_k': regionals_result.get('bonus_index_k'),
-        'bonus_score': regionals_result.get('bonus_score'),
-        'minimums_score': regionals_result.get('minimums_score'),
-        'bonus_weight': regionals_result.get('bonus_weight', 0.85),
-        'minimums_weight': regionals_result.get('minimums_weight', 0.15)
+        'n_carriers_with_bonus': regionals_result.get('n_carriers_with_bonus', 0),
+        'empfte': regionals_result.get('empfte')
     }
-    
-    if regionals_result.get('insufficient_data'):
-        regionals_data['reason'] = regionals_result.get('reason', '')
     
     # Build regional carriers list from live data
     live_data = json.loads(live_regionals_path.read_text())
@@ -212,10 +208,8 @@ def generate_latest_json_v2(
     
     print(f"Published to {output_path}")
     print(f"  Majors: {majors_data['score']} ({majors_data['zone']})")
-    if regionals_data['insufficient_data']:
-        print(f"  Regionals: INSUFFICIENT DATA - {regionals_data['reason']}")
-    else:
-        print(f"  Regionals: {regionals_data['score']} ({regionals_data['zone']})")
+    print(f"  Regionals: {regionals_data['score']:.1f} ({regionals_data['zone']})")
+    print(f"    Base: {regionals_data['base_score']:.1f}, Bonus: +{regionals_data['bonus_boost']:.1f}")
     print(f"  History: {len(history_12m)} months")
     print(f"  Regional carriers fetched: {len(regional_carriers)}")
     

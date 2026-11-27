@@ -37,11 +37,19 @@ async function getData(): Promise<V1ReportData> {
       }
     },
     regionals: {
-      score: 0.0,
+      score: 14,
       zone: 'ice-cold',
-      bonus_index_k: 15.0,
-      n_carriers_with_bonus: 1,
-      n_carriers_total: 6
+      base_score: 13.5,
+      bonus_boost: 0.5,
+      yoy: 0.9,
+      mom3: -0.9,
+      yoy_pct: 25.6,
+      mom3_pct: 8.3,
+      yoy_weight: 0.3,
+      mom3_weight: 0.7,
+      bonus_index_k: 5.0,
+      n_carriers_with_bonus: 3,
+      empfte: 535667
     },
     regional_carriers: [],
     history_12m: [],
@@ -148,42 +156,56 @@ export default async function Home() {
           </div>
           
           {/* Regionals Factors */}
-          {!data.regionals.insufficient_data && (
-            <div>
-              <h3 className="text-lg font-semibold mb-3">Regional Hiring Factors</h3>
-              <div className="grid md:grid-cols-2 gap-4">
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Regional Hiring Factors</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              <FactorCard
+                name="Regional Headcount YoY"
+                description="Year-over-year employment change at regional carriers"
+                score={data.regionals.yoy_pct || 0}
+                weight={30}
+                impact="medium"
+                dataSource="BTS P-1(a) Regional Panel"
+                asOf={data.bts_as_of}
+              />
+              <FactorCard
+                name="Regional Headcount 3-Mo Momentum"
+                description="Employment trend over recent quarter"
+                score={data.regionals.mom3_pct || 0}
+                weight={70}
+                impact="high"
+                dataSource="BTS P-1(a) Regional Panel"
+                asOf={data.bts_as_of}
+              />
+              {data.regionals.bonus_index_k && (
                 <FactorCard
-                  name="Sign-on Bonus Index"
-                  description="Median new-hire FO and cadet bonuses across carriers"
-                  score={data.regionals.bonus_score || 0}
-                  weight={85}
-                  impact="high"
-                  dataSource={`${data.regionals.n_carriers_with_bonus} carriers`}
-                  asOf={new Date(data.regionals_fetched_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                />
-                <FactorCard
-                  name="Hiring Minimums"
-                  description="Total time and certificate requirements"
-                  score={data.regionals.minimums_score || 50}
-                  weight={15}
+                  name="Bonus Boost"
+                  description={`Sign-on bonus overlay: $${data.regionals.bonus_index_k}k median adds ${data.regionals.bonus_boost?.toFixed(1)} points`}
+                  score={data.regionals.bonus_boost || 0}
+                  weight={0}
                   impact="low"
-                  dataSource="Carrier recruiting pages"
+                  dataSource={`${data.regionals.n_carriers_with_bonus} carriers`}
                   asOf={new Date(data.regionals_fetched_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                   experimental={true}
                 />
-              </div>
+              )}
             </div>
-          )}
+          </div>
           
           {/* Methodology note */}
           <div className="mt-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold mb-2">Where the weights come from</h4>
+            <h4 className="text-sm font-semibold mb-2">Understanding the Scores</h4>
+            <p className="text-xs text-gray-600 mb-2">
+              Both gauges use a <strong>trailing 10-year percentile scale</strong>: a score of 50 means hiring is average for the decade; 
+              20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
+            </p>
             <p className="text-xs text-gray-600">
               <strong>Majors weights</strong> (15% / 30% / 15% / 40%) were chosen by 10-year backtest 
               to maximize correlation with major airline hiring announcements and staffing changes.
               {' '}
-              <strong>Regionals split</strong> (85% bonuses / 15% minimums) is a judgment call: 
-              bonuses are the primary hiring signal; minimums add context but aren&apos;t backtested.
+              <strong>Regionals weights</strong> (30% YoY / 70% 3-mo momentum) with bonus overlay is loosely backtested: 
+              BTS headcount tracks known cycles (2020 freeze, 2022 shortage, 2024 slowdown); 
+              bonus boost is new and adds 0-20 points when bonuses are high.
             </p>
           </div>
         </section>
@@ -271,37 +293,22 @@ export default async function Home() {
             <div className="border rounded-lg p-4">
               <h3 className="font-semibold text-lg mb-3">Regional Hiring & Bonuses</h3>
               
-              {data.regionals.insufficient_data ? (
-                <div className="mb-3">
-                  <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
-                    <p className="text-sm text-yellow-800 font-medium">⚠️ Insufficient Data</p>
-                    <p className="text-xs text-yellow-700 mt-1">{data.regionals.reason}</p>
-                  </div>
-                  <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <dt className="text-gray-600">Carriers with bonus:</dt>
-                      <dd className="font-medium">{data.regionals.n_carriers_with_bonus}/{data.regionals.n_carriers_total}</dd>
-                    </div>
-                  </dl>
+              <dl className="space-y-2 text-sm mb-3">
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Base score (BTS):</dt>
+                  <dd className="font-medium">{data.regionals.base_score?.toFixed(1) || '—'}</dd>
                 </div>
-              ) : (
-                <dl className="space-y-2 text-sm mb-3">
-                  <div className="flex justify-between">
-                    <dt className="text-gray-600">Bonus index:</dt>
-                    <dd className="font-medium">${data.regionals.bonus_index_k}k</dd>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Bonus boost:</dt>
+                  <dd className="font-medium">+{data.regionals.bonus_boost?.toFixed(1) || 0}</dd>
+                </div>
+                {data.regionals.bonus_index_k && (
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <dt>Bonus index:</dt>
+                    <dd>${data.regionals.bonus_index_k}k ({data.regionals.n_carriers_with_bonus} carriers)</dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-gray-600">Carriers posting:</dt>
-                    <dd className="font-medium">{data.regionals.n_carriers_with_bonus}/{data.regionals.n_carriers_total}</dd>
-                  </div>
-                  {data.regionals.minimums_score && (
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <dt>Minimums factor:</dt>
-                      <dd>{data.regionals.minimums_score} (weight: {((data.regionals.minimums_weight || 0.15) * 100).toFixed(0)}%)</dd>
-                    </div>
-                  )}
-                </dl>
-              )}
+                )}
+              </dl>
               
               {data.regional_carriers.length > 0 && (
                 <div className="border-t pt-3">

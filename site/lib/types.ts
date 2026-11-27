@@ -43,15 +43,17 @@ export interface V1ReportData {
   
   majors: GaugeReading;
   regionals: GaugeReading & {
-    insufficient_data?: boolean;
-    n_carriers_with_bonus?: number;
-    n_carriers_total?: number;
+    base_score?: number;
+    bonus_boost?: number;
+    yoy?: number;
+    mom3?: number;
+    yoy_pct?: number;
+    mom3_pct?: number;
+    yoy_weight?: number;
+    mom3_weight?: number;
     bonus_index_k?: number | null;
-    bonus_score?: number | null;
-    minimums_score?: number | null;
-    bonus_weight?: number;
-    minimums_weight?: number;
-    reason?: string;
+    n_carriers_with_bonus?: number;
+    empfte?: number;
   };
   
   regional_carriers: RegionalCarrier[];
