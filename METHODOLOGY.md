@@ -72,11 +72,11 @@ See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
 - **Not new-hire starts.** The score reflects total employment trends, not hiring class sizes.
 - **Not forward-looking.** It is based on data with a 1-6 week lag, not airline guidance or class schedules.
 
-## Regionals Gauge (RA)
+## Regionals Gauge (v2 - Bonus + Minimums)
 
 ### Data Sources
 
-**Regional airline recruiting pages** — Publicly posted hiring bonuses from:
+**Regional airline recruiting pages** — Publicly posted hiring bonuses, minimums, and class dates from:
 - Endeavor Air (9E)
 - Envoy Air (MQ)
 - Piedmont Airlines (PT)
@@ -84,43 +84,60 @@ See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
 - PSA Airlines (OH)
 - Republic Airways (YX)
 
+**Live fetching:** Pages are fetched monthly via HTTP (static pages) or Playwright (client-rendered pages). Respects robots.txt crawl-delay (Piedmont: 10 seconds). Snapshots are saved with timestamps.
+
 **Not included:**
 - **SkyWest:** Terms of Use prohibit automated data collection / data mining / compiling a directory without written permission
 - **FAPA:** Not yet granted permission (empty slot for later)
 - **Vectors To Hired:** Not allowed
 
-**Historical data (2015-2023):** Wayback Machine snapshots of Endeavor, Envoy, Piedmont, and Mesa recruiting pages (1-3 carriers per month, often just Piedmont in 2024-26). The historical index is sparse and is labeled as such.
+**Historical data (2015-2023):** Wayback Machine snapshots (seeding only, not used in live monthly fetch).
 
-### Scoring Formula
+### Scoring Formula (v2)
 
-The regionals score is the **expanding-window percentile** of the **median posted bonus** across carriers.
+The regionals score is a **weighted combination** of:
+1. **Bonus index** (primary, 85% weight) — expanding percentile of median posted bonus
+2. **Minimums** (secondary, 15% weight) — lower minimums = hotter ⚠️ **NOT BACKTESTED**
 
-**Steps:**
-1. Extract dollar amounts from recruiting page HTML using regex + context matching (must mention "bonus", "retention", "incentive", or "sign-on"; must NOT mention "first year pay", "total compensation", etc.)
-2. Take the **maximum** extracted amount per carrier-month (some pages post multiple bonuses for different programs)
-3. Compute the **median** bonus across carriers that have a figure that month
-4. **Forward-fill** the median up to 6 months (stale postings are common)
-5. Compute the **expanding percentile** (minimum 18 months of history required): each month's percentile is computed vs all prior months back to 2015, not a fixed 10-year window
+**Bonus component:**
+1. Extract dollar amounts from HTML using regex + context matching
+2. Take maximum per carrier-month
+3. Compute **median** bonus across carriers posting
+4. Forward-fill up to 6 months
+5. **Expanding percentile** (minimum 18 months history)
 
-**Result:** A score of 0 means "at or below the bottom of the expanding history." A score of 100 means "at the top of the expanding history."
+**Minimums component (NOT BACKTESTED):**
+- Extract total time requirements from recruiting pages
+- Compute median TT requirement across carriers
+- Score heuristic:
+  - 500 TT → 90 (very hot, R-ATP programs)
+  - 750 TT → 75
+  - 1000 TT → 65
+  - 1250 TT → 55
+  - 1500 TT (ATP) → 50 (baseline)
+  - 2000+ TT → 20-35 (cold)
 
-**Current state (October 2026):** Bonus index = $15k (Piedmont cadet program only, n=1 carrier). The 2022 peak was ~$175k median (DEC sign-on bonuses during the shortage). $15k is at the bottom of the history → score = 0.0 (Ice Cold).
+**Combined score:** `(bonus_score × 0.85) + (minimums_score × 0.15)`
 
-### Backtest
+**⚠️ CAVEAT:** The minimums component is a heuristic, **NOT backtested**. It is included as a light signal (15% weight) but should be treated as experimental. The bonus index (85% weight) is the validated signal from the backtest.
 
-The RA variant passed the round-2 backtest on Wayback snapshots:
+### Insufficient Data Handling
+
+If fewer than **3 carriers** post bonuses in a given month, the gauge shows **"Insufficient Data"** rather than a score. This threshold prevents spurious readings from thin coverage.
+
+**Current state (November 2026):** Only 1 carrier (Mesa: $110k DEC bonus) posting. Result: **Insufficient Data** (need ≥3 for reliable score).
+
+### Backtest (Bonus Only)
+
+The bonus index (RA) passed the round-2 backtest on Wayback snapshots:
 - 2018-19: High bonuses (warm/hot)
 - 2020: Bonuses disappear (cold)
 - 2022-23: Record bonuses (hot)
 - 2024-25: Bonuses collapse (cold)
 
-The RA score correctly reads "cold" (0.0) from 2025 onward as bonuses vanished.
-
 See `data/historical/r2_regional.csv` for the full backtest fixture.
 
-### Hiring Minimums
-
-**Hiring minimums are shown in the table but NOT scored.** The backtest only validated the bonus index. Minimums are extracted where available (ATP/R-ATP requirements, total time, multi-engine time) and displayed with a date and source link, but they do not affect the score.
+**The minimums component was NOT part of the backtest.** It is a new addition for v2 based on the hypothesis that lower minimums indicate desperation/heat, but this relationship has not been validated against historical hiring outcomes.
 
 ### What It Isn't
 

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-27T20:42:16.979202",
+  "generated_at": "2026-11-27T20:57:08.215530",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
-  "regionals_fetched_at": "2026-10-01T00:00:00",
+  "regionals_fetched_at": "2026-11-27T20:56:00.181969",
   "majors": {
     "score": 17.4,
     "zone": "ice-cold",
@@ -14,97 +14,221 @@
     }
   },
   "regionals": {
-    "score": 0.0,
-    "zone": "ice-cold",
-    "bonus_index_k": 15.0,
-    "n_carriers": 1
+    "score": null,
+    "zone": "unknown",
+    "insufficient_data": true,
+    "n_carriers_with_bonus": 1,
+    "n_carriers_total": 6,
+    "bonus_index_k": null,
+    "bonus_score": null,
+    "minimums_score": null,
+    "bonus_weight": 0.85,
+    "minimums_weight": 0.15,
+    "reason": "Only 1 carriers posting bonuses (need \u22653 for reliable score)"
   },
-  "regional_carriers": [],
+  "regional_carriers": [
+    {
+      "name": "Endeavor Air",
+      "code": "9E",
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html",
+      "fetched_at": "2026-11-27T20:55:28.747786",
+      "confidence": "low",
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ]
+    },
+    {
+      "name": "Envoy Air",
+      "code": "MQ",
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.envoyair.com/pilots",
+      "fetched_at": "2026-11-27T20:55:32.238591",
+      "confidence": "low",
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ]
+    },
+    {
+      "name": "Piedmont Airlines",
+      "code": "PT",
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {
+        "total_time": 500,
+        "certificate": "ATP"
+      },
+      "minimums_text": "500 TT, ATP",
+      "class_dates": [],
+      "pay_rates": {
+        "captain": 165.0,
+        "first_officer": 102.0
+      },
+      "url": "https://piedmont-airlines.com/pilots/",
+      "fetched_at": "2026-11-27T20:55:35.209233",
+      "confidence": "low",
+      "excerpts": [
+        "Minimums: 500 TT, ATP"
+      ]
+    },
+    {
+      "name": "Mesa Airlines",
+      "code": "YV",
+      "bonus": 110000.0,
+      "bonus_context": "\n\n\n\n    Apply Here\n  \n\n\n\n\nDirect-Entry Captain Program\n\n\n\n\n\n$110,000 sign on bonus paid at completion of trainingUnlimited longe",
+      "minimums": {
+        "certificate": "ATP"
+      },
+      "minimums_text": "ATP",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.mesa-air.com/home-1",
+      "fetched_at": "2026-11-27T20:55:47.305665",
+      "confidence": "medium",
+      "excerpts": [
+        "Bonus: $110,000",
+        "Minimums: ATP"
+      ]
+    },
+    {
+      "name": "PSA Airlines",
+      "code": "OH",
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://psaairlines.com/first-officers/",
+      "fetched_at": "2026-11-27T20:55:52.161848",
+      "confidence": "low",
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ]
+    },
+    {
+      "name": "Republic Airways",
+      "code": "YX",
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://careers.rjet.com/airline-careers/pilot/",
+      "fetched_at": "2026-11-27T20:55:55.158849",
+      "confidence": "low",
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ]
+    }
+  ],
   "history_12m": [
     {
       "date": "2025-10-01",
       "majors": 13.7,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2025-11-01",
       "majors": 19.7,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2025-12-01",
       "majors": 21.8,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-01-01",
       "majors": 24.8,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-02-01",
       "majors": 31.3,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-03-01",
       "majors": 35.1,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-04-01",
       "majors": 41.2,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-05-01",
       "majors": 34.7,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-06-01",
       "majors": 31.1,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-07-01",
       "majors": 27.1,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-08-01",
       "majors": 19.4,
-      "regionals": 0.0
+      "regionals": null
     },
     {
       "date": "2026-09-01",
       "majors": 17.4,
-      "regionals": 0.0
+      "regionals": null
     }
   ],
   "sources": [
     {
       "name": "BTS Schedule P-1(a)",
-      "description": "Monthly carrier employment (EMPFTE)",
+      "description": "Monthly carrier employment (EMPFTE, all occupations)",
       "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF",
       "as_of": "2026-09",
-      "frequency": "Monthly"
+      "frequency": "Monthly",
+      "notes": "All employees (not pilots only), ~6-week lag"
     },
     {
       "name": "FRED CES4348100001",
-      "description": "All Employees, Air Transportation",
+      "description": "All Employees, Air Transportation (thousands, seasonally adjusted)",
       "url": "https://fred.stlouisfed.org/series/CES4348100001",
       "as_of": "2026-10",
-      "frequency": "Monthly"
+      "frequency": "Monthly",
+      "notes": "Industry-wide air transportation, ~1-month lag"
     },
     {
       "name": "Regional Airline Recruiting Pages",
-      "description": "Posted hiring bonuses and minimums",
+      "description": "Live-fetched bonuses, minimums, and class dates",
       "url": "",
-      "as_of": "2026-10",
-      "frequency": "Monthly"
+      "as_of": "2026-11-27T20:56:00.181969",
+      "frequency": "Monthly",
+      "notes": "6 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic). SkyWest excluded (ToS). FAPA not yet granted."
     }
   ],
-  "deliveries_placeholder": true,
-  "guidance_placeholder": true
+  "deliveries_tile": {
+    "available": false,
+    "placeholder": true,
+    "reason": "No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only."
+  },
+  "guidance_tile": {
+    "available": false,
+    "placeholder": true,
+    "reason": "Airline hiring guidance is provided in quarterly earnings calls and investor presentations but not aggregated in a free public database. Would require manual extraction from SEC filings and transcripts."
+  }
 }

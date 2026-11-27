@@ -43,8 +43,15 @@ export interface V1ReportData {
   
   majors: GaugeReading;
   regionals: GaugeReading & {
-    bonus_index_k: number;
-    n_carriers: number;
+    insufficient_data?: boolean;
+    n_carriers_with_bonus?: number;
+    n_carriers_total?: number;
+    bonus_index_k?: number | null;
+    bonus_score?: number | null;
+    minimums_score?: number | null;
+    bonus_weight?: number;
+    minimums_weight?: number;
+    reason?: string;
   };
   
   regional_carriers: RegionalCarrier[];
@@ -53,8 +60,16 @@ export interface V1ReportData {
   
   sources: SourceInfo[];
   
-  deliveries_placeholder: boolean;
-  guidance_placeholder: boolean;
+  deliveries_tile?: {
+    available: boolean;
+    placeholder: boolean;
+    reason: string;
+  };
+  guidance_tile?: {
+    available: boolean;
+    placeholder: boolean;
+    reason: string;
+  };
 }
 
 export function getZone(score: number): GaugeReading['zone'] {

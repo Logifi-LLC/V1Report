@@ -121,10 +121,15 @@ export default async function Home() {
             {/* Aircraft Deliveries - Placeholder */}
             <div className="border rounded-lg p-4 bg-gray-50">
               <h3 className="font-semibold text-lg mb-3">Aircraft Deliveries</h3>
-              {data.deliveries_placeholder ? (
-                <p className="text-sm text-gray-600 italic">
-                  Data source under development. This tile will show narrow-body delivery trends when available.
-                </p>
+              {data.deliveries_tile?.placeholder ? (
+                <div>
+                  <p className="text-sm text-gray-600 italic mb-2">
+                    Placeholder: No free public source available
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {data.deliveries_tile.reason}
+                  </p>
+                </div>
               ) : (
                 <p className="text-sm text-gray-600">No data available</p>
               )}
@@ -133,28 +138,62 @@ export default async function Home() {
             {/* Regional Hiring */}
             <div className="border rounded-lg p-4">
               <h3 className="font-semibold text-lg mb-3">Regional Hiring & Bonuses</h3>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-gray-600">Bonus index:</dt>
-                  <dd className="font-medium">${data.regionals.bonus_index_k}k</dd>
+              
+              {data.regionals.insufficient_data ? (
+                <div className="mb-3">
+                  <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
+                    <p className="text-sm text-yellow-800 font-medium">⚠️ Insufficient Data</p>
+                    <p className="text-xs text-yellow-700 mt-1">{data.regionals.reason}</p>
+                  </div>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-gray-600">Carriers with bonus:</dt>
+                      <dd className="font-medium">{data.regionals.n_carriers_with_bonus}/{data.regionals.n_carriers_total}</dd>
+                    </div>
+                  </dl>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-gray-600">Carriers posting:</dt>
-                  <dd className="font-medium">{data.regionals.n_carriers}</dd>
-                </div>
-              </dl>
+              ) : (
+                <dl className="space-y-2 text-sm mb-3">
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">Bonus index:</dt>
+                    <dd className="font-medium">${data.regionals.bonus_index_k}k</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">Carriers posting:</dt>
+                    <dd className="font-medium">{data.regionals.n_carriers_with_bonus}/{data.regionals.n_carriers_total}</dd>
+                  </div>
+                  {data.regionals.minimums_score && (
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <dt>Minimums factor:</dt>
+                      <dd>{data.regionals.minimums_score} (weight: {(data.regionals.minimums_weight * 100).toFixed(0)}%)</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
               
               {data.regional_carriers.length > 0 && (
-                <div className="mt-4 border-t pt-3">
-                  <h4 className="text-xs font-semibold text-gray-700 mb-2">Current Postings</h4>
+                <div className="border-t pt-3">
+                  <h4 className="text-xs font-semibold text-gray-700 mb-2">Carrier Details</h4>
                   <div className="space-y-2">
-                    {data.regional_carriers.map((carrier) => (
-                      <div key={carrier.code} className="text-xs">
+                    {data.regional_carriers.map((carrier: any) => (
+                      <div key={carrier.code} className="text-xs border-l-2 border-gray-300 pl-2">
                         <div className="font-medium">{carrier.name}</div>
-                        {carrier.bonus ? (
-                          <div className="text-gray-600">${(carrier.bonus / 1000).toFixed(0)}k bonus</div>
+                        {carrier.fetch_error ? (
+                          <div className="text-red-600">Fetch failed: {carrier.fetch_error.substring(0, 50)}...</div>
                         ) : (
-                          <div className="text-gray-600">No bonus posted</div>
+                          <>
+                            {carrier.bonus ? (
+                              <div className="text-gray-600">💰 ${(carrier.bonus / 1000).toFixed(0)}k bonus</div>
+                            ) : (
+                              <div className="text-gray-500">No bonus posted</div>
+                            )}
+                            {carrier.minimums_text && (
+                              <div className="text-gray-600">📋 {carrier.minimums_text}</div>
+                            )}
+                            {carrier.class_dates && carrier.class_dates.length > 0 && (
+                              <div className="text-gray-600">📅 {carrier.class_dates[0]}</div>
+                            )}
+                          </>
                         )}
                       </div>
                     ))}
@@ -166,10 +205,15 @@ export default async function Home() {
             {/* Airline Guidance - Placeholder */}
             <div className="border rounded-lg p-4 bg-gray-50">
               <h3 className="font-semibold text-lg mb-3">Airline Hiring Guidance</h3>
-              {data.guidance_placeholder ? (
-                <p className="text-sm text-gray-600 italic">
-                  Data source under development. This tile will show airline hiring guidance when available.
-                </p>
+              {data.guidance_tile?.placeholder ? (
+                <div>
+                  <p className="text-sm text-gray-600 italic mb-2">
+                    Placeholder: No aggregated free source
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {data.guidance_tile.reason}
+                  </p>
+                </div>
               ) : (
                 <p className="text-sm text-gray-600">No data available</p>
               )}

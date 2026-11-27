@@ -12,11 +12,14 @@ interface GaugeProps {
 export default function Gauge({ title, reading, size = 240 }: GaugeProps) {
   const { score, zone } = reading;
   
-  // Calculate needle angle: 0° at left (score 0), 180° at right (score 100)
-  const angle = (score / 100) * 180 - 90; // -90° to 90°
+  // Handle insufficient data case
+  const isInsufficientData = score === null || score === undefined;
   
-  const color = getZoneColor(zone);
-  const label = getZoneLabel(zone);
+  // Calculate needle angle: 0° at left (score 0), 180° at right (score 100)
+  const angle = isInsufficientData ? 0 : (score / 100) * 180 - 90; // -90° to 90°
+  
+  const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
+  const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
   
   return (
     <div className="flex flex-col items-center">
@@ -80,12 +83,23 @@ export default function Gauge({ title, reading, size = 240 }: GaugeProps) {
         
         {/* Score and zone label */}
         <div className="absolute bottom-0 left-0 right-0 text-center">
-          <div className="text-5xl font-bold" style={{ color }}>
-            {Math.round(score)}
-          </div>
-          <div className="text-lg font-semibold mt-1" style={{ color }}>
-            {label}
-          </div>
+          {isInsufficientData ? (
+            <>
+              <div className="text-3xl font-bold text-gray-500">—</div>
+              <div className="text-sm font-semibold mt-1 text-gray-600">
+                Insufficient Data
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-5xl font-bold" style={{ color }}>
+                {Math.round(score)}
+              </div>
+              <div className="text-lg font-semibold mt-1" style={{ color }}>
+                {label}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

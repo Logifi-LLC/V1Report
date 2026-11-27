@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-11-27T20:56:00.181969",
+  "carriers": {
+    "endeavor": {
+      "carrier": "Endeavor Air",
+      "code": "9E",
+      "fetched_at": "2026-11-27T20:55:28.747786",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html",
+      "html_size": 3440,
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ],
+      "confidence": "low"
+    },
+    "envoy": {
+      "carrier": "Envoy Air",
+      "code": "MQ",
+      "fetched_at": "2026-11-27T20:55:32.238591",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.envoyair.com/pilots",
+      "html_size": 300,
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ],
+      "confidence": "low"
+    },
+    "piedmont": {
+      "carrier": "Piedmont Airlines",
+      "code": "PT",
+      "fetched_at": "2026-11-27T20:55:35.209233",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {
+        "total_time": 500,
+        "certificate": "ATP"
+      },
+      "minimums_text": "500 TT, ATP",
+      "class_dates": [],
+      "pay_rates": {
+        "captain": 165.0,
+        "first_officer": 102.0
+      },
+      "url": "https://piedmont-airlines.com/pilots/",
+      "html_size": 72566,
+      "excerpts": [
+        "Minimums: 500 TT, ATP"
+      ],
+      "confidence": "low"
+    },
+    "mesa": {
+      "carrier": "Mesa Airlines",
+      "code": "YV",
+      "fetched_at": "2026-11-27T20:55:47.305665",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": 110000.0,
+      "bonus_context": "\n\n\n\n    Apply Here\n  \n\n\n\n\nDirect-Entry Captain Program\n\n\n\n\n\n$110,000 sign on bonus paid at completion of trainingUnlimited longe",
+      "minimums": {
+        "certificate": "ATP"
+      },
+      "minimums_text": "ATP",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.mesa-air.com/home-1",
+      "html_size": 495244,
+      "excerpts": [
+        "Bonus: $110,000",
+        "Minimums: ATP"
+      ],
+      "confidence": "medium"
+    },
+    "psa": {
+      "carrier": "PSA Airlines",
+      "code": "OH",
+      "fetched_at": "2026-11-27T20:55:52.161848",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://psaairlines.com/first-officers/",
+      "html_size": 308,
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ],
+      "confidence": "low"
+    },
+    "republic": {
+      "carrier": "Republic Airways",
+      "code": "YX",
+      "fetched_at": "2026-11-27T20:55:55.158849",
+      "fetch_success": true,
+      "fetch_error": null,
+      "bonus": null,
+      "bonus_context": "",
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://careers.rjet.com/airline-careers/pilot/",
+      "html_size": 561147,
+      "excerpts": [
+        "No bonus/minimums/dates found"
+      ],
+      "confidence": "low"
+    }
+  }
+}
