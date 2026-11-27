@@ -22,20 +22,30 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
   const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
   
+  // Create unique IDs for this gauge instance to avoid gradient collision
+  const uniqueId = `gauge-${title.replace(/[^a-zA-Z0-9]/g, '-')}`;
+  const gradientId = `premium-gradient-${uniqueId}`;
+  const needleGradientId = `needle-gradient-${uniqueId}`;
+  const glowId = `glow-${uniqueId}`;
+  
   // Calculate zone label positions at angular midpoints
-  // Ice Cold: 0-20 → midpoint 10 → -72° from vertical
-  // Cold: 20-40 → midpoint 30 → -36°
-  // Neutral: 40-60 → midpoint 50 → 0°
-  // Warm: 60-80 → midpoint 70 → +36°
-  // Hot: 80-100 → midpoint 90 → +72°
+  // IMPORTANT: In SVG, 0° is pointing RIGHT (3 o'clock), not UP
+  // We need to subtract 90° to make 0° point UP (12 o'clock)
+  // Ice Cold: 0-20 → midpoint 10 → needle angle -72° → SVG angle -72° - 90° = -162°
+  // Cold: 20-40 → midpoint 30 → needle angle -36° → SVG angle -36° - 90° = -126°
+  // Neutral: 40-60 → midpoint 50 → needle angle 0° → SVG angle 0° - 90° = -90°
+  // Warm: 60-80 → midpoint 70 → needle angle +36° → SVG angle +36° - 90° = -54°
+  // Hot: 80-100 → midpoint 90 → needle angle +72° → SVG angle +72° - 90° = -18°
   const zoneLabelPositions = [
-    { score: 10, angle: -72, label: 'Ice Cold', color: '#1e3a8a' },
-    { score: 30, angle: -36, label: 'Cold', color: '#0891b2' },
-    { score: 50, angle: 0, label: 'Neutral', color: '#64748b' },
-    { score: 70, angle: 36, label: 'Warm', color: '#f59e0b' },
-    { score: 90, angle: 72, label: 'Hot', color: '#dc2626' },
-  ].map(({ score, angle, label, color }) => {
-    const rad = (angle * Math.PI) / 180;
+    { score: 10, needleAngle: -72, label: 'Ice Cold', color: '#1e3a8a' },
+    { score: 30, needleAngle: -36, label: 'Cold', color: '#0891b2' },
+    { score: 50, needleAngle: 0, label: 'Neutral', color: '#64748b' },
+    { score: 70, needleAngle: 36, label: 'Warm', color: '#f59e0b' },
+    { score: 90, needleAngle: 72, label: 'Hot', color: '#dc2626' },
+  ].map(({ score, needleAngle, label, color }) => {
+    // Convert needle angle to SVG angle (subtract 90° because SVG 0° is right, not up)
+    const svgAngle = needleAngle - 90;
+    const rad = (svgAngle * Math.PI) / 180;
     const r = 95; // Label radius
     const cx = 100;
     const cy = 105;
@@ -50,16 +60,16 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
         {title}
       </h2>
       
-      <div className="relative" style={{ width: size, height: size / 2 + 80 }}>
+      <div className="relative" style={{ width: size, height: size / 2 + 100 }}>
         {/* SVG gauge - Premium Fear & Greed style */}
         <svg
-          viewBox="0 0 200 150"
+          viewBox="0 0 200 165"
           className="w-full h-auto"
           style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))' }}
         >
           <defs>
-            {/* Smooth gradient: Blue → Teal → Amber → Red - ALWAYS defined */}
-            <linearGradient id={`premium-gradient-${title}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            {/* Smooth gradient: Blue → Teal → Amber → Red - UNIQUE ID per gauge */}
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#1e3a8a" />      {/* Ice Cold - Deep Blue */}
               <stop offset="10%" stopColor="#0891b2" />     {/* Cold - Cyan */}
               <stop offset="25%" stopColor="#06b6d4" />     {/* Cold-Neutral - Teal */}
@@ -69,14 +79,14 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
               <stop offset="100%" stopColor="#dc2626" />    {/* Hot - Red */}
             </linearGradient>
             
-            {/* Needle gradient for depth */}
-            <linearGradient id={`needle-gradient-${title}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            {/* Needle gradient for depth - UNIQUE ID */}
+            <linearGradient id={needleGradientId} x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#1f2937" />
               <stop offset="100%" stopColor="#374151" />
             </linearGradient>
             
-            {/* Glow for active needle */}
-            <filter id={`glow-${title}`}>
+            {/* Glow for active needle - UNIQUE ID */}
+            <filter id={glowId}>
               <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
               <feMerge>
                 <feMergeNode in="coloredBlur"/>
@@ -99,7 +109,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           <path
             d="M 15 105 A 85 85 0 0 1 185 105"
             fill="none"
-            stroke={isInsufficientData ? '#d1d5db' : `url(#premium-gradient-${title})`}
+            stroke={isInsufficientData ? '#d1d5db' : `url(#${gradientId})`}
             strokeWidth="20"
             strokeLinecap="round"
             opacity={isInsufficientData ? 0.5 : 1}
@@ -132,7 +142,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             );
           })}
           
-          {/* Zone labels at angular midpoints */}
+          {/* Zone labels at angular midpoints - LEFT TO RIGHT around arc */}
           {zoneLabelPositions.map((pos, i) => (
             <text
               key={i}
@@ -149,7 +159,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           
           {/* Premium needle with shadow - SHORTENED to end at arc (radius 85) */}
           {!isInsufficientData && (
-            <g transform={`rotate(${needleAngle} 100 105)`} filter={`url(#glow-${title})`}>
+            <g transform={`rotate(${needleAngle} 100 105)`} filter={`url(#${glowId})`}>
               {/* Needle shadow */}
               <path
                 d="M 97 105 L 100 20 L 103 105 Z"
@@ -160,7 +170,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
               {/* Needle body - tip at y=20 (85 pixels from center at y=105) */}
               <path
                 d="M 97 105 L 100 20 L 103 105 Z"
-                fill={`url(#needle-gradient-${title})`}
+                fill={`url(#${needleGradientId})`}
                 stroke="#1f2937"
                 strokeWidth="1"
               />
@@ -177,7 +187,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           )}
         </svg>
         
-        {/* Big score number and zone label - MOVED BELOW the arc/hub */}
+        {/* Big score number and zone label - CLEARLY BELOW the hub with no overlap */}
         <div className="absolute bottom-0 left-0 right-0 text-center pb-2">
           {isInsufficientData ? (
             <>
