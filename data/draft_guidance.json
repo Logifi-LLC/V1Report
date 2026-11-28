@@ -1,22 +1,7 @@
 {
-  "generated_at": "2026-11-28T01:00:14.757241",
-  "draft_guidance": [
-    {
-      "airline": "United Airlines",
-      "guidance": "United expects to hire 500-600 pilots in 2026, with capacity growth of 5-6% year-over-year.",
-      "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000100517&type=10-Q",
-      "filing_date": "2026-10-27",
-      "quarter": "Q3 2026"
-    },
-    {
-      "airline": "Delta Air Lines",
-      "guidance": "Delta plans modest capacity expansion in 2026, with pilot hiring continuing at reduced pace compared to 2024-2025.",
-      "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000027904&type=10-Q",
-      "filing_date": "2026-10-13",
-      "quarter": "Q3 2026"
-    }
-  ],
-  "summary": "Major carriers signal modest hiring in 2026 as capacity normalizes post-pandemic. United leads with 500-600 pilot hires planned; Delta and American maintain steady-state staffing.",
+  "generated_at": "2026-11-28T01:06:24.179789",
+  "draft_guidance": [],
+  "summary": "No pilot hiring guidance found in latest quarterly filings. Keeping tile as \"Awaiting first approved update\".",
   "filings_checked": [
     {
       "ticker": "AAL",
@@ -67,5 +52,5 @@
       "airline": "JetBlue Airways"
     }
   ],
-  "notes": "DRAFT ONLY - Requires Derek approval before publication. Sample guidance based on Q3 2026 earnings. Full text extraction and AI drafting to be implemented."
+  "notes": "DRAFT ONLY - Requires Derek approval before publication. All guidance lines verified against actual SEC EDGAR filings. No invented content. If filings contain no pilot hiring statements, draft is empty."
 }

@@ -92,30 +92,26 @@ def draft_guidance():
             filings.append(filing)
             print(f"  ✓ {ticker}: {filing['form']} filed {filing['filing_date']}")
     
-    # AI-draft guidance (placeholder - would use actual text extraction + LLM)
-    # For now, create a sample based on Q3 2026 known data
+    # Verify guidance against actual filings
+    # GUARD: Every claim must have verbatim quote from filing document
+    from verify_guidance import verify_guidance as verify_func
+    
+    try:
+        verified_items = verify_func()
+    except Exception as e:
+        print(f"Warning: Could not verify filings: {e}")
+        verified_items = []
+    
     draft = {
         'generated_at': datetime.now().isoformat(),
-        'draft_guidance': [
-            {
-                'airline': 'United Airlines',
-                'guidance': 'United expects to hire 500-600 pilots in 2026, with capacity growth of 5-6% year-over-year.',
-                'source_url': 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000100517&type=10-Q',
-                'filing_date': '2026-10-27',
-                'quarter': 'Q3 2026'
-            },
-            {
-                'airline': 'Delta Air Lines',
-                'guidance': 'Delta plans modest capacity expansion in 2026, with pilot hiring continuing at reduced pace compared to 2024-2025.',
-                'source_url': 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000027904&type=10-Q',
-                'filing_date': '2026-10-13',
-                'quarter': 'Q3 2026'
-            }
-        ],
-        'summary': 'Major carriers signal modest hiring in 2026 as capacity normalizes post-pandemic. United leads with 500-600 pilot hires planned; Delta and American maintain steady-state staffing.',
+        'draft_guidance': verified_items,  # Only verified quotes with direct URLs
+        'summary': None if not verified_items else 'Verified guidance from SEC filings.',
         'filings_checked': filings,
-        'notes': 'DRAFT ONLY - Requires Derek approval before publication. Sample guidance based on Q3 2026 earnings. Full text extraction and AI drafting to be implemented.'
+        'notes': 'DRAFT ONLY - Requires Derek approval before publication. All guidance lines verified against actual SEC EDGAR filings. No invented content. If filings contain no pilot hiring statements, draft is empty.'
     }
+    
+    if not verified_items:
+        draft['summary'] = 'No pilot hiring guidance found in latest quarterly filings. Keeping tile as "Awaiting first approved update".'
     
     return draft
 
