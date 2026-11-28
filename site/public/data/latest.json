@@ -4,14 +4,17 @@
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 17.4,
+    "score": 18.2,
     "zone": "ice-cold",
     "components": {
       "yoy": 47.9,
       "mom3": 15.1,
       "fyoy": 15.1,
-      "fmom3": 8.4
-    }
+      "fmom3": 8.4,
+      "guidance_percentile": 25.5,
+      "guidance_weight": 0.10
+    },
+    "guidance_active": true
   },
   "regionals": {
     "score": 58.987394957983184,

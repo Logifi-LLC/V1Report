@@ -80,11 +80,14 @@ export interface V1ReportData {
     available: boolean;
     awaiting_approval?: boolean;
     message?: string;
+    approved_by?: string;
+    approved_date?: string;
+    as_of?: string;
     items?: Array<{
       airline: string;
       guidance: string;
       source_url: string;
-      date: string;
+      date?: string;
       quarter: string;
     }>;
     summary?: string;
