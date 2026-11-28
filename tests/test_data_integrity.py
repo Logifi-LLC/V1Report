@@ -147,8 +147,50 @@ def test_regionals_sec_guidance_guard():
     assert tile.get('regionals_informational') is True
 
 
+def test_majors_guidance_is_forward_looking():
+    """Majors guidance items must be Q4 outlooks with verbatim + numeric_rule."""
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    tile = data.get('guidance_tile') or {}
+    majors = [i for i in (tile.get('items') or []) if i.get('panel') != 'regionals']
+    assert len(majors) >= 3
+    for item in majors:
+        assert 'Q4' in (item.get('quarter') or ''), item
+        assert item.get('verbatim_quote'), f"{item.get('airline')}: missing verbatim"
+        ql = item['verbatim_quote'].lower()
+        # Reject completed-quarter-only "on flat capacity" without forward frame
+        if 'on flat capacity' in ql:
+            assert 'expect' in ql or 'outlook' in ql or 'growing' in ql
+        assert item.get('numeric_pct') is not None
+        assert item.get('numeric_rule')
+        assert 'sec.gov/Archives/edgar' in (item.get('source_url') or '')
+    agg = tile.get('guidance_aggregate') or {}
+    assert agg.get('statistic') == 'mean of derived midpoints'
+    mean = sum(float(i['numeric_pct']) for i in majors) / len(majors)
+    assert abs(float(agg['value_pct']) - mean) < 1e-3
+    blob = json.dumps(tile).lower()
+    assert 'derek.farmer@' not in blob
+
+
+def test_blocked_carriers_have_unavailable_status():
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    blocked = [c for c in data.get('regional_carriers') or [] if c.get('confidence') == 'blocked']
+    assert blocked, "Expected Envoy/PSA blocked entries"
+    for c in blocked:
+        assert c.get('status_display') or c.get('status_note'), c.get('name')
+
+
+def test_mesa_not_using_bridge_air_pay():
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    mesa = next(c for c in data['regional_carriers'] if c['name'] == 'Mesa Airlines')
+    fo = (mesa.get('pay_rates') or {}).get('first_officer')
+    assert fo != 75.0
+    assert 'ATP' not in (mesa.get('minimums_text') or '')
+
+
 if __name__ == '__main__':
-    # Run tests standalone
     test_regionals_has_real_data()
     print("PASS: Regionals data integrity")
     
@@ -166,5 +208,14 @@ if __name__ == '__main__':
 
     test_regionals_sec_guidance_guard()
     print("PASS: Regionals SEC guidance guard")
+
+    test_majors_guidance_is_forward_looking()
+    print("PASS: Majors forward guidance")
+
+    test_blocked_carriers_have_unavailable_status()
+    print("PASS: Blocked carriers status")
+
+    test_mesa_not_using_bridge_air_pay()
+    print("PASS: Mesa Bridge Air cleanup")
     
     print("\nAll data integrity tests passed")

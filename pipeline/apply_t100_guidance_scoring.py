@@ -20,8 +20,21 @@ YOY_CSV = ROOT / "data" / "t100_yoy_growth.csv"
 META = ROOT / "data" / "t100_baseline_meta.json"
 
 M3_BASELINE = 17.4
-GUIDANCE_VALUE = 1.5  # approved Q3 2026 ~1.5% YoY
+# Fallback only; prefer mean of derived midpoints from guidance_tile majors items
+GUIDANCE_VALUE = 1.9167
 MIN_QUARTERS = 12
+
+
+def guidance_value_from_tile(tile: dict) -> tuple[float, str]:
+    """Mean of numeric_pct on majors panel items; else GUIDANCE_VALUE."""
+    items = [i for i in (tile.get("items") or []) if i.get("panel") != "regionals"]
+    nums = [float(i["numeric_pct"]) for i in items if i.get("numeric_pct") is not None]
+    if nums:
+        return sum(nums) / len(nums), "mean of derived midpoints"
+    agg = (tile.get("guidance_aggregate") or {}).get("value_pct")
+    if agg is not None:
+        return float(agg), "guidance_aggregate.value_pct"
+    return float(GUIDANCE_VALUE), "fallback constant"
 
 
 def load_yoy_history() -> pd.Series:
@@ -49,7 +62,6 @@ def main() -> None:
     history = load_yoy_history()
     n = len(history)
     mean_yoy = float(history.mean())
-    pct = percentile_of(GUIDANCE_VALUE, history)
 
     meta = {}
     if META.exists():
@@ -57,13 +69,17 @@ def main() -> None:
 
     data = json.loads(LATEST.read_text())
     tile = data.get("guidance_tile", {})
-    approved_items = len(tile.get("items", [])) if tile.get("available") else 0
+    majors_items = [i for i in (tile.get("items") or []) if i.get("panel") != "regionals"]
+    approved_items = len(majors_items) if tile.get("available") else 0
+    guidance_value, guidance_stat = guidance_value_from_tile(tile)
+    pct = percentile_of(guidance_value, history)
 
     activate = n >= MIN_QUARTERS and tile.get("available") is True and approved_items >= 3
 
     comps = data["majors"].setdefault("components", {})
+    raw = M3_BASELINE * 0.90 + pct * 0.10
     if activate:
-        data["majors"]["score"] = round(M3_BASELINE * 0.90 + pct * 0.10, 1)
+        data["majors"]["score"] = round(raw, 1)
         data["majors"]["guidance_active"] = True
         comps["yoy_weight"] = 0.135
         comps["mom3_weight"] = 0.27
@@ -110,8 +126,11 @@ def main() -> None:
             "n_quarters": int(len(typical)),
         },
         "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
-        "guidance_value_pct": GUIDANCE_VALUE,
+        "guidance_value_pct": round(guidance_value, 4),
+        "guidance_statistic": guidance_stat,
         "guidance_percentile": round(pct, 1),
+        "score_raw": round(raw, 4) if activate else M3_BASELINE,
+        "score_rounded": data["majors"]["score"],
         "min_quarters_required": MIN_QUARTERS,
         "active": activate,
     }

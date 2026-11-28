@@ -37,8 +37,8 @@ test.describe('Gauge Rendering with Guidance', () => {
     expect(g).toBeGreaterThan(200);
     expect(b).toBeGreaterThan(200);
 
-    const scoreText = await page.locator('text=/^\\d+$/').first().textContent();
-    const score = parseInt(scoreText, 10);
+    const scoreText = await page.locator('text=/^\\d+(\\.\\d)?$/').first().textContent();
+    const score = parseFloat(scoreText);
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
 
@@ -79,19 +79,20 @@ test.describe('Gauge Rendering with Guidance', () => {
     expect(pageText).not.toMatch(emojiPattern);
   });
 
-  test('Guidance tile renders approved Q3 guidance', async ({ page }) => {
+  test('Guidance tile renders approved Q4 outlooks', async ({ page }) => {
     const guidanceSection = page.locator('text=Industry Guidance').locator('..');
     await expect(guidanceSection).toBeVisible();
 
-    await expect(page.locator('text=/modest capacity growth/')).toBeVisible();
+    await expect(page.locator('text=/mean of derived midpoints/').first()).toBeVisible();
+    await expect(page.locator('text=/Q4 2026/').first()).toBeVisible();
 
     const secLinks = page.locator('a[href*="sec.gov"]');
     const linkCount = await secLinks.count();
     expect(linkCount).toBeGreaterThanOrEqual(3);
   });
 
-  test('Main page has data-as-of dates and no Republic disclosure', async ({ page }) => {
-    await expect(page.getByText(/Majors data as of/)).toBeVisible();
+  test('Main page has score-month labels and no Republic disclosure', async ({ page }) => {
+    await expect(page.getByText(/Majors score month/)).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
     const bodyText = await page.locator('body').innerText();
     for (const snippet of DISCLOSURE_SNIPPETS) {

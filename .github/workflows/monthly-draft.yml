@@ -56,7 +56,7 @@ jobs:
     - name: Send approval email
       env:
         RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'v1report@logifi.io' }}
+        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'info@logifi.io' }}
         V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
         APPROVAL_SECRET: ${{ secrets.APPROVAL_SECRET }}
         DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}

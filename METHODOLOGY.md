@@ -197,6 +197,6 @@ This page is information, not career advice. Data is provided as-is from public 
 
 ## Questions
 
-Methodology questions: derek.farmer@logifi.io
+Methodology questions: info@logifi.io
 
 **Brought to you by [Logifi](https://logifi.io)** — See how close you are to your mins. Free pilot logbook.

@@ -4,7 +4,7 @@
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 18.6,
+    "score": 18.8,
     "zone": "ice-cold",
     "components": {
       "yoy": 47.9,
@@ -16,7 +16,11 @@
       "fred_yoy_weight": 0.135,
       "fred_mom3_weight": 0.36,
       "guidance_weight": 0.1,
-      "guidance_percentile": 28.9
+      "guidance_percentile": 31.6,
+      "bts_scored_as_of": "2026-09",
+      "fred_scored_as_of": "2026-09",
+      "fred_series_latest": "2026-10",
+      "fred_align_note": "FRED signals are aligned to the BTS score month (2026-09). Latest published FRED month is 2026-10; scoring choice for same-month vs latest is pending."
     },
     "guidance_active": true,
     "capacity_baseline": {
@@ -35,16 +39,28 @@
         "n_quarters": 26
       },
       "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
-      "guidance_value_pct": 1.5,
-      "guidance_percentile": 28.9,
+      "guidance_value_pct": 1.9167,
+      "guidance_percentile": 31.6,
       "min_quarters_required": 12,
-      "active": true
+      "active": true,
+      "guidance_aggregate": {
+        "statistic": "mean of derived midpoints",
+        "value_pct": 1.9167,
+        "carriers": {
+          "DAL": 1.0,
+          "ALK": 1.25,
+          "LUV": 3.5
+        }
+      },
+      "score_raw": 18.8179,
+      "score_rounded": 18.8,
+      "rounding_note": "Majors score = round(M3_baseline*0.9 + guidance_percentile*0.1, 1) with guidance_percentile = 100*share of T-100 YoY quarters strictly below the mean midpoint."
     }
   },
   "regionals": {
-    "score": 58.987394957983184,
+    "score": 59.0,
     "zone": "neutral",
-    "base_score": 58.487394957983184,
+    "base_score": 58.5,
     "bonus_boost": 0.5,
     "yoy": 5.395622178690052,
     "mom3": 0.8184087406053697,
@@ -88,7 +104,8 @@
       "fetched_at": "2026-11-28T02:40:43.849059",
       "confidence": "blocked",
       "excerpts": [],
-      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file",
+      "status_display": "Unavailable (site blocks automated reads)"
     },
     {
       "name": "Piedmont Airlines",
@@ -123,23 +140,18 @@
       "bonus_type": "FO Sign-on",
       "dec_captain_bonus": 110000.0,
       "bonus_context": "",
-      "minimums": {
-        "certificate": "ATP"
-      },
-      "minimums_text": "ATP",
+      "minimums": {},
+      "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {
-        "first_officer": 75.0
-      },
+      "pay_rates": {},
       "url": "https://www.mesa-air.com/home-1",
       "fetched_at": "2026-11-27T22:01:39.829704",
       "confidence": "high",
       "excerpts": [
         "FO Sign-on: $40,000",
-        "DEC Captain: $110,000",
-        "Minimums: ATP",
-        "Pay: {'first_officer': 75.0}"
-      ]
+        "DEC Captain: $110,000"
+      ],
+      "notes": "FO pay and ATP minimum cleared  -  prior $75/hr and ATP appeared to come from a third-party Bridge Air ad, not Mesa's page. FO starting pay is typically ~$100/hr; not shown until confirmed from Mesa."
     },
     {
       "name": "PSA Airlines",
@@ -156,7 +168,8 @@
       "fetched_at": "2026-11-28T02:40:43.849128",
       "confidence": "blocked",
       "excerpts": [],
-      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file",
+      "status_display": "Unavailable (site blocks automated reads)"
     },
     {
       "name": "Republic Airways",
@@ -269,7 +282,7 @@
     {
       "name": "BTS Schedule P-1(a)",
       "description": "Monthly carrier employment (EMPFTE, all occupations)",
-      "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF",
+      "url": "https://www.transtats.bts.gov/Tables.asp?DB_ID=135&DB_Name=Air%20Carrier%20Financial%20Reports%20%28Form%2041%20Financial%20Data%29",
       "as_of": "2026-09",
       "frequency": "Monthly",
       "notes": "All employees (not pilots only), ~6-week lag"
@@ -278,9 +291,9 @@
       "name": "FRED CES4348100001",
       "description": "All Employees, Air Transportation (thousands, seasonally adjusted)",
       "url": "https://fred.stlouisfed.org/series/CES4348100001",
-      "as_of": "2026-10",
+      "as_of": "2026-09",
       "frequency": "Monthly",
-      "notes": "Industry-wide air transportation, ~1-month lag"
+      "notes": "Scored on BTS-aligned month; series latest may be newer."
     },
     {
       "name": "Regional Airline Recruiting Pages",
@@ -307,26 +320,47 @@
     "available": true,
     "approved_by": "Derek",
     "approved_date": "2026-11-28",
-    "summary": "Majors are guiding modest capacity growth of about 0 to 3.5% YoY (Delta flat, Alaska ~1.25%, Southwest 3.5%), with no pilot-hiring targets disclosed. Regionals (informational): SkyWest no guidance in latest filing; Republic Full year 2026 block hour production ~ 880,000 (No change).",
-    "as_of": "Q3 2026 earnings (Oct 2026)",
+    "summary": "Majors Q4 2026 capacity outlooks (mean of derived midpoints 1.92% YoY): Delta seats <2% (scored 1.0%), Alaska 1-1.5% (midpoint 1.25%), Southwest 3-4% (midpoint 3.5%). Quotes are verbatim from SEC EX-99.1; scored numbers are derived midpoints (or documented one-sided rules). Regionals (informational only): SkyWest has no capacity guidance in its latest filing. Republic states full-year 2026 block hours of about 880,000 (unchanged).",
+    "as_of": "Q4 2026 outlooks from Q3 2026 earnings (Oct 2026)",
     "items": [
       {
         "airline": "Delta Air Lines",
-        "quarter": "Q3 2026",
-        "guidance": "Flat capacity guidance",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm"
+        "ticker": "DAL",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "Seats growing less than 2% (December quarter outlook)",
+        "verbatim_quote": "With seats growing less than 2 percent, including a reduction in Main Cabin seats, our capacity positioning supports another quarter of sequential improvement in unit revenue with progression in both Domestic and International.",
+        "numeric_pct": 1.0,
+        "numeric_rule": "Filing says seats growing 'less than 2 percent' for the December-quarter outlook; scored as 1.0 (midpoint of 0-2%).",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-09"
       },
       {
         "airline": "Alaska Air Group",
-        "quarter": "Q3 2026",
-        "guidance": "~1.25% capacity growth YoY",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/766421/000076642126000046/ex99110202026earningsrelea.htm"
+        "ticker": "ALK",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "~1-1.5% capacity growth YoY (midpoint 1.25%)",
+        "verbatim_quote": "Air Group expects capacity to grow approximately 1% to 1.5% year-over-year, with the increase concentrated in international flying.",
+        "numeric_pct": 1.25,
+        "numeric_rule": "Range 1% to 1.5%; scored midpoint 1.25%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/766421/000076642126000046/ex99110202026earningsrelea.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-23"
       },
       {
         "airline": "Southwest Airlines",
-        "quarter": "Q3 2026",
-        "guidance": "3.5% capacity growth YoY",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000104/er-9302026xerdoc.htm"
+        "ticker": "LUV",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "3-4% ASM growth YoY (midpoint 3.5%)",
+        "verbatim_quote": "4Q 2026 Forecast Adjusted EPS 1,2 $0.55 to $0.80 ASMs (a), year-over-year 3% to 4%",
+        "numeric_pct": 3.5,
+        "numeric_rule": "Range 3% to 4%; scored midpoint 3.5%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000104/er-9302026xerdoc.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-22"
       },
       {
         "airline": "SkyWest Inc.",
@@ -352,6 +386,17 @@
       }
     ],
     "regionals_informational": true,
-    "regionals_note": "SkyWest (SKYW) and Republic (RJET) capacity/block-hour lines are informational for the Regionals side and are not scored. Source: SEC 8-K Item 2.02 EX-99 only (User-Agent V1Report derek.farmer@logifi.io)."
-  }
+    "regionals_note": "SkyWest (SKYW) and Republic (RJET) capacity/block-hour lines are informational for the Regionals side and are not scored. Source: SEC 8-K Item 2.02 EX-99 only.",
+    "guidance_aggregate": {
+      "statistic": "mean of derived midpoints",
+      "value_pct": 1.9167,
+      "carriers": {
+        "DAL": 1.0,
+        "ALK": 1.25,
+        "LUV": 3.5
+      }
+    }
+  },
+  "fred_scored_as_of": "2026-09",
+  "score_month_note": "Majors score month is 2026-09 (BTS). FRED factors use the FRED observation aligned to that month; the raw FRED series currently extends to 2026-10."
 }

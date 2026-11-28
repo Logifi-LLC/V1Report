@@ -60,7 +60,7 @@ jobs:
       if: steps.bts.outputs.status == 'failed' || steps.fred.outputs.status == 'failed' || steps.regionals.outputs.status == 'failed'
       env:
         RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'v1report@logifi.io' }}
+        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'info@logifi.io' }}
         V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
       run: |
         echo "⚠️ SOURCE BREAK DETECTED"

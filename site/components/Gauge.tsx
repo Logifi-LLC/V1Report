@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { GaugeReading, getZoneColor, getZoneLabel } from '@/lib/types';
+import { GaugeReading, getZoneColor, getZoneLabel, getZoneTextColor } from '@/lib/types';
 
 interface GaugeProps {
   title: string;
@@ -20,6 +20,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   const needleAngle = isInsufficientData ? 0 : ((score / 100) * 180) - 90;
   
   const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
+  const textColor = isInsufficientData ? '#9ca3af' : getZoneTextColor(zone);
   const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
   
   // Create unique IDs for this gauge instance to avoid gradient collision
@@ -155,10 +156,10 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
               key={i}
               x={pos.x}
               y={pos.y}
-              fontSize="9"
               fill={pos.color}
               textAnchor={pos.anchor}
               fontWeight="600"
+              style={{ fontSize: '11px' }}
             >
               {pos.label}
             </text>
@@ -207,13 +208,13 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             <>
               <div 
                 className="text-5xl font-bold tabular-nums"
-                style={{ color }}
+                style={{ color: textColor }}
               >
-                {Math.round(score)}
+                {score.toFixed(1)}
               </div>
               <div 
                 className="text-sm font-bold mt-1 uppercase tracking-wider"
-                style={{ color }}
+                style={{ color: textColor }}
               >
                 {label}
               </div>

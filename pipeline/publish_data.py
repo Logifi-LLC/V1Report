@@ -99,7 +99,21 @@ def generate_latest_json(
             import pandas as pd
             hist = pd.read_csv(yoy_path, comment='#')['panel_mean_yoy_pct'].dropna().astype(float)
             if len(hist) >= 12:
-                guidance_value = 1.5
+                # Prefer mean of derived midpoints from existing guidance_tile if present
+                guidance_value = 1.9167
+                try:
+                    existing_tile = json.loads(output_path.read_text()).get('guidance_tile') or {}
+                    nums = [
+                        float(i['numeric_pct'])
+                        for i in (existing_tile.get('items') or [])
+                        if i.get('panel') != 'regionals' and i.get('numeric_pct') is not None
+                    ]
+                    if nums:
+                        guidance_value = sum(nums) / len(nums)
+                    elif (existing_tile.get('guidance_aggregate') or {}).get('value_pct') is not None:
+                        guidance_value = float(existing_tile['guidance_aggregate']['value_pct'])
+                except Exception:
+                    pass
                 pct = 100.0 * float((hist < guidance_value).sum()) / float(len(hist))
                 majors_data['score'] = round(m3_score * 0.90 + pct * 0.10, 1)
                 majors_data['zone'] = get_zone(majors_data['score'])

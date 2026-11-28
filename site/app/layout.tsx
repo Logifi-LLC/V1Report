@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 
-// Self-hosted Quicksand woff2 (no Google Fonts fetch at build or runtime)
 const quicksand = localFont({
   src: [
     {
@@ -32,13 +31,34 @@ const quicksand = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'V1 Report - Airline Pilot Hiring Meter',
+  metadataBase: new URL('https://v1report.com'),
+  title: 'V1 Report  -  Airline Pilot Hiring Meter',
   description:
-    'Hot/cold gauge of airline pilot hiring at the Majors and Regionals, built on free public data.',
+    'Hot/cold gauge of airline pilot hiring at the Majors and Regionals, built on free public BTS, FRED, and SEC data.',
   keywords:
     'pilot hiring, airline jobs, aviation careers, pilot careers, airline employment',
-  authors: [{ name: 'Derek Farmer' }],
-  robots: 'index, follow',
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: 'V1 Report  -  Airline Pilot Hiring Meter',
+    description:
+      'Public-data hiring meter for Majors and Regionals. Trailing percentiles, SEC capacity guidance, no career advice.',
+    url: 'https://v1report.com',
+    siteName: 'V1 Report',
+    type: 'website',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'V1 Report  -  Airline Pilot Hiring Meter',
+    description:
+      'Public-data hiring meter for Majors and Regionals. Trailing percentiles and SEC capacity guidance.',
+  },
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export const viewport: Viewport = {
