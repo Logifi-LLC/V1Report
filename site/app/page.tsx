@@ -297,23 +297,26 @@ export default async function Home() {
               <h3 className="font-semibold text-lg mb-3">Industry Guidance</h3>
               {data.guidance_tile?.available && data.guidance_tile.items ? (
                 <div>
-                  <p className="text-sm mb-3">{data.guidance_tile.summary}</p>
-                  <div className="space-y-2">
-                    {data.guidance_tile.items.slice(0, 2).map((item, idx) => (
+                  <p className="text-sm mb-3 text-gray-700">{data.guidance_tile.summary}</p>
+                  <div className="space-y-3 mb-3">
+                    {data.guidance_tile.items.map((item, idx) => (
                       <div key={idx} className="text-xs">
-                        <div className="font-medium text-gray-700">{item.airline} ({item.quarter})</div>
-                        <div className="text-gray-600">{item.guidance}</div>
                         <a 
                           href={item.source_url} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline"
+                          className="text-blue-600 hover:underline font-medium"
                         >
-                          Source →
+                          {item.airline}
                         </a>
                       </div>
                     ))}
                   </div>
+                  {data.guidance_tile.as_of && (
+                    <p className="text-xs text-gray-500 italic">
+                      Data as of {data.guidance_tile.as_of}
+                    </p>
+                  )}
                 </div>
               ) : (
                 <p className="text-sm text-gray-600 italic">
