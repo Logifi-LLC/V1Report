@@ -3,9 +3,13 @@ Build full monthly history series for the site chart, table, and CSV.
 
 Uses today's scoring methods:
 - Majors: M3 (score_majors_m3) with latest-FRED alignment (fred_lead_months=1)
-  and without forward guidance blend
 - Regionals: constant-panel BTS base (score_regionals_base_unified); null when
   not computable (plotted as gaps, never coerced to 0)
+
+The newest month is then aligned to the published headline scores (Majors may
+include the forward guidance blend; Regionals may include the live bonus
+overlay). Older months omit those overlays when the inputs do not exist
+historically.
 """
 from __future__ import annotations
 
@@ -169,6 +173,33 @@ def history_csv_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def apply_headline_scores(
+    rows: List[Dict[str, Any]],
+    majors_score: Any,
+    regionals_score: Any,
+) -> List[Dict[str, Any]]:
+    """
+    Set the newest history row to the published headline scores.
+
+    Older rows stay on the base M3 / regionals-base series (no historical
+    guidance blend or live bonus overlay).
+    """
+    if not rows:
+        return rows
+    majors = _round_or_none(majors_score, 1)
+    regionals = _round_or_none(regionals_score, 1)
+    if majors is None and regionals is None:
+        return rows
+    out = [dict(r) for r in rows]
+    newest = dict(out[-1])
+    if majors is not None:
+        newest['majors'] = majors
+    if regionals is not None:
+        newest['regionals'] = regionals
+    out[-1] = newest
+    return out
+
+
 def write_history_csv(rows: List[Dict[str, Any]], output_path: Path = DEFAULT_CSV) -> Path:
     """Write newest-first history.csv next to latest.json."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -187,15 +218,21 @@ def merge_history_into_latest(
 ) -> Path:
     """
     Update latest.json with full history + history_12m slice; write history.csv.
-    Preserves all other fields in latest.json.
+    Preserves all other fields in latest.json. Aligns the newest row to the
+    published headline Majors / Regionals scores when present.
     """
-    chart = history_for_chart(rows)
-    history_12m = chart[-12:] if len(chart) >= 12 else chart
-
     if latest_path.exists():
         data = json.loads(latest_path.read_text())
     else:
         data = {}
+
+    majors_score = (data.get('majors') or {}).get('score')
+    regionals_score = (data.get('regionals') or {}).get('score')
+    if majors_score is not None or regionals_score is not None:
+        rows = apply_headline_scores(rows, majors_score, regionals_score)
+
+    chart = history_for_chart(rows)
+    history_12m = chart[-12:] if len(chart) >= 12 else chart
 
     data['history'] = rows
     data['history_12m'] = history_12m
@@ -210,10 +247,13 @@ if __name__ == '__main__':
     print('Building full history...')
     full = build_full_history()
     path = merge_history_into_latest(full)
-    print(f'  Months: {len(full)} ({full[0]["month"]} .. {full[-1]["month"]})')
-    null_reg = sum(1 for r in full if r['regionals'] is None)
+    data = json.loads(path.read_text())
+    hist = data.get('history') or []
+    print(f'  Months: {len(hist)} ({hist[0]["month"]} .. {hist[-1]["month"]})')
+    null_reg = sum(1 for r in hist if r['regionals'] is None)
     print(f'  Regionals null months: {null_reg}')
-    print(f'  Last majors={full[-1]["majors"]} regionals={full[-1]["regionals"]} '
-          f'bts={full[-1]["bts_as_of"]} fred={full[-1]["fred_as_of"]}')
+    print(f'  Last majors={hist[-1]["majors"]} regionals={hist[-1]["regionals"]} '
+          f'(headline majors={data["majors"]["score"]} '
+          f'regionals={data["regionals"]["score"]})')
     print(f'  Updated {path}')
     print(f'  Wrote {DEFAULT_CSV}')

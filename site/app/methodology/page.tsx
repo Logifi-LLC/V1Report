@@ -80,7 +80,11 @@ export default function MethodologyPage() {
             sits versus the past decade. Contact: info@logifi.io
           </p>
           <p className="text-sm text-ink-muted">
-            Historical scores are recomputed with today&apos;s method.
+            Historical scores are recomputed with today&apos;s method. The newest
+            month matches the headline gauges (including Majors forward guidance
+            and the Regionals bonus overlay when active). Older months use the
+            base series only, because guidance quotes and live bonus posts are
+            not available as a continuous historical series.
           </p>
         </section>
 

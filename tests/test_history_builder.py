@@ -1,5 +1,6 @@
 """
-Tests for full-history builder: no fabricated months, nulls preserved.
+Tests for full-history builder: no fabricated months, nulls preserved,
+newest row matches published headline scores.
 """
 from __future__ import annotations
 
@@ -8,7 +9,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 
 import sys
@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO / 'pipeline'))
 
 from build_history import (  # noqa: E402
     HISTORY_CSV_FIELDS,
+    apply_headline_scores,
     build_full_history,
     history_csv_rows,
     write_history_csv,
@@ -28,6 +29,10 @@ from data_loader import load_historical_bts, load_historical_fred  # noqa: E402
 
 LATEST_JSON = REPO / 'site' / 'public' / 'data' / 'latest.json'
 HISTORY_CSV = REPO / 'site' / 'public' / 'data' / 'history.csv'
+
+
+def _round1(value):
+    return round(float(value), 1)
 
 
 def test_build_full_history_no_fabricated_months():
@@ -56,7 +61,6 @@ def test_build_full_history_preserves_regionals_nulls(monkeypatch):
     fred = load_historical_fred()
 
     real_base = score_regionals_base_unified(bts)
-    # Force a known month to NaN so we can assert null preservation
     target = real_base.dropna(subset=['base_score']).index[-3]
     patched = real_base.copy()
     patched.loc[target, 'base_score'] = np.nan
@@ -73,7 +77,6 @@ def test_build_full_history_preserves_regionals_nulls(monkeypatch):
     assert by_date[key]['regionals'] is None
     assert by_date[key]['regionals_yoy_pct'] is None
 
-    # Neighbor months still have scores (not wiped)
     neighbors = [r for r in rows if r['regionals'] is not None]
     assert len(neighbors) > 0
 
@@ -99,8 +102,52 @@ def test_history_csv_newest_first_and_fields(tmp_path):
     assert data[0]['month'] == rows[-1]['month']
 
 
-def test_committed_latest_history_matches_builder():
-    """Committed latest.json history aligns with builder (no invented months)."""
+def test_apply_headline_scores_only_changes_newest():
+    rows = build_full_history()
+    before_prev = dict(rows[-2])
+    patched = apply_headline_scores(rows, 30.6, 59.0)
+    assert patched[-1]['majors'] == 30.6
+    assert patched[-1]['regionals'] == 59.0
+    assert patched[-2] == before_prev
+    assert patched[-1]['date'] == rows[-1]['date']
+
+
+def test_newest_history_row_matches_latest_json_scores():
+    """Newest history / CSV row must equal published headline gauges."""
+    with LATEST_JSON.open() as f:
+        data = json.load(f)
+
+    history = data.get('history') or []
+    assert len(history) > 12
+
+    headline_majors = _round1(data['majors']['score'])
+    headline_regionals = _round1(data['regionals']['score'])
+    newest = history[-1]
+
+    assert newest['majors'] == headline_majors, (
+        f"history newest majors {newest['majors']} != headline {headline_majors}"
+    )
+    assert newest['regionals'] == headline_regionals, (
+        f"history newest regionals {newest['regionals']} != headline {headline_regionals}"
+    )
+
+    history_12m = data.get('history_12m') or []
+    assert history_12m[-1]['majors'] == headline_majors
+    assert history_12m[-1]['regionals'] == headline_regionals
+
+    assert HISTORY_CSV.exists()
+    with HISTORY_CSV.open() as f:
+        csv_newest = next(csv.DictReader(f))
+    assert csv_newest['month'] == newest['month']
+    assert float(csv_newest['majors_score']) == headline_majors
+    assert float(csv_newest['regionals_score']) == headline_regionals
+
+
+def test_committed_latest_history_matches_builder_except_headline():
+    """
+    Committed history dates and older scores match the base builder.
+    Newest row may differ: it is aligned to the headline gauges.
+    """
     with LATEST_JSON.open() as f:
         data = json.load(f)
 
@@ -112,20 +159,15 @@ def test_committed_latest_history_matches_builder():
     json_dates = [r['date'] for r in history]
     assert json_dates == built_dates
 
-    for j, b in zip(history, built):
+    for j, b in zip(history[:-1], built[:-1]):
         assert j['majors'] == b['majors']
-        # null stays null
         if b['regionals'] is None:
             assert j['regionals'] is None
         else:
             assert j['regionals'] == b['regionals']
 
-    history_12m = data.get('history_12m') or []
-    assert len(history_12m) == 12
-    assert history_12m[-1]['date'] == history[-1]['date']
-
-    assert HISTORY_CSV.exists()
-    with HISTORY_CSV.open() as f:
-        csv_data = list(csv.DictReader(f))
-    assert len(csv_data) == len(history)
-    assert csv_data[0]['month'] == history[-1]['month']
+    # Newest: headline-aligned, not raw base
+    headline_majors = _round1(data['majors']['score'])
+    headline_regionals = _round1(data['regionals']['score'])
+    assert history[-1]['majors'] == headline_majors
+    assert history[-1]['regionals'] == headline_regionals

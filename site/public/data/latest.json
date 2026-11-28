@@ -297,8 +297,8 @@
     },
     {
       "date": "2026-09-01",
-      "majors": 30.5,
-      "regionals": 58.5,
+      "majors": 30.6,
+      "regionals": 59.0,
       "bts_as_of": "2026-09",
       "fred_as_of": "2026-10"
     }
@@ -5225,8 +5225,8 @@
     {
       "date": "2026-09-01",
       "month": "2026-09",
-      "majors": 30.5,
-      "regionals": 58.5,
+      "majors": 30.6,
+      "regionals": 59.0,
       "bts_majors_yoy_pct": 2.51,
       "bts_majors_mom3_pct": -0.22,
       "fred_ces4348100001": 574.0,

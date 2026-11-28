@@ -108,7 +108,10 @@ test.describe('Gauge Rendering with Guidance', () => {
       expect(bodyText).not.toContain(snippet);
     }
     await expect(
-      page.getByText('Historical scores are recomputed with today\'s method.')
+      page.getByText(/Historical scores are recomputed with today's method/)
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Older months use the base series only/)
     ).toBeVisible();
   });
 
