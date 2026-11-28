@@ -37,21 +37,21 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   // Warm: 60-80 → midpoint 70 → needle angle +36° → SVG angle +36° - 90° = -54°
   // Hot: 80-100 → midpoint 90 → needle angle +72° → SVG angle +72° - 90° = -18°
   const zoneLabelPositions = [
-    { score: 10, needleAngle: -72, label: 'Ice Cold', color: '#1e3a8a' },
-    { score: 30, needleAngle: -36, label: 'Cold', color: '#0891b2' },
-    { score: 50, needleAngle: 0, label: 'Neutral', color: '#64748b' },
-    { score: 70, needleAngle: 36, label: 'Warm', color: '#f59e0b' },
-    { score: 90, needleAngle: 72, label: 'Hot', color: '#dc2626' },
-  ].map(({ score, needleAngle, label, color }) => {
+    { score: 10, needleAngle: -72, label: 'Ice Cold', color: '#1e3a8a', anchor: 'end' as const },
+    { score: 30, needleAngle: -36, label: 'Cold', color: '#0891b2', anchor: 'end' as const },
+    { score: 50, needleAngle: 0, label: 'Neutral', color: '#64748b', anchor: 'middle' as const },
+    { score: 70, needleAngle: 36, label: 'Warm', color: '#f59e0b', anchor: 'start' as const },
+    { score: 90, needleAngle: 72, label: 'Hot', color: '#dc2626', anchor: 'start' as const },
+  ].map(({ score, needleAngle, label, color, anchor }) => {
     // Convert needle angle to SVG angle (subtract 90° because SVG 0° is right, not up)
     const svgAngle = needleAngle - 90;
     const rad = (svgAngle * Math.PI) / 180;
-    const r = 108; // Label radius OUTSIDE arc (arc r=85 + stroke/2=10 = 95, labels at 108 for clear gap)
-    const cx = 125; // Centered in viewBox 250 (was 115 for viewBox 230)
-    const cy = 115; // Shifted down in taller viewBox 180 (was 105 for viewBox 165)
+    const r = 112; // Label radius pushed further out (was 108)
+    const cx = 125; // Centered in viewBox 250
+    const cy = 115; // Shifted down in taller viewBox 180
     const x = cx + r * Math.cos(rad);
     const y = cy + r * Math.sin(rad);
-    return { x, y, label, color };
+    return { x, y, label, color, anchor };
   });
   
   return (
@@ -150,7 +150,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
               y={pos.y}
               fontSize="9"
               fill={pos.color}
-              textAnchor="middle"
+              textAnchor={pos.anchor}
               fontWeight="600"
             >
               {pos.label}
