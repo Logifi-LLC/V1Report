@@ -110,8 +110,104 @@ def test_guidance_active_consistency():
             f"guidance_active=false but guidance_weight={guidance_weight}"
 
 
+def test_regionals_sec_guidance_guard():
+    """
+    Publicly traded regionals (SKYW, RJET) on the guidance tile must use the
+    same SEC guard as majors: EDGAR URL + http_status 200. No skywest.com.
+    No employer disclosure fields. Informational only; regionals score
+    components must not gain a guidance weight.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+
+    tile = data.get('guidance_tile') or {}
+    items = tile.get('items') or []
+    regionals = [i for i in items if i.get('panel') == 'regionals']
+
+    assert len(regionals) >= 2, "Expected SKYW and RJET on guidance_tile"
+    tickers = {i.get('ticker') for i in regionals}
+    assert 'SKYW' in tickers and 'RJET' in tickers
+
+    for item in regionals:
+        url = item.get('source_url') or ''
+        assert 'sec.gov/Archives/edgar' in url, f"{item.get('ticker')}: not EDGAR URL"
+        assert 'skywest.com' not in url.lower(), "skywest.com must stay excluded"
+        assert item.get('http_status') == 200, f"{item.get('ticker')}: http_status != 200"
+        assert item.get('guidance'), f"{item.get('ticker')}: missing guidance"
+        assert 'disclosure' not in item, f"{item.get('ticker')}: disclosure must not appear"
+        # No inventing: if no verbatim, must be the explicit no-guidance string
+        if not item.get('verbatim_quote'):
+            assert item['guidance'] == 'no guidance in latest filing', \
+                f"{item.get('ticker')}: inferred guidance without quote"
+
+    # Regionals score must not silently pick up a guidance component
+    reg = data.get('regionals') or {}
+    comps = reg.get('components') or {}
+    assert comps.get('guidance_weight', 0) in (0, 0.0, None) or 'guidance_weight' not in comps
+    assert tile.get('regionals_informational') is True
+
+
+def test_majors_guidance_is_forward_looking():
+    """Majors guidance items must be Q4 outlooks with verbatim + numeric_rule."""
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    tile = data.get('guidance_tile') or {}
+    majors = [i for i in (tile.get('items') or []) if i.get('panel') != 'regionals']
+    assert len(majors) >= 3
+    for item in majors:
+        assert 'Q4' in (item.get('quarter') or ''), item
+        assert item.get('verbatim_quote'), f"{item.get('airline')}: missing verbatim"
+        ql = item['verbatim_quote'].lower()
+        # Reject completed-quarter-only "on flat capacity" without forward frame
+        if 'on flat capacity' in ql:
+            assert 'expect' in ql or 'outlook' in ql or 'growing' in ql
+        assert item.get('numeric_pct') is not None
+        assert item.get('numeric_rule')
+        assert 'sec.gov/Archives/edgar' in (item.get('source_url') or '')
+    agg = tile.get('guidance_aggregate') or {}
+    assert agg.get('statistic') == 'mean of derived midpoints'
+    mean = sum(float(i['numeric_pct']) for i in majors) / len(majors)
+    assert abs(float(agg['value_pct']) - mean) < 1e-3
+    blob = json.dumps(tile).lower()
+    assert 'derek.farmer@' not in blob
+
+
+def test_blocked_carriers_have_unavailable_status():
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    blocked = [c for c in data.get('regional_carriers') or [] if c.get('confidence') == 'blocked']
+    assert blocked, "Expected Envoy/PSA blocked entries"
+    for c in blocked:
+        assert c.get('status_display') or c.get('status_note'), c.get('name')
+
+
+def test_mesa_not_using_bridge_air_pay():
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    mesa = next(c for c in data['regional_carriers'] if c['name'] == 'Mesa Airlines')
+    fo = (mesa.get('pay_rates') or {}).get('first_officer')
+    assert fo != 75.0
+    assert 'ATP' not in (mesa.get('minimums_text') or '')
+
+
+def test_fred_factors_use_latest_month():
+    """FRED components are scored on fred_as_of, not forced to BTS month."""
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    comps = (data.get('majors') or {}).get('components') or {}
+    assert comps.get('bts_scored_as_of') == data.get('bts_as_of')
+    assert comps.get('fred_scored_as_of') == data.get('fred_as_of')
+    # Current vintage: FRED leads BTS
+    assert data['fred_as_of'] >= data['bts_as_of']
+    assert comps['fred_scored_as_of'] >= comps['bts_scored_as_of']
+    hist = data.get('history_12m') or []
+    assert hist, 'expected history_12m'
+    last = hist[-1]
+    if last.get('fred_as_of') and last.get('bts_as_of'):
+        assert last['fred_as_of'] >= last['bts_as_of']
+
+
 if __name__ == '__main__':
-    # Run tests standalone
     test_regionals_has_real_data()
     print("PASS: Regionals data integrity")
     
@@ -126,5 +222,20 @@ if __name__ == '__main__':
     
     test_guidance_active_consistency()
     print("PASS: Guidance active consistency")
+
+    test_regionals_sec_guidance_guard()
+    print("PASS: Regionals SEC guidance guard")
+
+    test_majors_guidance_is_forward_looking()
+    print("PASS: Majors forward guidance")
+
+    test_blocked_carriers_have_unavailable_status()
+    print("PASS: Blocked carriers status")
+
+    test_mesa_not_using_bridge_air_pay()
+    print("PASS: Mesa Bridge Air cleanup")
+
+    test_fred_factors_use_latest_month()
+    print("PASS: FRED latest-month alignment")
     
     print("\nAll data integrity tests passed")

@@ -1,22 +1,26 @@
 {
-  "generated_at": "2026-11-28T12:38:23.471033",
+  "generated_at": "2026-11-28T14:50:21.675350",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 18.6,
-    "zone": "ice-cold",
+    "score": 30.6,
+    "zone": "cold",
     "components": {
       "yoy": 47.9,
       "mom3": 15.1,
-      "fyoy": 15.1,
-      "fmom3": 8.4,
+      "fyoy": 21.8,
+      "fmom3": 38.7,
       "yoy_weight": 0.135,
       "mom3_weight": 0.27,
       "fred_yoy_weight": 0.135,
       "fred_mom3_weight": 0.36,
       "guidance_weight": 0.1,
-      "guidance_percentile": 28.9
+      "guidance_percentile": 31.6,
+      "bts_scored_as_of": "2026-09",
+      "fred_scored_as_of": "2026-10",
+      "fred_series_latest": "2026-10",
+      "fred_align_note": "Each factor uses its own latest month: BTS signals on 2026-09; FRED signals on 2026-10 (BTS month + 1 when published)."
     },
     "guidance_active": true,
     "capacity_baseline": {
@@ -35,16 +39,29 @@
         "n_quarters": 26
       },
       "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
-      "guidance_value_pct": 1.5,
-      "guidance_percentile": 28.9,
+      "guidance_value_pct": 1.9167,
+      "guidance_percentile": 31.6,
       "min_quarters_required": 12,
-      "active": true
-    }
+      "active": true,
+      "guidance_aggregate": {
+        "statistic": "mean of derived midpoints",
+        "value_pct": 1.9167,
+        "carriers": {
+          "DAL": 1.0,
+          "ALK": 1.25,
+          "LUV": 3.5
+        }
+      },
+      "score_raw": 18.8179,
+      "score_rounded": 18.8,
+      "rounding_note": "Majors score = round(M3_baseline*0.9 + guidance_percentile*0.1, 1) with guidance_percentile = 100*share of T-100 YoY quarters strictly below the mean midpoint."
+    },
+    "m3_baseline": 30.5
   },
   "regionals": {
-    "score": 58.987394957983184,
+    "score": 59.0,
     "zone": "neutral",
-    "base_score": 58.487394957983184,
+    "base_score": 58.5,
     "bonus_boost": 0.5,
     "yoy": 5.395622178690052,
     "mom3": 0.8184087406053697,
@@ -88,7 +105,8 @@
       "fetched_at": "2026-11-28T02:40:43.849059",
       "confidence": "blocked",
       "excerpts": [],
-      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file",
+      "status_display": "Unavailable (site blocks automated reads)"
     },
     {
       "name": "Piedmont Airlines",
@@ -123,23 +141,18 @@
       "bonus_type": "FO Sign-on",
       "dec_captain_bonus": 110000.0,
       "bonus_context": "",
-      "minimums": {
-        "certificate": "ATP"
-      },
-      "minimums_text": "ATP",
+      "minimums": {},
+      "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {
-        "first_officer": 75.0
-      },
+      "pay_rates": {},
       "url": "https://www.mesa-air.com/home-1",
       "fetched_at": "2026-11-27T22:01:39.829704",
       "confidence": "high",
       "excerpts": [
         "FO Sign-on: $40,000",
-        "DEC Captain: $110,000",
-        "Minimums: ATP",
-        "Pay: {'first_officer': 75.0}"
-      ]
+        "DEC Captain: $110,000"
+      ],
+      "notes": "FO pay and ATP minimum cleared  -  prior $75/hr and ATP appeared to come from a third-party Bridge Air ad, not Mesa's page. FO starting pay is typically ~$100/hr; not shown until confirmed from Mesa."
     },
     {
       "name": "PSA Airlines",
@@ -156,7 +169,8 @@
       "fetched_at": "2026-11-28T02:40:43.849128",
       "confidence": "blocked",
       "excerpts": [],
-      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file",
+      "status_display": "Unavailable (site blocks automated reads)"
     },
     {
       "name": "Republic Airways",
@@ -206,70 +220,94 @@
   "history_12m": [
     {
       "date": "2025-10-01",
-      "majors": 13.7,
-      "regionals": 79.3
+      "majors": 17.6,
+      "regionals": 79.3,
+      "bts_as_of": "2025-10",
+      "fred_as_of": "2025-11"
     },
     {
       "date": "2025-11-01",
-      "majors": 19.7,
-      "regionals": 79.1
+      "majors": 19.1,
+      "regionals": 79.1,
+      "bts_as_of": "2025-11",
+      "fred_as_of": "2025-12"
     },
     {
       "date": "2025-12-01",
-      "majors": 21.8,
-      "regionals": 84.5
+      "majors": 21.1,
+      "regionals": 84.5,
+      "bts_as_of": "2025-12",
+      "fred_as_of": "2026-01"
     },
     {
       "date": "2026-01-01",
-      "majors": 24.8,
-      "regionals": 81.3
+      "majors": 28.7,
+      "regionals": 81.3,
+      "bts_as_of": "2026-01",
+      "fred_as_of": "2026-02"
     },
     {
       "date": "2026-02-01",
-      "majors": 31.3,
-      "regionals": 74.9
+      "majors": 34.7,
+      "regionals": 74.9,
+      "bts_as_of": "2026-02",
+      "fred_as_of": "2026-03"
     },
     {
       "date": "2026-03-01",
-      "majors": 35.1,
-      "regionals": 67.4
+      "majors": 38.4,
+      "regionals": 67.4,
+      "bts_as_of": "2026-03",
+      "fred_as_of": "2026-04"
     },
     {
       "date": "2026-04-01",
-      "majors": 41.2,
-      "regionals": 69.1
+      "majors": 32.9,
+      "regionals": 69.1,
+      "bts_as_of": "2026-04",
+      "fred_as_of": "2026-05"
     },
     {
       "date": "2026-05-01",
-      "majors": 34.7,
-      "regionals": 74.4
+      "majors": 26.2,
+      "regionals": 74.4,
+      "bts_as_of": "2026-05",
+      "fred_as_of": "2026-06"
     },
     {
       "date": "2026-06-01",
-      "majors": 31.1,
-      "regionals": 79.2
+      "majors": 30.7,
+      "regionals": 79.2,
+      "bts_as_of": "2026-06",
+      "fred_as_of": "2026-07"
     },
     {
       "date": "2026-07-01",
-      "majors": 27.1,
-      "regionals": 75.5
+      "majors": 27.9,
+      "regionals": 75.5,
+      "bts_as_of": "2026-07",
+      "fred_as_of": "2026-08"
     },
     {
       "date": "2026-08-01",
-      "majors": 19.4,
-      "regionals": 62.8
+      "majors": 20.9,
+      "regionals": 62.8,
+      "bts_as_of": "2026-08",
+      "fred_as_of": "2026-09"
     },
     {
       "date": "2026-09-01",
-      "majors": 17.4,
-      "regionals": 58.5
+      "majors": 30.5,
+      "regionals": 58.5,
+      "bts_as_of": "2026-09",
+      "fred_as_of": "2026-10"
     }
   ],
   "sources": [
     {
       "name": "BTS Schedule P-1(a)",
       "description": "Monthly carrier employment (EMPFTE, all occupations)",
-      "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF",
+      "url": "https://www.transtats.bts.gov/Tables.asp?DB_ID=135&DB_Name=Air%20Carrier%20Financial%20Reports%20%28Form%2041%20Financial%20Data%29",
       "as_of": "2026-09",
       "frequency": "Monthly",
       "notes": "All employees (not pilots only), ~6-week lag"
@@ -280,7 +318,7 @@
       "url": "https://fred.stlouisfed.org/series/CES4348100001",
       "as_of": "2026-10",
       "frequency": "Monthly",
-      "notes": "Industry-wide air transportation, ~1-month lag"
+      "notes": "Scored on BTS-aligned month; series latest may be newer."
     },
     {
       "name": "Regional Airline Recruiting Pages",
@@ -306,28 +344,84 @@
   "guidance_tile": {
     "available": true,
     "approved_by": "Derek",
-    "approved_date": "2026-11-27",
-    "summary": "Majors are guiding modest capacity growth of about 0 to 3.5% YoY (Delta flat, Alaska ~1.25%, Southwest 3.5%), with no pilot-hiring targets disclosed.",
-    "as_of": "Q3 2026 earnings (Oct 2026)",
+    "approved_date": "2026-11-28",
+    "summary": "Majors Q4 2026 capacity outlooks (mean of derived midpoints 1.92% YoY): Delta seats <2% (scored 1.0%), Alaska 1-1.5% (midpoint 1.25%), Southwest 3-4% (midpoint 3.5%). Quotes are verbatim from SEC EX-99.1; scored numbers are derived midpoints (or documented one-sided rules). Regionals (informational only): SkyWest has no capacity guidance in its latest filing. Republic states full-year 2026 block hours of about 880,000 (unchanged).",
+    "as_of": "Q4 2026 outlooks from Q3 2026 earnings (Oct 2026)",
     "items": [
       {
         "airline": "Delta Air Lines",
-        "quarter": "Q3 2026",
-        "guidance": "Flat capacity guidance",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm"
+        "ticker": "DAL",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "Seats growing less than 2% (December quarter outlook)",
+        "verbatim_quote": "With seats growing less than 2 percent, including a reduction in Main Cabin seats, our capacity positioning supports another quarter of sequential improvement in unit revenue with progression in both Domestic and International.",
+        "numeric_pct": 1.0,
+        "numeric_rule": "Filing says seats growing 'less than 2 percent' for the December-quarter outlook; scored as 1.0 (midpoint of 0-2%).",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-09"
       },
       {
         "airline": "Alaska Air Group",
-        "quarter": "Q3 2026",
-        "guidance": "~1.25% capacity growth YoY",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/766421/000076642126000046/ex99110202026earningsrelea.htm"
+        "ticker": "ALK",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "~1-1.5% capacity growth YoY (midpoint 1.25%)",
+        "verbatim_quote": "Air Group expects capacity to grow approximately 1% to 1.5% year-over-year, with the increase concentrated in international flying.",
+        "numeric_pct": 1.25,
+        "numeric_rule": "Range 1% to 1.5%; scored midpoint 1.25%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/766421/000076642126000046/ex99110202026earningsrelea.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-23"
       },
       {
         "airline": "Southwest Airlines",
+        "ticker": "LUV",
+        "panel": "majors",
+        "quarter": "Q4 2026 outlook",
+        "guidance": "3-4% ASM growth YoY (midpoint 3.5%)",
+        "verbatim_quote": "4Q 2026 Forecast Adjusted EPS 1,2 $0.55 to $0.80 ASMs (a), year-over-year 3% to 4%",
+        "numeric_pct": 3.5,
+        "numeric_rule": "Range 3% to 4%; scored midpoint 3.5%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000104/er-9302026xerdoc.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-22"
+      },
+      {
+        "airline": "SkyWest Inc.",
+        "ticker": "SKYW",
+        "panel": "regionals",
         "quarter": "Q3 2026",
-        "guidance": "3.5% capacity growth YoY",
-        "source_url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000104/er-9302026xerdoc.htm"
+        "guidance": "no guidance in latest filing",
+        "verbatim_quote": null,
+        "source_url": "https://www.sec.gov/Archives/edgar/data/793733/000110465926120182/skyw-ex99d1.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-29"
+      },
+      {
+        "airline": "Republic Airways Holdings",
+        "ticker": "RJET",
+        "panel": "regionals",
+        "quarter": "Q3 2026",
+        "guidance": "Full year 2026 block hour production ~ 880,000 (No change)",
+        "verbatim_quote": "Block hour production ~ 880,000 No change",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/810332/000162828026068028/republicairwaysholdingsinc.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-29"
       }
-    ]
-  }
+    ],
+    "regionals_informational": true,
+    "regionals_note": "SkyWest (SKYW) and Republic (RJET) capacity/block-hour lines are informational for the Regionals side and are not scored. Source: SEC 8-K Item 2.02 EX-99 only.",
+    "guidance_aggregate": {
+      "statistic": "mean of derived midpoints",
+      "value_pct": 1.9167,
+      "carriers": {
+        "DAL": 1.0,
+        "ALK": 1.25,
+        "LUV": 3.5
+      }
+    }
+  },
+  "fred_scored_as_of": "2026-09",
+  "score_month_note": "Majors BTS factors scored on 2026-09; FRED factors on 2026-10. History uses the same rule (FRED = BTS month + 1 when available)."
 }

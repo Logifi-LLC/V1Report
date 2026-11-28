@@ -164,53 +164,83 @@ def expand_pct(s: pd.Series, minp: int = 18) -> pd.Series:
     return pd.Series(out, index=s.index)
 
 
-def score_majors_m3(bts_df: pd.DataFrame, fred_series: pd.Series) -> pd.DataFrame:
+def score_majors_m3(
+    bts_df: pd.DataFrame,
+    fred_series: pd.Series,
+    fred_lead_months: int = 1,
+) -> pd.DataFrame:
     """
     Compute the M3 majors gauge: fast momentum, shutdown filter.
-    
+
     Weights:
     - yoy: 0.15 (BTS year-over-year)
     - mom3: 0.30 (BTS 3-month momentum)
     - fyoy: 0.15 (FRED year-over-year)
     - fmom3: 0.40 (FRED 3-month momentum)
-    
+
+    Each factor uses its own latest available month. The result index is the
+    BTS score month. By default ``fred_lead_months=1`` so FRED signals for
+    BTS month T come from FRED month T+1 (typical BTS lag vs FRED). When
+    T+1 is not yet published, the latest available FRED month is used
+    (``combine_first`` with same-month). Pass ``fred_lead_months=0`` for
+    the legacy same-month backtest fixture.
+
     Args:
         bts_df: BTS P-1(a) data with UNIQUE_CARRIER, date, EMPFTE columns
         fred_series: FRED CES4348100001 series (DatetimeIndex, float values)
-    
+        fred_lead_months: months to lead FRED onto the BTS index (default 1)
+
     Returns:
-        DataFrame with columns: score, yoy, mom3, fyoy, fmom3
+        DataFrame with columns: score, yoy, mom3, fyoy, fmom3,
+        bts_as_of, fred_as_of
     """
     # Build majors panel with shutdown filter
     X = panel(bts_df, MAJ, 'EMPFTE')
     X = shutdown_filter(X)
-    
-    # Compute BTS signals
+
+    # Compute BTS signals (indexed by BTS month)
     yoy = pct_trailing(agg_change(X, 12))
     mom3_sig = pct_trailing(mom3(X))
-    
-    # Compute FRED signals
-    fyoy = pct_trailing(fred_series.pct_change(12))
+
+    # Compute FRED signals on the FRED calendar, then map onto BTS months
+    fyoy_raw = pct_trailing(fred_series.pct_change(12))
     fred_3m_avg = fred_series.rolling(3).mean()
-    fmom3 = pct_trailing(fred_3m_avg.pct_change(3))
-    
-    # Align all signals to common index
+    fmom3_raw = pct_trailing(fred_3m_avg.pct_change(3))
+
+    if fred_lead_months and fred_lead_months > 0:
+        # FRED[T+lead] scored against BTS month T; fall back to same-month
+        # when the lead month is not yet available.
+        fyoy_lead = fyoy_raw.shift(-fred_lead_months)
+        fmom3_lead = fmom3_raw.shift(-fred_lead_months)
+        fyoy = fyoy_lead.combine_first(fyoy_raw)
+        fmom3 = fmom3_lead.combine_first(fmom3_raw)
+        bts_idx = pd.Series(yoy.index, index=yoy.index)
+        lead_available = fyoy_lead.reindex(yoy.index).notna()
+        fred_month = (bts_idx + pd.DateOffset(months=fred_lead_months)).where(
+            lead_available, bts_idx
+        )
+    else:
+        fyoy = fyoy_raw
+        fmom3 = fmom3_raw
+        fred_month = pd.Series(yoy.index, index=yoy.index)
+
     signals = pd.DataFrame({
         'yoy': yoy,
         'mom3': mom3_sig,
         'fyoy': fyoy,
-        'fmom3': fmom3
+        'fmom3': fmom3,
     })
-    
-    # Weights for M3
+
     weights = {'yoy': 0.15, 'mom3': 0.30, 'fyoy': 0.15, 'fmom3': 0.40}
-    
-    # Compute weighted score (require all 4 signals)
-    score = (signals * pd.Series(weights)).sum(axis=1, min_count=4) / sum(weights.values())
-    
+
+    score = (signals * pd.Series(weights)).sum(axis=1, min_count=4) / sum(
+        weights.values()
+    )
+
     result = signals.copy()
     result.insert(0, 'score', score)
-    
+    result['bts_as_of'] = pd.Series(yoy.index, index=yoy.index)
+    result['fred_as_of'] = fred_month
     return result
 
 

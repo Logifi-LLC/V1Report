@@ -2,6 +2,8 @@ import Gauge from '@/components/Gauge';
 import HistoryChart from '@/components/HistoryChart';
 import FactorCard from '@/components/FactorCard';
 import { V1ReportData } from '@/lib/types';
+import { formatTimestampET, formatYearMonthUTC } from '@/lib/dates';
+import { MAJORS_SCORING, REGIONALS_SCORING, ZONES } from '@/lib/scoringCopy';
 
 // This would normally be fetched from published/latest.json
 // For now, we'll use a placeholder that the build script will populate
@@ -68,33 +70,33 @@ async function getData(): Promise<V1ReportData> {
 export default async function Home() {
   const data = await getData();
   
-  const formatDate = (isoString: string) => {
-    return new Date(isoString).toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'America/New_York'
-    });
-  };
+  const formatDate = formatTimestampET;
+  const guidanceActive = Boolean(data.majors.guidance_active);
+  const comps = data.majors.components || {};
+  const btsScoreMonth = (comps as any).bts_scored_as_of || data.bts_as_of;
+  const fredScoreMonth =
+    (comps as any).fred_scored_as_of || data.fred_as_of || data.bts_as_of;
+  const fredLatest = (comps as any).fred_series_latest || data.fred_as_of;
+  const carriersWithData = data.regional_carriers.filter(
+    (c: any) => c.confidence && c.confidence !== 'blocked'
+  );
   
   return (
     <main className="min-h-screen bg-page text-ink">
       {/* Header */}
       <header className="border-b border-gray-800/50 bg-card">
         <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex justify-between items-start gap-4">
-            <div className="flex-1 v1-enter">
-              <h1 className="text-4xl font-bold text-ink">V1 Report</h1>
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+            <div className="flex-1 v1-enter min-w-0">
+              <h1 className="text-3xl sm:text-4xl font-bold text-ink break-words">V1 Report</h1>
               <p className="text-ink-secondary mt-2">Airline Pilot Hiring Meter</p>
             </div>
-            <div className="text-sm text-ink-muted">
+            <div className="text-sm shrink-0">
               <a 
                 href="https://www.logifi.io" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="hover:text-v1 transition-colors"
+                className="text-ink-secondary hover:text-v1 transition-colors"
               >
                 Brought to you by Logifi.io
               </a>
@@ -112,7 +114,13 @@ export default async function Home() {
           </div>
           
           <div className="text-center text-sm text-ink-muted">
-            <p>Majors data as of {data.bts_as_of} (BTS) / {data.fred_as_of} (FRED)</p>
+            <p>
+              Majors: BTS factors {btsScoreMonth}; FRED factors {fredScoreMonth}
+              {fredLatest && fredLatest !== fredScoreMonth
+                ? ` (series latest ${fredLatest})`
+                : ''}
+              . Each factor uses its own latest month.
+            </p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
             <p className="mt-2 text-xs">Page generated: {formatDate(data.generated_at)} ET</p>
           </div>
@@ -132,37 +140,37 @@ export default async function Home() {
                     name="BTS Year-over-Year Growth"
                     description="Employment change vs. same month last year"
                     score={data.majors.components.yoy || 0}
-                    weight={15}
+                    weight={Math.round(((comps as any).yoy_weight || 0.15) * 1000) / 10}
                     impact="medium"
                     dataSource="BTS Schedule P-1(a)"
-                    asOf={data.bts_as_of}
+                    asOf={formatYearMonthUTC(btsScoreMonth)}
                   />
                   <FactorCard
                     name="BTS 3-Month Momentum"
                     description="Employment trend over recent quarter"
                     score={data.majors.components.mom3 || 0}
-                    weight={30}
+                    weight={Math.round(((comps as any).mom3_weight || 0.3) * 1000) / 10}
                     impact="high"
                     dataSource="BTS Schedule P-1(a)"
-                    asOf={data.bts_as_of}
+                    asOf={formatYearMonthUTC(btsScoreMonth)}
                   />
                   <FactorCard
-                    name="BLS Year-over-Year Growth"
-                    description="Industry-wide employment change vs. last year"
+                    name="FRED Year-over-Year Growth"
+                    description="Industry-wide employment change vs. last year (latest FRED month)"
                     score={data.majors.components.fyoy || 0}
-                    weight={15}
+                    weight={Math.round(((comps as any).fred_yoy_weight || 0.15) * 1000) / 10}
                     impact="medium"
                     dataSource="FRED CES4348100001"
-                    asOf={data.fred_as_of}
+                    asOf={formatYearMonthUTC(fredScoreMonth)}
                   />
                   <FactorCard
-                    name="BLS 3-Month Momentum"
-                    description="Industry employment trend over recent quarter"
+                    name="FRED 3-Month Momentum"
+                    description="Industry employment trend over recent quarter (latest FRED month)"
                     score={data.majors.components.fmom3 || 0}
-                    weight={40}
+                    weight={Math.round(((comps as any).fred_mom3_weight || 0.4) * 1000) / 10}
                     impact="high"
                     dataSource="FRED CES4348100001"
-                    asOf={data.fred_as_of}
+                    asOf={formatYearMonthUTC(fredScoreMonth)}
                   />
                 </>
               )}
@@ -180,7 +188,7 @@ export default async function Home() {
                 weight={30}
                 impact="medium"
                 dataSource="BTS P-1(a) Regional Panel"
-                asOf={data.bts_as_of}
+                asOf={formatYearMonthUTC(btsScoreMonth)}
               />
               <FactorCard
                 name="Regional Headcount 3-Mo Momentum"
@@ -189,7 +197,7 @@ export default async function Home() {
                 weight={70}
                 impact="high"
                 dataSource="BTS P-1(a) Regional Panel"
-                asOf={data.bts_as_of}
+                asOf={formatYearMonthUTC(btsScoreMonth)}
               />
               {data.regionals.bonus_index_k && (
                 <FactorCard
@@ -199,7 +207,7 @@ export default async function Home() {
                   weight={0}
                   impact="low"
                   dataSource={`${data.regionals.n_carriers_with_bonus} carriers`}
-                  asOf={new Date(data.regionals_fetched_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                  asOf={formatDate(data.regionals_fetched_at)}
                   experimental={true}
                 />
               )}
@@ -214,18 +222,13 @@ export default async function Home() {
               20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
             </p>
             <p className="text-xs text-ink-muted mb-2">
-              <strong className="text-ink-secondary">Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from 15/30/15/40)
-              plus a <strong className="text-ink-secondary">10% forward capacity guidance component</strong> when a real capacity baseline is available.
-              Approved quarterly guidance (verbatim from SEC 8-K EX-99 exhibits) is scored as a percentile against BTS T-100 Domestic Segment capacity growth (ASM = seats x distance, majors panel, Spirit excluded, trailing ~10 years from 2016).
-              The percentile uses the full trailing history of complete quarters only (including COVID; incomplete lagging quarters with fewer than 3 months are dropped).
-              For description, the baseline is summarized by median YoY and a typical range from 2016-2019 plus 2023-2026 (not the COVID-skewed mean).
-              The component activates only with at least 12 baseline quarters and at least 3 carriers with approved guidance; otherwise momentum signals renormalize to 100%.
+              <strong className="text-ink-secondary">Majors</strong>  -  {MAJORS_SCORING.headline}{' '}
+              {guidanceActive ? MAJORS_SCORING.weightsActive : MAJORS_SCORING.weightsInactive}{' '}
+              {MAJORS_SCORING.guidanceDetail}
             </p>
             <p className="text-xs text-ink-muted">
-              <strong className="text-ink-secondary">Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
-              (30% / 70% weights) plus bonus overlay. Constant-panel excludes shutdowns from comparisons 
-              (ExpressJet Aug 2022: pilots moved to other carriers, not hiring freeze). 
-              Bonus boost adds 0-20 points when bonuses are high.
+              <strong className="text-ink-secondary">Regionals</strong>  -  {REGIONALS_SCORING.headline}{' '}
+              {REGIONALS_SCORING.detail}
             </p>
           </div>
         </section>
@@ -302,17 +305,42 @@ export default async function Home() {
                   <div className="space-y-3 mb-3">
                     {data.guidance_tile.items.map((item, idx) => (
                       <div key={idx} className="text-xs">
-                        <a 
-                          href={item.source_url} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-v1 hover:underline font-semibold"
-                        >
-                          {item.airline}
-                        </a>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <a 
+                            href={item.source_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-v1 hover:underline font-semibold"
+                          >
+                            {item.airline}
+                            {item.ticker ? ` (${item.ticker})` : ''}
+                          </a>
+                          {item.panel === 'regionals' && (
+                            <span className="text-ink-muted">Regionals · informational</span>
+                          )}
+                        </div>
+                        <p className="text-ink-secondary mt-0.5">
+                          {item.guidance}
+                          {item.quarter ? ` · ${item.quarter}` : ''}
+                        </p>
+                        {(item as any).verbatim_quote && (
+                          <p className="text-ink-muted mt-0.5 italic">
+                            &ldquo;{(item as any).verbatim_quote}&rdquo;
+                          </p>
+                        )}
+                        {(item as any).numeric_rule && (
+                          <p className="text-ink-muted mt-0.5">
+                            Derived: {(item as any).numeric_rule}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
+                  {data.guidance_tile.regionals_note && (
+                    <p className="text-xs text-ink-muted mb-2">
+                      {data.guidance_tile.regionals_note}
+                    </p>
+                  )}
                   {data.guidance_tile.as_of && (
                     <p className="text-xs text-ink-muted italic">
                       Data as of {data.guidance_tile.as_of}
@@ -358,13 +386,19 @@ export default async function Home() {
                         <div className="font-semibold text-ink">{carrier.name}</div>
                         {carrier.fetch_error ? (
                           <div className="text-hot">Fetch failed: {carrier.fetch_error.substring(0, 50)}...</div>
+                        ) : carrier.confidence === 'blocked' ? (
+                          <div className="text-ink-muted italic text-xs">
+                            {carrier.status_display || 'Unavailable (site blocks automated reads)'}
+                          </div>
                         ) : (
                           <>
                             {carrier.bonus ? (
                               <div className="text-ink-secondary">
-                                <span className="text-xs uppercase text-ink-muted">Sign-on</span>{' '}
+                                <span className="text-xs uppercase text-ink-muted">
+                                  {carrier.bonus_type || 'Sign-on'}
+                                </span>{' '}
                                 <span className="font-semibold text-ink">
-                                  ${carrier.bonus >= 1000 ? `${(carrier.bonus / 1000).toFixed(carrier.bonus % 1000 === 0 ? 0 : 1)}k` : carrier.bonus} {carrier.bonus_type || 'FO'}
+                                  ${carrier.bonus >= 1000 ? `${(carrier.bonus / 1000).toFixed(carrier.bonus % 1000 === 0 ? 0 : 1)}k` : carrier.bonus}
                                 </span>
                               </div>
                             ) : (
@@ -372,9 +406,9 @@ export default async function Home() {
                             )}
                             {carrier.dec_captain_bonus && (
                               <div className="text-ink-secondary">
-                                <span className="text-xs uppercase text-ink-muted">Retention</span>{' '}
+                                <span className="text-xs uppercase text-ink-muted">DEC Captain</span>{' '}
                                 <span className="font-semibold text-ink">
-                                  ${carrier.dec_captain_bonus >= 1000 ? `${(carrier.dec_captain_bonus / 1000).toFixed(0)}k` : carrier.dec_captain_bonus} DEC Captain
+                                  ${carrier.dec_captain_bonus >= 1000 ? `${(carrier.dec_captain_bonus / 1000).toFixed(0)}k` : carrier.dec_captain_bonus}
                                 </span>
                               </div>
                             )}
@@ -414,40 +448,37 @@ export default async function Home() {
           
           <div className="prose prose-sm max-w-none prose-invert">
             <h3 className="text-lg font-bold mt-4 text-ink">Majors Gauge</h3>
+            <p className="text-ink-secondary">{MAJORS_SCORING.headline}</p>
             <p className="text-ink-secondary">
-              Based on BTS Schedule P-1(a) full-time equivalent employees (all occupations, not pilots only) 
-              and FRED series CES4348100001 (All Employees, Air Transportation). The score is a weighted 
-              percentile vs trailing 10 years:
+              {guidanceActive ? MAJORS_SCORING.weightsActive : MAJORS_SCORING.weightsInactive}
             </p>
             <ul className="text-ink-secondary list-disc pl-5 space-y-1">
-              <li>Year-over-year change: 15%</li>
-              <li>3-month momentum: 30%</li>
-              <li>FRED year-over-year: 15%</li>
-              <li>FRED 3-month momentum: 40%</li>
+              {(guidanceActive ? MAJORS_SCORING.bulletsActive : MAJORS_SCORING.bulletsInactive).map(
+                (b) => (
+                  <li key={b}>{b}</li>
+                )
+              )}
             </ul>
-            <p className="text-ink-secondary">
-              Shut-down carriers (collapsed below 20% of peak) are excluded after the collapse.
-            </p>
+            <p className="text-ink-secondary">{MAJORS_SCORING.guidanceDetail}</p>
             
             <h3 className="text-lg font-bold mt-4 text-ink">Regionals Gauge</h3>
-            <p className="text-ink-secondary">
-              Based on posted hiring bonuses from regional airline recruiting pages. The score is the 
-              expanding-window percentile of the median bonus across carriers. Bonuses are forward-filled 
-              up to 6 months. Minimum 18 months of history required.
-            </p>
+            <p className="text-ink-secondary">{REGIONALS_SCORING.headline}</p>
+            <ul className="text-ink-secondary list-disc pl-5 space-y-1">
+              {REGIONALS_SCORING.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
             <p className="text-ink-muted text-sm italic mt-2">
-              Note: Hiring minimums are shown in the table but not scored. The regional bonus index 
-              from 2015-2023 is based on Wayback Machine snapshots (1-3 carriers). Live tracking includes 
-              Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, and Air Wisconsin.
+              Carriers with recruiting data this month:{' '}
+              {carriersWithData.map((c: any) => c.name).join(', ') || 'none'}.{' '}
+              {REGIONALS_SCORING.detail}
             </p>
             
             <h3 className="text-lg font-bold mt-4 text-ink">Zones</h3>
             <ul className="text-ink-secondary list-disc pl-5 space-y-1">
-              <li>0-19: Ice Cold</li>
-              <li>20-39: Cold</li>
-              <li>40-59: Neutral</li>
-              <li>60-79: Warm</li>
-              <li>80-100: Hot</li>
+              {ZONES.map((z) => (
+                <li key={z}>{z}</li>
+              ))}
             </ul>
             
             <h3 className="text-lg font-bold mt-4 text-ink">What This Isn&apos;t</h3>
@@ -471,7 +502,14 @@ export default async function Home() {
                 Monthly carrier employment (EMPFTE). Public domain U.S. government data.
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Latest: {data.bts_as_of} · <a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF" className="text-v1 hover:underline">Source</a>
+                Score month: {btsScoreMonth} ·{' '}
+                <a
+                  href="https://www.transtats.bts.gov/Tables.asp?DB_ID=135&DB_Name=Air%20Carrier%20Financial%20Reports%20%28Form%2041%20Financial%20Data%29"
+                  className="text-v1 hover:underline"
+                >
+                  Source
+                </a>
+                {' '}(Form 41 / Schedule P-1(a) tables)
               </p>
             </div>
             
@@ -481,15 +519,16 @@ export default async function Home() {
                 All Employees, Air Transportation (thousands, seasonally adjusted).
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Latest: {data.fred_as_of} · <a href="https://fred.stlouisfed.org/series/CES4348100001" className="text-v1 hover:underline">Source</a>
+                Scored on {fredScoreMonth} (own latest month; typically BTS+1); series latest {fredLatest} ·{' '}
+                <a href="https://fred.stlouisfed.org/series/CES4348100001" className="text-v1 hover:underline">Source</a>
               </p>
             </div>
             
             <div>
               <h3 className="font-bold text-ink">Regional Airline Recruiting Pages</h3>
               <p className="text-sm text-ink-secondary">
-                Publicly posted hiring bonuses and minimums from 7 carriers: Endeavor Air, Envoy Air, Piedmont Airlines,
-                Mesa Airlines, PSA Airlines, Republic Airways, Air Wisconsin.
+                Publicly posted hiring bonuses and minimums. Carriers with data this month:{' '}
+                {carriersWithData.map((c: any) => c.name).join(', ') || 'none'}.
               </p>
               <p className="text-xs text-ink-muted mt-1">
                 Historical data (2015-2023) from Wayback Machine snapshots.

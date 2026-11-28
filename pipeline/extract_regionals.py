@@ -15,20 +15,24 @@ class ExtractionResult:
         self.carrier = carrier
         self.url_key = url_key
         self.bonus: Optional[float] = None
+        self.bonus_type: Optional[str] = None
         self.bonus_context: str = ''
+        self.dec_captain_bonus: Optional[float] = None
         self.minimums: Dict[str, any] = {}
         self.minimums_text: str = ''
         self.pay_rates: Dict[str, float] = {}
         self.errors: List[str] = []
         self.excerpts: List[str] = []  # For approval email
-        self.confidence: str = 'low'  # low, medium, high
+        self.confidence: str = 'low'  # low, medium, high, blocked
     
     def to_dict(self) -> dict:
         return {
             'carrier': self.carrier,
             'url_key': self.url_key,
             'bonus': self.bonus,
+            'bonus_type': self.bonus_type,
             'bonus_context': self.bonus_context,
+            'dec_captain_bonus': self.dec_captain_bonus,
             'minimums': self.minimums,
             'minimums_text': self.minimums_text,
             'pay_rates': self.pay_rates,
@@ -201,41 +205,80 @@ def extract_piedmont(html: str, url_key: str) -> ExtractionResult:
 
 
 def extract_mesa(html: str, url_key: str) -> ExtractionResult:
-    """Extract Mesa Airlines data."""
+    """Extract Mesa Airlines data from Mesa's own page only.
+
+    Ignore third-party ad blocks (e.g. Bridge Air wet-rate copy). Label DEC vs FO
+    bonuses from nearby context; do not invent ATP / FO pay from ads.
+    """
     result = ExtractionResult('Mesa Airlines', url_key)
-    
-    text = BeautifulSoup(html, 'lxml').get_text()
-    
-    # Mesa typically shows large sign-on bonuses
+
+    soup = BeautifulSoup(html, 'lxml')
+    # Drop common ad / iframe / partner blocks before text extraction
+    for tag in soup.find_all(['script', 'style', 'iframe', 'ins', 'aside']):
+        tag.decompose()
+    for tag in soup.find_all(True, class_=re.compile(r'ad[-_]?|sponsor|partner|bridge', re.I)):
+        tag.decompose()
+    for tag in soup.find_all(string=re.compile(r'Bridge Air|wet rate|wet-lease', re.I)):
+        parent = getattr(tag, 'parent', None)
+        if parent is not None and parent.name:
+            parent.decompose()
+
+    text = soup.get_text(' ', strip=True)
+    lower = text.lower()
+
     amounts = extract_amounts_regex(text)
     if amounts:
-        # Sort by amount to get the largest (likely the sign-on bonus)
         amounts_sorted = sorted(amounts, key=lambda x: x[0], reverse=True)
-        
-        # Look for DEC bonus vs near-entry bonus
+        fo_amt = None
+        dec_amt = None
         for amt, ctx in amounts_sorted:
-            if 'dec' in ctx.lower() or 'direct entry' in ctx.lower():
-                result.bonus = amt
-                result.bonus_context = f"DEC sign-on: ${amt:,.0f}"
-                result.excerpts.append(result.bonus_context)
-                break
-        
-        if not result.bonus:
-            result.bonus = amounts_sorted[0][0]
-            result.bonus_context = amounts_sorted[0][1]
-            result.excerpts.append(f"Largest bonus: ${result.bonus:,.0f}")
-    
-    # Pay rates
-    pay_pattern = re.compile(r'\$(\d+)\s*/\s*hr', re.IGNORECASE)
+            ctx_l = ctx.lower()
+            if 'dec' in ctx_l or 'direct entry' in ctx_l:
+                if dec_amt is None:
+                    dec_amt = amt
+                    result.excerpts.append(f"DEC Captain: ${amt:,.0f}")
+            elif any(k in ctx_l for k in ('fo', 'first officer', 'sign-on', 'sign on', 'new hire')):
+                if fo_amt is None and amt < 80000:
+                    fo_amt = amt
+                    result.excerpts.append(f"FO Sign-on: ${amt:,.0f}")
+        # Prefer explicit FO + DEC split; fall back carefully
+        if fo_amt is not None:
+            result.bonus = fo_amt
+            result.bonus_type = 'FO Sign-on'
+            result.bonus_context = f"FO Sign-on: ${fo_amt:,.0f}"
+        if dec_amt is not None:
+            result.dec_captain_bonus = dec_amt
+        if result.bonus is None and amounts_sorted:
+            # Only take largest if clearly Mesa career context and not wet-rate language
+            top_amt, top_ctx = amounts_sorted[0]
+            if 'wet' not in top_ctx.lower() and 'bridge' not in top_ctx.lower():
+                if 'dec' in top_ctx.lower() or 'direct entry' in top_ctx.lower():
+                    result.dec_captain_bonus = top_amt
+                    result.excerpts.append(f"DEC Captain: ${top_amt:,.0f}")
+                else:
+                    result.bonus = top_amt
+                    result.bonus_type = 'FO Sign-on'
+                    result.bonus_context = top_ctx
+                    result.excerpts.append(f"FO Sign-on: ${top_amt:,.0f}")
+
+    # Pay rates — only accept FO >= $100 (Mesa FO floor); ignore Bridge Air-style $75 wet rates
+    pay_pattern = re.compile(r'\$(\d+(?:\.\d{1,2})?)\s*/\s*hr', re.IGNORECASE)
     for match in pay_pattern.finditer(text):
         rate = float(match.group(1))
-        context = text[max(0, match.start() - 30):match.end() + 30].lower()
-        if 'fo' in context or 'first officer' in context:
+        context = text[max(0, match.start() - 40):match.end() + 40].lower()
+        if 'wet' in context or 'bridge' in context:
+            continue
+        if ('fo' in context or 'first officer' in context) and rate >= 100:
             result.pay_rates['first_officer'] = rate
-        elif 'captain' in context:
+        elif 'captain' in context and 'dec' not in context:
             result.pay_rates['captain'] = rate
-    
-    result.confidence = 'high' if result.bonus else 'low'
+
+    # Do not set ATP from page unless Mesa career copy is unambiguous and not an ad
+    if re.search(r'\batp\b', lower) and 'bridge' not in lower and 'wet' not in lower:
+        # Still skip — prior false positive came from partner ads; leave blank unless dedicated mins block
+        pass
+
+    result.confidence = 'high' if (result.bonus or result.dec_captain_bonus) else 'low'
     return result
 
 
@@ -278,7 +321,7 @@ def extract_psa(html: str, url_key: str) -> ExtractionResult:
 
 
 def extract_republic(html: str, url_key: str) -> ExtractionResult:
-    """Extract Republic Airways data. DISCLOSURE REQUIRED."""
+    """Extract Republic Airways data."""
     result = ExtractionResult('Republic Airways', url_key)
     
     text = BeautifulSoup(html, 'lxml').get_text()

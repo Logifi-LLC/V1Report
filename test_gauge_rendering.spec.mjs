@@ -1,8 +1,16 @@
 /**
  * Playwright test: Verify gauge renders correctly with Logifi-feel dark theme.
- * Tests: Quicksand font, no em dash/emoji, title/labels visible, header link.
+ * Tests: Quicksand font, no em dash/emoji, title/labels visible, header link,
+ * no Republic employer disclosure anywhere on the site.
  */
 import { test, expect } from '@playwright/test';
+
+const DISCLOSURE_SNIPPETS = [
+  'The person who built this meter, Derek Farmer, flies for Republic Airways.',
+  'Derek Farmer (builder of this meter) flies for Republic Airways.',
+  'V1 Report is built by Derek Farmer, a Republic Airways pilot.',
+  'flies for Republic Airways',
+];
 
 test.describe('Gauge Rendering with Guidance', () => {
   test.beforeEach(async ({ page }) => {
@@ -22,7 +30,6 @@ test.describe('Gauge Rendering with Guidance', () => {
     await expect(title).toBeVisible();
 
     const titleColor = await title.evaluate((el) => window.getComputedStyle(el).color);
-    // Light ink on dark theme: rgb(243, 244, 246) or close
     const rgbMatch = titleColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
     expect(rgbMatch).not.toBeNull();
     const [, r, g, b] = rgbMatch.map(Number);
@@ -30,8 +37,8 @@ test.describe('Gauge Rendering with Guidance', () => {
     expect(g).toBeGreaterThan(200);
     expect(b).toBeGreaterThan(200);
 
-    const scoreText = await page.locator('text=/^\\d+$/').first().textContent();
-    const score = parseInt(scoreText, 10);
+    const scoreText = await page.locator('text=/^\\d+(\\.\\d)?$/').first().textContent();
+    const score = parseFloat(scoreText);
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
 
@@ -67,40 +74,38 @@ test.describe('Gauge Rendering with Guidance', () => {
     expect(pageText).not.toContain('📋');
     expect(pageText).not.toContain('📅');
 
-    // Broad emoji ranges commonly used in UI copy
     const emojiPattern =
       /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/u;
     expect(pageText).not.toMatch(emojiPattern);
   });
 
-  test('Guidance tile renders approved Q3 guidance', async ({ page }) => {
+  test('Guidance tile renders approved Q4 outlooks', async ({ page }) => {
     const guidanceSection = page.locator('text=Industry Guidance').locator('..');
     await expect(guidanceSection).toBeVisible();
 
-    await expect(page.locator('text=/modest capacity growth/')).toBeVisible();
+    await expect(page.locator('text=/mean of derived midpoints/').first()).toBeVisible();
+    await expect(page.locator('text=/Q4 2026/').first()).toBeVisible();
 
     const secLinks = page.locator('a[href*="sec.gov"]');
     const linkCount = await secLinks.count();
     expect(linkCount).toBeGreaterThanOrEqual(3);
   });
 
-  test('Main page has data-as-of dates and no Republic disclosure', async ({ page }) => {
-    await expect(page.getByText(/Majors data as of/)).toBeVisible();
+  test('Main page has score-month labels and no Republic disclosure', async ({ page }) => {
+    await expect(page.getByText(/BTS factors/)).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
     const bodyText = await page.locator('body').innerText();
-    expect(bodyText).not.toMatch(/flies for\s+Republic Airways/);
-    expect(bodyText).not.toContain(
-      'The person who built this meter, Derek Farmer, flies for Republic Airways.'
-    );
+    for (const snippet of DISCLOSURE_SNIPPETS) {
+      expect(bodyText).not.toContain(snippet);
+    }
   });
 
-  test('Methodology page has plain Republic disclosure', async ({ page }) => {
+  test('Methodology page has no Republic disclosure', async ({ page }) => {
     await page.goto('/methodology/');
-    await expect(
-      page.getByText('V1 Report is built by Derek Farmer, a Republic Airways pilot.')
-    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Methodology' })).toBeVisible();
+    const bodyText = await page.locator('body').innerText();
+    for (const snippet of DISCLOSURE_SNIPPETS) {
+      expect(bodyText).not.toContain(snippet);
+    }
   });
 });
-
-

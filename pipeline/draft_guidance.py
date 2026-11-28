@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 # SEC EDGAR requires proper User-Agent per fair-access rules
-USER_AGENT = "V1Report/1.0 (contact@logifi.app) Research Bot"
+USER_AGENT = "V1Report/1.0 (info@logifi.io) Research Bot"
 
 # CIK codes for major airlines
 AIRLINES = {

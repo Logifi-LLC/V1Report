@@ -178,13 +178,13 @@ GitHub Actions weekly job fetches all sources and checks for breaks. If a source
 | **Piedmont** | HTTP | **10s** | Crawl-delay 10 |
 | **Mesa** | Playwright (Squarespace) | 0s | No restriction |
 | **PSA** | Playwright (Akamai) | 0s | ⚠️ Commercial reuse restricted — SHORT FACTS only |
-| **Republic** | Playwright (React) | 0s | 🔵 **Derek's employer — DISCLOSURE REQUIRED** |
+| **Republic** | Playwright (React) | 0s | Always include even if none posted |
 | ~~SkyWest~~ | ❌ Skip | — | Terms prohibit robots/data mining |
 | ~~FAPA~~ | ❌ Skip | — | Not yet granted permission |
 
 Envoy and PSA: Extract short cited facts only (bonus amount, pay rate, minimums), link to source with date. Do not reproduce marketing copy.
 
-Republic: Always include in table even if "none posted" — explicit disclosure required since Derek flies there.
+Republic: Always include in table even if "none posted".
 
 ## Secrets Required
 
@@ -267,7 +267,7 @@ python3 pipeline/extract_regionals.py piedmont data/snapshots/piedmont/20261127_
 
 ## Disclosure
 
-**Derek Farmer flies for Republic Airways.** This site always discloses that in the footer and in the regional table. The gauge is based on public data sources, not inside information. Data is provided as-is from public sources. This is information, not career advice.
+The gauge is based on public data sources, not inside information. Data is provided as-is from public sources. This is information, not career advice.
 
 ## License & Attribution
 

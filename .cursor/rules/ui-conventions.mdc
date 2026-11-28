@@ -15,7 +15,7 @@ alwaysApply: false
 
 ## Typography
 
-- Quicksand only, weights 400/500/600/700, self-hosted via `next/font` (no external CDN at runtime).
+- Quicksand only, weights 400/500/600/700, self-hosted via `next/font/local` and committed woff2 under `site/app/fonts/` (never `next/font/google`).
 - Headings and buttons bold; chips semibold.
 
 ## Shape and spacing

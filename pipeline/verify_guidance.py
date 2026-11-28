@@ -7,7 +7,7 @@ import re
 from bs4 import BeautifulSoup
 import time
 
-USER_AGENT = 'V1Report/1.0 (contact@logifi.app) Research Bot'
+USER_AGENT = 'V1Report/1.0 (info@logifi.io) Research Bot'
 
 def get_filing_documents(cik, accession, form_type):
     """Get filing documents including exhibits."""

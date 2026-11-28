@@ -73,6 +73,13 @@ def generate_latest_json(
     
     # Build majors data (M3 baseline; guidance applied below if T-100 history exists)
     m3_score = round(float(majors_latest['score']), 1)
+    bts_month = majors_date.strftime('%Y-%m')
+    fred_month = majors_latest['fred_as_of']
+    if hasattr(fred_month, 'strftime'):
+        fred_month_str = fred_month.strftime('%Y-%m')
+    else:
+        fred_month_str = str(fred_month)[:7]
+    fred_series_latest = fred_series.index[-1].strftime('%Y-%m')
     majors_data = {
         'score': m3_score,
         'zone': get_zone(m3_score),
@@ -87,6 +94,14 @@ def generate_latest_json(
             'fred_mom3_weight': 0.40,
             'guidance_weight': 0.0,
             'guidance_percentile': None,
+            'bts_scored_as_of': bts_month,
+            'fred_scored_as_of': fred_month_str,
+            'fred_series_latest': fred_series_latest,
+            'fred_align_note': (
+                'Each factor uses its own latest month: BTS signals on the BTS '
+                f'score month ({bts_month}); FRED signals on FRED month '
+                f'{fred_month_str} (BTS month + 1 when published, else same-month).'
+            ),
         },
         'guidance_active': False,
     }
@@ -99,7 +114,21 @@ def generate_latest_json(
             import pandas as pd
             hist = pd.read_csv(yoy_path, comment='#')['panel_mean_yoy_pct'].dropna().astype(float)
             if len(hist) >= 12:
-                guidance_value = 1.5
+                # Prefer mean of derived midpoints from existing guidance_tile if present
+                guidance_value = 1.9167
+                try:
+                    existing_tile = json.loads(output_path.read_text()).get('guidance_tile') or {}
+                    nums = [
+                        float(i['numeric_pct'])
+                        for i in (existing_tile.get('items') or [])
+                        if i.get('panel') != 'regionals' and i.get('numeric_pct') is not None
+                    ]
+                    if nums:
+                        guidance_value = sum(nums) / len(nums)
+                    elif (existing_tile.get('guidance_aggregate') or {}).get('value_pct') is not None:
+                        guidance_value = float(existing_tile['guidance_aggregate']['value_pct'])
+                except Exception:
+                    pass
                 pct = 100.0 * float((hist < guidance_value).sum()) / float(len(hist))
                 majors_data['score'] = round(m3_score * 0.90 + pct * 0.10, 1)
                 majors_data['zone'] = get_zone(majors_data['score'])

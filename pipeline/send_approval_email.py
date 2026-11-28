@@ -241,7 +241,7 @@ def send_approval_email(
     # Get env vars
     resend_api_key = os.environ.get('RESEND_API_KEY')
     approval_secret = os.environ.get('APPROVAL_SECRET', 'dev-secret-not-secure')
-    from_email = os.environ.get('V1_FROM_EMAIL', 'v1report@logifi.io')
+    from_email = os.environ.get('V1_FROM_EMAIL', 'info@logifi.io')
     to_email = os.environ.get('V1_TO_EMAIL', 'derek.farmer@logifi.io')
     base_url = os.environ.get('APPROVAL_BASE_URL', 'https://github.com/Logifi-LLC/V1Report/actions/workflows/publish.yml')
     

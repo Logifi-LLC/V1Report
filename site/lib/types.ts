@@ -1,11 +1,21 @@
 export interface GaugeReading {
   score: number;
   zone: 'ice-cold' | 'cold' | 'neutral' | 'warm' | 'hot';
+  guidance_active?: boolean;
   components?: {
     yoy?: number;
     mom3?: number;
     fyoy?: number;
     fmom3?: number;
+    yoy_weight?: number;
+    mom3_weight?: number;
+    fred_yoy_weight?: number;
+    fred_mom3_weight?: number;
+    guidance_weight?: number;
+    guidance_percentile?: number | null;
+    bts_scored_as_of?: string;
+    fred_scored_as_of?: string;
+    fred_series_latest?: string;
   };
 }
 
@@ -13,12 +23,16 @@ export interface RegionalCarrier {
   name: string;
   code: string;
   bonus: number | null;
+  bonus_type?: string | null;
   bonus_context: string;
+  dec_captain_bonus?: number | null;
   minimums_text: string;
   pay_rates: Record<string, number>;
   url: string;
   fetched_at: string;
-  confidence: 'low' | 'medium' | 'high';
+  confidence: 'low' | 'medium' | 'high' | 'blocked';
+  status_display?: string;
+  status_note?: string;
 }
 
 export interface HistoryDataPoint {
@@ -89,8 +103,15 @@ export interface V1ReportData {
       source_url: string;
       date?: string;
       quarter: string;
+      ticker?: string;
+      panel?: 'majors' | 'regionals';
+      verbatim_quote?: string | null;
+      http_status?: number;
+      filing_date?: string;
     }>;
     summary?: string;
+    regionals_informational?: boolean;
+    regionals_note?: string;
   };
 }
 
@@ -102,6 +123,7 @@ export function getZone(score: number): GaugeReading['zone'] {
   return 'hot';
 }
 
+/** Arc / factor bar colors (may be dark). */
 export function getZoneColor(zone: GaugeReading['zone']): string {
   const colors = {
     'ice-cold': '#1e3a8a',
@@ -109,6 +131,21 @@ export function getZoneColor(zone: GaugeReading['zone']): string {
     'neutral': '#64748b',
     'warm': '#f59e0b',
     'hot': '#dc2626',
+  };
+  return colors[zone];
+}
+
+/**
+ * Score number + zone label fills for dark backgrounds.
+ * Light tint of each zone so contrast stays >= ~4.5:1 on navy page bg.
+ */
+export function getZoneTextColor(zone: GaugeReading['zone']): string {
+  const colors = {
+    'ice-cold': '#93c5fd', // blue-300
+    'cold': '#67e8f9', // cyan-300
+    'neutral': '#e2e8f0', // slate-200
+    'warm': '#fcd34d', // amber-300
+    'hot': '#fca5a5', // red-300
   };
   return colors[zone];
 }

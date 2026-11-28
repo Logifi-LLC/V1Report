@@ -42,6 +42,8 @@ The majors score is a **weighted average** of four trailing-10-year percentile s
 - FRED year-over-year change: **15%**
 - FRED 3-month momentum: **40%**
 
+**Per-factor months:** Each factor uses its own latest available observation. The score month is the latest BTS month. FRED factors use the latest published FRED month, which is typically **BTS month + 1** (BTS lags FRED). Historical rows use the same rule: for BTS month T, FRED signals come from month T+1 when that FRED month exists, otherwise same-month. Factor cards and `latest.json` label `bts_scored_as_of` and `fred_scored_as_of` separately.
+
 **Percentile calculation:** For each signal, we compute the trailing 10-year (120-month) empirical percentile. The current month is in the window but excluded from the denominator. Formula:
 
 ```
@@ -62,7 +64,7 @@ The M3 variant (shutdown filter, momentum-heavy weights) passed the round-2 back
 
 **Test:** Share of expected-hot months ≥ 50, share of expected-cold months < 50. Passed.
 
-The M3 score reads "cold" in 2024-25 (yearly means 26.6 and 27.2) and "ice cold" in September 2026 (17.4), matching the observed market slowdown.
+The same-month M3 fixture (legacy alignment) reads "cold" in 2024-25 (yearly means 26.6 and 27.2) and "ice cold" for BTS September 2026 (17.4). Production history uses FRED lead (+1 month), so published Majors for BTS 2026-09 with FRED 2026-10 is warmer than the same-month fixture.
 
 See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
 
@@ -171,8 +173,7 @@ The **50 line** (midpoint of Neutral) is the 50th percentile of each signal's tr
 2. **All employees, not pilots only:** BTS P-1(a) is total carrier headcount. A carrier hiring mechanics and flight attendants but not pilots will still move the gauge.
 3. **Sparse regional data:** Only 6 carriers tracked, often fewer posting at once. The 2024-26 index is thin (1 carrier).
 4. **No class dates or open positions:** The score is based on employment trends and bonuses, not advertised vacancies.
-5. **No airline guidance:** Forward-looking hiring plans from airlines are NOT in the score (noted as a placeholder tile on the site).
-6. **Republic disclosure:** Derek Farmer flies for Republic Airways. The gauge includes Republic's postings (even if "none posted") to maintain transparency. This is public data, not inside information.
+5. **No airline guidance in the score:** Forward-looking capacity lines on the guidance tile are informational unless an approved scoring component is active for Majors.
 
 ## Backtest Summary
 
@@ -192,12 +193,12 @@ Both gauges reproduced expected hot/cold periods in the round-2 backtest (2015-2
 - **Regional recruiting pages:** Publicly posted information, cited with link + date. Envoy and PSA Terms of Use restrict commercial reuse → we extract SHORT FACTS only and cite the source.
 - **Historical Wayback snapshots:** From archive.org, used for research purposes only (non-commercial).
 
-## Disclosure
+## Notes
 
-**Derek Farmer, the person who built this meter, flies for Republic Airways.** This page is information, not career advice. Data is provided as-is from public sources. The gauge is based on publicly available employment data and recruiting page postings, not inside information or non-public guidance.
+This page is information, not career advice. Data is provided as-is from public sources. The gauge is based on publicly available employment data and recruiting page postings, not inside information or non-public guidance.
 
 ## Questions
 
-Methodology questions: derek.farmer@logifi.io
+Methodology questions: info@logifi.io
 
 **Brought to you by [Logifi](https://logifi.io)** — See how close you are to your mins. Free pilot logbook.

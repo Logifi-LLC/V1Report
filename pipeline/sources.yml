@@ -113,9 +113,9 @@ carriers:
       FO posting lists FAA/company minimums in general terms.
       No posted sign-on bonus seen (webpack "$20" false positives).
       robots.txt allows / (disallows search query strings).
-      DISCLOSURE REQUIRED: Derek flies for Republic - always include in table even if "none posted".
+      Always include in table even if "none posted".
     crawl_delay: 0
-    disclosure_required: true
+    disclosure_required: false
     extract:
       - type: minimums
         selector: text
