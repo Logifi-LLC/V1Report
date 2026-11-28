@@ -116,15 +116,9 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           />
           
           {/* Tick marks at zone boundaries: 0, 20, 40, 60, 80, 100 */}
-          {/* ONLY render ticks in the top semicircle (angle -90° to +90°) */}
+          {/* ONLY render ticks in the top semicircle (above the center line) */}
           {[0, 20, 40, 60, 80, 100].map((tickScore) => {
             const tickAngle = ((tickScore / 100) * 180) - 90;
-            
-            // Skip ticks outside -90° to +90° range (only show top semicircle)
-            if (tickAngle < -90 || tickAngle > 90) {
-              return null;
-            }
-            
             const tickRad = (tickAngle * Math.PI) / 180;
             const innerR = 70;
             const outerR = 85;
@@ -134,6 +128,11 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             const y1 = cy + innerR * Math.sin(tickRad);
             const x2 = cx + outerR * Math.cos(tickRad);
             const y2 = cy + outerR * Math.sin(tickRad);
+            
+            // Skip ticks below the center line (y > cy means below in SVG coords)
+            if (y2 > cy) {
+              return null;
+            }
             
             return (
               <line
