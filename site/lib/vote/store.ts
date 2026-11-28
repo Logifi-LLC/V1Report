@@ -74,6 +74,20 @@ function normalizeHistoryRow(
   };
 }
 
+/**
+ * Build PostgREST auth headers for either key format:
+ * - Legacy JWT `service_role` (eyJ...): apikey + Authorization Bearer
+ * - New `sb_secret_...` keys: apikey only (not JWTs; Bearer breaks PostgREST)
+ */
+export function supabaseAuthHeaders(apiKey: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: apiKey };
+  // Compact JWTs have three base64url segments separated by dots.
+  if (apiKey.split('.').length === 3) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
 async function supabaseRequest(
   config: VoteConfig,
   path: string,
@@ -81,8 +95,10 @@ async function supabaseRequest(
 ): Promise<Response> {
   const url = `${config.supabaseUrl}/rest/v1/${path}`;
   const headers = new Headers(init.headers);
-  headers.set('apikey', config.supabaseServiceRoleKey);
-  headers.set('Authorization', `Bearer ${config.supabaseServiceRoleKey}`);
+  const auth = supabaseAuthHeaders(config.supabaseServiceRoleKey);
+  for (const [key, value] of Object.entries(auth)) {
+    headers.set(key, value);
+  }
   headers.set('Content-Type', 'application/json');
   return fetch(url, { ...init, headers });
 }

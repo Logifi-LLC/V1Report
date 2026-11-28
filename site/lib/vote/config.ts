@@ -29,7 +29,11 @@ export function getVoteConfig(
     env.SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_URL
   ).replace(/\/$/, '');
-  const supabaseServiceRoleKey = firstNonEmpty(env.SUPABASE_SERVICE_ROLE_KEY);
+  // Prefer the new secret key name; keep SERVICE_ROLE for existing Vercel env.
+  const supabaseServiceRoleKey = firstNonEmpty(
+    env.SUPABASE_SERVICE_ROLE_KEY,
+    env.SUPABASE_SECRET_KEY
+  );
   const ipHashSalt = firstNonEmpty(
     env.VOTE_IP_HASH_SALT,
     env.SUBSCRIBE_TOKEN_SECRET,
