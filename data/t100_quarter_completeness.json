@@ -1,0 +1,3073 @@
+{
+  "rule": "Every included quarter must have n_months==3 for each majors carrier",
+  "majors": [
+    "AA",
+    "UA",
+    "DL",
+    "WN",
+    "AS",
+    "B6"
+  ],
+  "dropped_incomplete_quarters": [
+    {
+      "YEAR": 2026,
+      "QUARTER": 3,
+      "period": "2026Q3",
+      "min_months": 2,
+      "n_carriers": 6,
+      "per_carrier_months": {
+        "AA": [
+          7,
+          8
+        ],
+        "AS": [
+          7,
+          8
+        ],
+        "B6": [
+          7,
+          8
+        ],
+        "DL": [
+          7,
+          8
+        ],
+        "UA": [
+          7,
+          8
+        ],
+        "WN": [
+          7,
+          8
+        ]
+      },
+      "reason": "incomplete_quarter_missing_months"
+    }
+  ],
+  "included": [
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 1,
+      "period": "2016Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 2,
+      "period": "2016Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 3,
+      "period": "2016Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2016,
+      "QUARTER": 4,
+      "period": "2016Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 1,
+      "period": "2017Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 2,
+      "period": "2017Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 3,
+      "period": "2017Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2017,
+      "QUARTER": 4,
+      "period": "2017Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 1,
+      "period": "2018Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 2,
+      "period": "2018Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 3,
+      "period": "2018Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2018,
+      "QUARTER": 4,
+      "period": "2018Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 1,
+      "period": "2019Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 2,
+      "period": "2019Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 3,
+      "period": "2019Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2019,
+      "QUARTER": 4,
+      "period": "2019Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 1,
+      "period": "2020Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 2,
+      "period": "2020Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 3,
+      "period": "2020Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2020,
+      "QUARTER": 4,
+      "period": "2020Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 1,
+      "period": "2021Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 2,
+      "period": "2021Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 3,
+      "period": "2021Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2021,
+      "QUARTER": 4,
+      "period": "2021Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 1,
+      "period": "2022Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 2,
+      "period": "2022Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 3,
+      "period": "2022Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2022,
+      "QUARTER": 4,
+      "period": "2022Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 1,
+      "period": "2023Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 2,
+      "period": "2023Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 3,
+      "period": "2023Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2023,
+      "QUARTER": 4,
+      "period": "2023Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 1,
+      "period": "2024Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 2,
+      "period": "2024Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 3,
+      "period": "2024Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2024,
+      "QUARTER": 4,
+      "period": "2024Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 1,
+      "period": "2025Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 2,
+      "period": "2025Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 3,
+      "period": "2025Q3",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2025,
+      "QUARTER": 4,
+      "period": "2025Q4",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 1,
+      "period": "2026Q1",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "AA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "AS",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "B6",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "DL",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "UA",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "YEAR": 2026,
+      "QUARTER": 2,
+      "period": "2026Q2",
+      "UNIQUE_CARRIER": "WN",
+      "n_months": 3,
+      "months": [
+        4,
+        5,
+        6
+      ]
+    }
+  ]
+}
