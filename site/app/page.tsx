@@ -31,14 +31,20 @@ async function getData(): Promise<V1ReportData> {
     fred_as_of: '2026-10',
     regionals_fetched_at: new Date().toISOString(),
     majors: {
-      score: 17.4,
-      zone: 'ice-cold',
+      score: 67.4,
+      zone: 'warm',
+      employment_trend: { score: 57.0, as_of: '2026-09', bts_as_of: '2026-09', fred_as_of: '2026-10' },
+      hiring_pace: { score: 77.8, as_of: '2026-11-18' },
       components: {
-        yoy: 47.9,
-        mom3: 15.1,
-        fyoy: 15.1,
-        fmom3: 8.4
-      }
+        employment_trend: 57.0,
+        hiring_pace: 77.8,
+        employment_trend_weight: 0.5,
+        hiring_pace_weight: 0.5,
+        bts_scored_as_of: '2026-09',
+        fred_scored_as_of: '2026-10',
+        guidance_weight: 0.0,
+      },
+      guidance_active: false,
     },
     regionals: {
       score: 14,
@@ -104,12 +110,17 @@ export default async function Home() {
         }));
   
   const formatDate = formatTimestampET;
-  const guidanceActive = Boolean(data.majors.guidance_active);
   const comps = data.majors.components || {};
-  const btsScoreMonth = (comps as any).bts_scored_as_of || data.bts_as_of;
-  const fredScoreMonth =
-    (comps as any).fred_scored_as_of || data.fred_as_of || data.bts_as_of;
-  const fredLatest = (comps as any).fred_series_latest || data.fred_as_of;
+  const btsScoreMonth = comps.bts_scored_as_of || data.bts_as_of;
+  const fredScoreMonth = comps.fred_scored_as_of || data.fred_as_of || data.bts_as_of;
+  const fredLatest = comps.fred_series_latest || data.fred_as_of;
+  const employmentTrend = data.majors.employment_trend;
+  const hiringPace = data.majors.hiring_pace;
+  const employmentScore =
+    employmentTrend?.score ?? comps.employment_trend ?? 0;
+  const hiringPaceScore = hiringPace?.score ?? comps.hiring_pace ?? 0;
+  const hiringPaceAsOf =
+    hiringPace?.as_of || comps.hiring_pace_as_of || null;
   const carriersWithData = data.regional_carriers.filter(
     (c: any) => c.confidence && c.confidence !== 'blocked'
   );
@@ -151,11 +162,12 @@ export default async function Home() {
           
           <div className="text-center text-sm text-ink-muted">
             <p>
-              Majors: BTS factors {btsScoreMonth}; FRED factors {fredScoreMonth}
+              Majors employment trend: BTS {btsScoreMonth}; FRED {fredScoreMonth}
               {fredLatest && fredLatest !== fredScoreMonth
                 ? ` (series latest ${fredLatest})`
                 : ''}
-              . Each factor uses its own latest month.
+              {hiringPaceAsOf ? `. Hiring pace as of ${hiringPaceAsOf}` : ''}
+              .
             </p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
             <p className="mt-2 text-xs">Page generated: {formatDate(data.generated_at)} ET</p>
@@ -170,46 +182,28 @@ export default async function Home() {
           <div className="mb-6">
             <h3 className="text-lg font-bold mb-3 text-ink">Majors Hiring Factors</h3>
             <div className="grid md:grid-cols-2 gap-4">
-              {data.majors.components && (
-                <>
-                  <FactorCard
-                    name="BTS Year-over-Year Growth"
-                    description="Employment change vs. same month last year"
-                    score={data.majors.components.yoy || 0}
-                    weight={Math.round(((comps as any).yoy_weight || 0.15) * 1000) / 10}
-                    impact="medium"
-                    dataSource="BTS Schedule P-1(a)"
-                    asOf={formatYearMonthUTC(btsScoreMonth)}
-                  />
-                  <FactorCard
-                    name="BTS 3-Month Momentum"
-                    description="Employment trend over recent quarter"
-                    score={data.majors.components.mom3 || 0}
-                    weight={Math.round(((comps as any).mom3_weight || 0.3) * 1000) / 10}
-                    impact="high"
-                    dataSource="BTS Schedule P-1(a)"
-                    asOf={formatYearMonthUTC(btsScoreMonth)}
-                  />
-                  <FactorCard
-                    name="FRED Year-over-Year Growth"
-                    description="Industry-wide employment change vs. last year (latest FRED month)"
-                    score={data.majors.components.fyoy || 0}
-                    weight={Math.round(((comps as any).fred_yoy_weight || 0.15) * 1000) / 10}
-                    impact="medium"
-                    dataSource="FRED CES4348100001"
-                    asOf={formatYearMonthUTC(fredScoreMonth)}
-                  />
-                  <FactorCard
-                    name="FRED 3-Month Momentum"
-                    description="Industry employment trend over recent quarter (latest FRED month)"
-                    score={data.majors.components.fmom3 || 0}
-                    weight={Math.round(((comps as any).fred_mom3_weight || 0.4) * 1000) / 10}
-                    impact="high"
-                    dataSource="FRED CES4348100001"
-                    asOf={formatYearMonthUTC(fredScoreMonth)}
-                  />
-                </>
-              )}
+              <FactorCard
+                name="Employment trend"
+                description="BTS and FRED YoY headcount vs fixed 1990-2019 reference"
+                score={employmentScore}
+                weight={50}
+                impact="high"
+                dataSource="BTS P-1(a) + FRED CES4348100001"
+                asOf={`BTS ${formatYearMonthUTC(btsScoreMonth)}; FRED ${formatYearMonthUTC(fredScoreMonth)}`}
+              />
+              <FactorCard
+                name="Hiring pace"
+                description="Big-3 YTD pilot hires, annualized, vs ALPA annual totals"
+                score={hiringPaceScore}
+                weight={50}
+                impact="high"
+                dataSource="Carrier / union / recruiter sources"
+                asOf={
+                  hiringPaceAsOf
+                    ? hiringPaceAsOf
+                    : formatYearMonthUTC(btsScoreMonth)
+                }
+              />
             </div>
           </div>
           
@@ -254,12 +248,13 @@ export default async function Home() {
           <div className="mt-4 pt-4 border-t border-gray-800/50">
             <h4 className="text-sm font-bold mb-2 text-ink">Understanding the Scores</h4>
             <p className="text-xs text-ink-muted mb-2">
-              Both gauges use a <strong className="text-ink-secondary">trailing 10-year percentile scale</strong>: a score of 50 means hiring is average for the decade; 
-              20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
+              Zones are the same 0-100 scale for both gauges. Majors employment trend uses a
+              fixed 1990-2019 baseline so the 2021-23 boom does not redefine &quot;normal.&quot;
+              Hiring pace uses ALPA published annual major-hiring totals as its reference.
             </p>
             <p className="text-xs text-ink-muted mb-2">
               <strong className="text-ink-secondary">Majors</strong>  -  {MAJORS_SCORING.headline}{' '}
-              {guidanceActive ? MAJORS_SCORING.weightsActive : MAJORS_SCORING.weightsInactive}{' '}
+              {MAJORS_SCORING.weightsActive}{' '}
               {MAJORS_SCORING.guidanceDetail}
             </p>
             <p className="text-xs text-ink-muted">
@@ -276,27 +271,31 @@ export default async function Home() {
           <div className="grid md:grid-cols-2 gap-6">
             {/* Majors Components */}
             <div className="v1-panel">
-              <h3 className="font-bold text-lg mb-3 text-ink">Majors Hiring Pace</h3>
-              {data.majors.components && (
-                <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">Year-over-year:</dt>
-                    <dd className="font-medium text-ink">{Math.round(data.majors.components.yoy || 0)}</dd>
+              <h3 className="font-bold text-lg mb-3 text-ink">Majors Sub-Readings</h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Employment trend:</dt>
+                  <dd className="font-medium text-ink">{Math.round(employmentScore)}</dd>
+                </div>
+                <div className="flex justify-between text-xs text-ink-muted">
+                  <dt>BTS / FRED as of:</dt>
+                  <dd>{btsScoreMonth} / {fredScoreMonth}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Hiring pace:</dt>
+                  <dd className="font-medium text-ink">{Math.round(hiringPaceScore)}</dd>
+                </div>
+                <div className="flex justify-between text-xs text-ink-muted">
+                  <dt>Hires as of:</dt>
+                  <dd>{hiringPaceAsOf || 'n/a'}</dd>
+                </div>
+                {hiringPace?.annualized_hires != null && (
+                  <div className="flex justify-between text-xs text-ink-muted">
+                    <dt>Annualized Big-3:</dt>
+                    <dd>{Math.round(hiringPace.annualized_hires).toLocaleString()}</dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">3-month momentum:</dt>
-                    <dd className="font-medium text-ink">{Math.round(data.majors.components.mom3 || 0)}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">FRED YoY:</dt>
-                    <dd className="font-medium text-ink">{Math.round(data.majors.components.fyoy || 0)}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">FRED 3-mo momentum:</dt>
-                    <dd className="font-medium text-ink">{Math.round(data.majors.components.fmom3 || 0)}</dd>
-                  </div>
-                </dl>
-              )}
+                )}
+              </dl>
             </div>
             
             {/* Aircraft Deliveries */}
@@ -492,15 +491,11 @@ export default async function Home() {
           <div className="prose prose-sm max-w-none prose-invert">
             <h3 className="text-lg font-bold mt-4 text-ink">Majors Gauge</h3>
             <p className="text-ink-secondary">{MAJORS_SCORING.headline}</p>
-            <p className="text-ink-secondary">
-              {guidanceActive ? MAJORS_SCORING.weightsActive : MAJORS_SCORING.weightsInactive}
-            </p>
+            <p className="text-ink-secondary">{MAJORS_SCORING.weightsActive}</p>
             <ul className="text-ink-secondary list-disc pl-5 space-y-1">
-              {(guidanceActive ? MAJORS_SCORING.bulletsActive : MAJORS_SCORING.bulletsInactive).map(
-                (b) => (
-                  <li key={b}>{b}</li>
-                )
-              )}
+              {MAJORS_SCORING.bulletsActive.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
             </ul>
             <p className="text-ink-secondary">{MAJORS_SCORING.guidanceDetail}</p>
             

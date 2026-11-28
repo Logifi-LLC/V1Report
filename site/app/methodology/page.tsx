@@ -23,7 +23,7 @@ export default function MethodologyPage() {
             </p>
             <h1 className="text-3xl font-bold text-ink">Methodology</h1>
             <p className="text-ink-secondary mt-2">
-              Public data, trailing percentiles, no scrape of barred sources.
+              Public data, fixed baselines where noted, no scrape of barred sources.
             </p>
             <p className="text-xs text-ink-muted mt-2">Data as of: {dataAsOf}</p>
           </div>
@@ -52,8 +52,8 @@ export default function MethodologyPage() {
           </ul>
           <p className="text-sm text-ink-muted">{MAJORS_SCORING.guidanceDetail}</p>
           <p className="text-sm text-ink-muted">
-            Guidance activates with at least 12 complete baseline quarters and at least 3 carriers with
-            approved guidance; otherwise momentum renormalizes to 100%.
+            Hire inputs carry a source type (official, union, recruiter). Forum figures are never
+            scored. Part B history uses ALPA annual totals when monthly hire counts are unavailable.
           </p>
         </section>
 
@@ -76,15 +76,16 @@ export default function MethodologyPage() {
             ))}
           </ul>
           <p className="text-sm text-ink-muted">
-            This is not a count of open seats or class dates. Readings show where recent public data
-            sits versus the past decade. Contact: info@logifi.io
+            This is not a count of open seats or class dates. Majors employment trend is judged
+            against a fixed 1990-2019 baseline; hiring pace against ALPA annual totals. Contact:
+            info@logifi.io
           </p>
           <p className="text-sm text-ink-muted">
             Historical scores are recomputed with today&apos;s method. The newest
-            month matches the headline gauges (including Majors forward guidance
-            and the Regionals bonus overlay when active). Older months use the
-            base series only, because guidance quotes and live bonus posts are
-            not available as a continuous historical series.
+            month matches the headline gauges. Majors Part B history uses ALPA
+            annual totals where monthly hire counts are unavailable. Regionals
+            older months use the base series only when live bonus posts are not
+            available as a continuous historical series.
           </p>
         </section>
 

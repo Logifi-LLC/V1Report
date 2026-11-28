@@ -80,8 +80,8 @@ test.describe('Gauge Rendering with Guidance', () => {
   });
 
   test('Guidance tile renders approved Q4 outlooks', async ({ page }) => {
-    const guidanceSection = page.locator('text=Industry Guidance').locator('..');
-    await expect(guidanceSection).toBeVisible();
+    const guidanceHeading = page.getByRole('heading', { name: 'Industry Guidance' });
+    await expect(guidanceHeading).toBeVisible();
 
     await expect(page.locator('text=/mean of derived midpoints/').first()).toBeVisible();
     await expect(page.locator('text=/Q4 2026/').first()).toBeVisible();
@@ -92,8 +92,9 @@ test.describe('Gauge Rendering with Guidance', () => {
   });
 
   test('Main page has score-month labels and no Republic disclosure', async ({ page }) => {
-    await expect(page.getByText(/BTS factors/)).toBeVisible();
+    await expect(page.getByText(/Majors employment trend:/).first()).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
+    await expect(page.getByTestId('majors-subreadings')).toHaveCount(0);
     const bodyText = await page.locator('body').innerText();
     for (const snippet of DISCLOSURE_SNIPPETS) {
       expect(bodyText).not.toContain(snippet);
@@ -111,7 +112,7 @@ test.describe('Gauge Rendering with Guidance', () => {
       page.getByText(/Historical scores are recomputed with today's method/)
     ).toBeVisible();
     await expect(
-      page.getByText(/Older months use the base series only/)
+      page.getByText(/Majors Part B history uses ALPA annual totals/)
     ).toBeVisible();
   });
 

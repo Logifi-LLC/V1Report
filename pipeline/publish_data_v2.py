@@ -9,7 +9,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from scoring_core import score_majors_m3
+from scoring_core import score_majors, score_majors_employment_trend
+from hiring_pace import hiring_pace_series_for_history, score_hiring_pace
 from data_loader import load_historical_bts, load_historical_fred
 from scoring_regionals_unified import score_regionals_unified as score_regionals_v3, score_regionals_base_unified
 from scoring_regionals_v3 import load_live_regionals_json
@@ -54,8 +55,13 @@ def generate_latest_json_v2(
         output_path = Path(__file__).parent.parent / 'site' / 'public' / 'data' / 'latest.json'
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
-    # Score majors
-    majors_result = score_majors_m3(bts_df, fred_series)
+    # Score majors (50% employment trend + 50% hiring pace)
+    hiring_pace = score_hiring_pace()
+    part_a_index = score_majors_employment_trend(bts_df, fred_series).index
+    part_b_series = hiring_pace_series_for_history(part_a_index, live_pace=hiring_pace)
+    majors_result = score_majors(
+        bts_df, fred_series, hiring_pace_by_date=part_b_series
+    )
     majors_latest = majors_result.dropna(subset=['score']).iloc[-1]
     majors_date = majors_latest.name
     
@@ -66,15 +72,43 @@ def generate_latest_json_v2(
     regionals_result = score_regionals_v3(bts_df, bonus_data)
     
     # Build majors data
+    bts_month = majors_date.strftime('%Y-%m')
+    fred_month = majors_latest['fred_as_of']
+    fred_month_str = (
+        fred_month.strftime('%Y-%m') if hasattr(fred_month, 'strftime') else str(fred_month)[:7]
+    )
+    employment_trend = round(float(majors_latest['employment_trend']), 1)
+    hiring_pace_score = round(float(majors_latest['hiring_pace']), 1)
+    majors_score = round(float(majors_latest['score']), 1)
     majors_data = {
-        'score': round(majors_latest['score'], 1),
-        'zone': get_zone(majors_latest['score']),
+        'score': majors_score,
+        'zone': get_zone(majors_score),
         'components': {
-            'yoy': round(majors_latest['yoy'], 1),
-            'mom3': round(majors_latest['mom3'], 1),
-            'fyoy': round(majors_latest['fyoy'], 1),
-            'fmom3': round(majors_latest['fmom3'], 1)
-        }
+            'employment_trend': employment_trend,
+            'hiring_pace': hiring_pace_score,
+            'employment_trend_weight': 0.5,
+            'hiring_pace_weight': 0.5,
+            'bts_yoy_pctile': round(float(majors_latest['bts_yoy_pctile']), 1),
+            'fred_yoy_pctile': round(float(majors_latest['fred_yoy_pctile']), 1),
+            'guidance_weight': 0.0,
+            'bts_scored_as_of': bts_month,
+            'fred_scored_as_of': fred_month_str,
+            'hiring_pace_as_of': hiring_pace.get('as_of'),
+        },
+        'employment_trend': {
+            'score': employment_trend,
+            'as_of': bts_month,
+            'bts_as_of': bts_month,
+            'fred_as_of': fred_month_str,
+        },
+        'hiring_pace': {
+            'score': hiring_pace_score,
+            'as_of': hiring_pace.get('as_of'),
+            'annualized_hires': hiring_pace.get('annualized_hires'),
+            'carriers': hiring_pace.get('carriers'),
+            'flags': hiring_pace.get('flags') or [],
+        },
+        'guidance_active': False,
     }
     
     # Build regionals data (v3: BTS base + bonus overlay)

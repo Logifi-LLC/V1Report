@@ -164,13 +164,97 @@ def expand_pct(s: pd.Series, minp: int = 18) -> pd.Series:
     return pd.Series(out, index=s.index)
 
 
+def pct_fixed_reference(s: pd.Series, ref: pd.Series) -> pd.Series:
+    """
+    Empirical percentile of each value against a fixed reference sample.
+
+    percentile = 100 * (count of ref values strictly < current) / len(ref)
+    """
+    ref_vals = ref.dropna().values
+    if len(ref_vals) == 0:
+        return pd.Series(np.nan, index=s.index)
+
+    out = np.full(len(s), np.nan)
+    vals = s.values
+    for i, v in enumerate(vals):
+        if np.isnan(v):
+            continue
+        out[i] = 100.0 * float((ref_vals < v).sum()) / float(len(ref_vals))
+    return pd.Series(out, index=s.index)
+
+
+def score_majors_employment_trend(
+    bts_df: pd.DataFrame,
+    fred_series: pd.Series,
+    fred_lead_months: int = 1,
+    ref_start: str = '1990-01-01',
+    ref_end: str = '2019-12-31',
+) -> pd.DataFrame:
+    """
+    Part A: employment trend vs a fixed 1990-2019 YoY reference.
+
+    BTS majors headcount YoY and FRED CES4348100001 YoY, each scored as the
+    percentile of the current YoY within the fixed 1990-2019 distribution,
+    equal weight (50/50). Spirit/shutdown filter still applies to the BTS panel.
+
+    FRED alignment matches the legacy M3 rule (default lead +1 month).
+    """
+    X = shutdown_filter(panel(bts_df, MAJ, 'EMPFTE'))
+    bts_yoy_raw = agg_change(X, 12)
+    fred_yoy_raw = fred_series.pct_change(12)
+
+    bts_ref = bts_yoy_raw[
+        (bts_yoy_raw.index >= ref_start) & (bts_yoy_raw.index <= ref_end)
+    ].dropna()
+    fred_ref = fred_yoy_raw[
+        (fred_yoy_raw.index >= ref_start) & (fred_yoy_raw.index <= ref_end)
+    ].dropna()
+
+    bts_pct = pct_fixed_reference(bts_yoy_raw, bts_ref)
+    fred_pct_calendar = pct_fixed_reference(fred_yoy_raw, fred_ref)
+
+    if fred_lead_months and fred_lead_months > 0:
+        fred_lead = fred_pct_calendar.shift(-fred_lead_months)
+        fyoy_calendar = fred_lead.combine_first(fred_pct_calendar)
+        bts_idx = pd.Series(bts_pct.index, index=bts_pct.index)
+        lead_available = fred_lead.reindex(bts_pct.index).notna()
+        fred_month = (bts_idx + pd.DateOffset(months=fred_lead_months)).where(
+            lead_available, bts_idx
+        )
+        fred_yoy_level = (
+            fred_yoy_raw.shift(-fred_lead_months)
+            .combine_first(fred_yoy_raw)
+            .reindex(bts_pct.index)
+        )
+    else:
+        fyoy_calendar = fred_pct_calendar
+        fred_month = pd.Series(bts_pct.index, index=bts_pct.index)
+        fred_yoy_level = fred_yoy_raw.reindex(bts_pct.index)
+
+    # Keep BTS calendar only (avoid FRED-only months from index union)
+    fyoy = fyoy_calendar.reindex(bts_pct.index)
+    score = (bts_pct + fyoy) / 2.0
+    return pd.DataFrame({
+        'score': score,
+        'bts_yoy_pctile': bts_pct,
+        'fred_yoy_pctile': fyoy,
+        'bts_yoy': bts_yoy_raw,
+        'fred_yoy': fred_yoy_level,
+        'bts_as_of': pd.Series(bts_pct.index, index=bts_pct.index),
+        'fred_as_of': fred_month,
+    })
+
+
 def score_majors_m3(
     bts_df: pd.DataFrame,
     fred_series: pd.Series,
     fred_lead_months: int = 1,
 ) -> pd.DataFrame:
     """
-    Compute the M3 majors gauge: fast momentum, shutdown filter.
+    Legacy M3 majors gauge (trailing 10y percentiles, momentum-heavy).
+
+    Kept for backtest fixture regression only. Production uses
+    ``score_majors`` (employment trend + hiring pace).
 
     Weights:
     - yoy: 0.15 (BTS year-over-year)
@@ -242,6 +326,50 @@ def score_majors_m3(
     result['bts_as_of'] = pd.Series(yoy.index, index=yoy.index)
     result['fred_as_of'] = fred_month
     return result
+
+
+def score_majors(
+    bts_df: pd.DataFrame,
+    fred_series: pd.Series,
+    hiring_pace_score: Optional[float] = None,
+    hiring_pace_by_date: Optional[pd.Series] = None,
+    fred_lead_months: int = 1,
+) -> pd.DataFrame:
+    """
+    Production Majors gauge: 50% employment trend (Part A) + 50% hiring pace (Part B).
+
+    Part A is computed monthly from BTS/FRED. Part B is supplied either as a
+    scalar (applied to the latest month) or as a monthly series
+    (``hiring_pace_by_date``) for history rebuilds.
+    """
+    part_a = score_majors_employment_trend(
+        bts_df, fred_series, fred_lead_months=fred_lead_months
+    )
+
+    if hiring_pace_by_date is not None:
+        part_b = hiring_pace_by_date.reindex(part_a.index)
+    else:
+        part_b = pd.Series(np.nan, index=part_a.index)
+        if hiring_pace_score is not None:
+            valid = part_a['score'].dropna()
+            if len(valid):
+                part_b.loc[valid.index[-1]] = float(hiring_pace_score)
+
+    score = (part_a['score'] + part_b) / 2.0
+    # Require both halves
+    score = score.where(part_a['score'].notna() & part_b.notna())
+
+    return pd.DataFrame({
+        'score': score,
+        'employment_trend': part_a['score'],
+        'hiring_pace': part_b,
+        'bts_yoy_pctile': part_a['bts_yoy_pctile'],
+        'fred_yoy_pctile': part_a['fred_yoy_pctile'],
+        'bts_yoy': part_a['bts_yoy'],
+        'fred_yoy': part_a['fred_yoy'],
+        'bts_as_of': part_a['bts_as_of'],
+        'fred_as_of': part_a['fred_as_of'],
+    })
 
 
 def score_regionals_bonus(bonus_df: pd.DataFrame) -> pd.DataFrame:

@@ -23,7 +23,8 @@ from build_history import (  # noqa: E402
     history_csv_rows,
     write_history_csv,
 )
-from scoring_core import score_majors_m3  # noqa: E402
+from hiring_pace import hiring_pace_series_for_history, score_hiring_pace  # noqa: E402
+from scoring_core import score_majors, score_majors_employment_trend  # noqa: E402
 from scoring_regionals_unified import score_regionals_base_unified  # noqa: E402
 from data_loader import load_historical_bts, load_historical_fred  # noqa: E402
 
@@ -39,7 +40,10 @@ def test_build_full_history_no_fabricated_months():
     """Every history month must exist in the scored Majors series."""
     bts = load_historical_bts()
     fred = load_historical_fred()
-    majors = score_majors_m3(bts, fred)
+    live_pace = score_hiring_pace()
+    part_a = score_majors_employment_trend(bts, fred)
+    part_b = hiring_pace_series_for_history(part_a.index, live_pace=live_pace)
+    majors = score_majors(bts, fred, hiring_pace_by_date=part_b)
     valid_dates = set(
         d.strftime('%Y-%m-%d') for d in majors.dropna(subset=['score']).index
     )

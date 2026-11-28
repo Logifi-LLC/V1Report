@@ -1,11 +1,10 @@
 """
-Apply T-100 capacity baseline to Majors guidance scoring.
+Refresh T-100 capacity baseline metadata on the guidance tile context.
 
-Activates the 10% guidance weight only when:
-  - at least 12 YoY quarters exist in data/t100_yoy_growth.csv
-  - guidance_tile is available with approved items (>=3 carriers preferred for live use)
-
-Does NOT regenerate regionals, guidance_tile, or deliveries_tile.
+Guidance is informational only and is NOT blended into the Majors score.
+This script never overwrites majors.score. It keeps capacity_baseline in
+sync for the guidance tile and sets score_raw/score_rounded to the current
+headline Majors reading so latest.json stays internally consistent.
 """
 from __future__ import annotations
 
@@ -19,7 +18,6 @@ LATEST = ROOT / "site" / "public" / "data" / "latest.json"
 YOY_CSV = ROOT / "data" / "t100_yoy_growth.csv"
 META = ROOT / "data" / "t100_baseline_meta.json"
 
-M3_BASELINE = 17.4
 # Fallback only; prefer mean of derived midpoints from guidance_tile majors items
 GUIDANCE_VALUE = 1.9167
 MIN_QUARTERS = 12
@@ -46,18 +44,6 @@ def percentile_of(value: float, history: pd.Series) -> float:
     return 100.0 * float((history < value).sum()) / float(len(history))
 
 
-def zone_for(score: float) -> str:
-    if score < 20:
-        return "ice-cold"
-    if score < 40:
-        return "cold"
-    if score < 60:
-        return "neutral"
-    if score < 80:
-        return "warm"
-    return "hot"
-
-
 def main() -> None:
     history = load_yoy_history()
     n = len(history)
@@ -74,29 +60,17 @@ def main() -> None:
     guidance_value, guidance_stat = guidance_value_from_tile(tile)
     pct = percentile_of(guidance_value, history)
 
-    activate = n >= MIN_QUARTERS and tile.get("available") is True and approved_items >= 3
+    # Informational readiness only; does not affect Majors score.
+    baseline_ready = n >= MIN_QUARTERS and tile.get("available") is True and approved_items >= 3
 
     comps = data["majors"].setdefault("components", {})
-    raw = M3_BASELINE * 0.90 + pct * 0.10
-    if activate:
-        data["majors"]["score"] = round(raw, 1)
-        data["majors"]["guidance_active"] = True
-        comps["yoy_weight"] = 0.135
-        comps["mom3_weight"] = 0.27
-        comps["fred_yoy_weight"] = 0.135
-        comps["fred_mom3_weight"] = 0.36
-        comps["guidance_weight"] = 0.10
-    else:
-        data["majors"]["score"] = M3_BASELINE
-        data["majors"]["guidance_active"] = False
-        comps["yoy_weight"] = 0.15
-        comps["mom3_weight"] = 0.30
-        comps["fred_yoy_weight"] = 0.15
-        comps["fred_mom3_weight"] = 0.40
-        comps["guidance_weight"] = 0.0
-
+    # Guidance is not in the Majors score.
+    data["majors"]["guidance_active"] = False
+    comps["guidance_weight"] = 0.0
     comps["guidance_percentile"] = round(pct, 1)
-    data["majors"]["zone"] = zone_for(data["majors"]["score"])
+
+    headline = float(data["majors"]["score"])
+
     # Descriptive stats: median + non-COVID typical range (percentile still uses full history)
     hist_df = pd.read_csv(YOY_CSV, comment="#")
     hist_df = hist_df.dropna(subset=["panel_mean_yoy_pct"]).copy()
@@ -129,15 +103,20 @@ def main() -> None:
         "guidance_value_pct": round(guidance_value, 4),
         "guidance_statistic": guidance_stat,
         "guidance_percentile": round(pct, 1),
-        "score_raw": round(raw, 4) if activate else M3_BASELINE,
-        "score_rounded": data["majors"]["score"],
+        "score_raw": headline,
+        "score_rounded": headline,
+        "rounding_note": (
+            "Informational only. Majors score is 50% employment trend + 50% hiring pace; "
+            "capacity guidance is not blended into the gauge."
+        ),
         "min_quarters_required": MIN_QUARTERS,
-        "active": activate,
+        "active": baseline_ready,
+        "scored_in_majors": False,
     }
 
     LATEST.write_text(json.dumps(data, indent=2) + "\n")
     print(
-        f"Majors={data['majors']['score']} active={activate} "
+        f"Majors headline={headline} (unchanged) guidance_informational={baseline_ready} "
         f"percentile={pct:.1f} quarters={n} mean_yoy={mean_yoy:.2f}"
     )
 

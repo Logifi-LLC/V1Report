@@ -1,29 +1,24 @@
 /**
  * Single source of truth for scoring blurbs shown on Home and Methodology.
- * Keep in sync with METHODOLOGY.md / live weights when guidance is active.
+ * Keep in sync with METHODOLOGY.md.
  */
 
 export const MAJORS_SCORING = {
   headline:
-    'Majors blends four BTS/FRED momentum signals with a 10% forward capacity guidance component when a T-100 capacity baseline is active. Each factor uses its own latest month (FRED is typically one month ahead of BTS).',
+    'Majors is half employment trend and half hiring pace. Employment trend scores BTS and FRED year-over-year headcount against a fixed 1990-2019 reference (not a rolling 10-year window). Hiring pace annualizes year-to-date pilot hires at Delta, United, and American and scores that pace against ALPA published annual major-hiring totals.',
   weightsActive:
-    'When guidance is active, momentum weights scale to 90% (BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%) and capacity guidance is 10%.',
+    'Equal weights: employment trend 50%, hiring pace 50%. Capacity guidance is informational only and is not blended into the gauge.',
   weightsInactive:
-    'Without an active guidance baseline, momentum weights are BTS YoY 15%, BTS 3-mo 30%, FRED YoY 15%, FRED 3-mo 40%.',
+    'Equal weights: employment trend 50%, hiring pace 50%. Capacity guidance is informational only and is not blended into the gauge.',
   guidanceDetail:
-    'Approved quarterly capacity guidance uses verbatim quotes from SEC 8-K Item 2.02 EX-99 exhibits. When a filing gives a range, the scored number is the midpoint (or a documented rule for one-sided bounds such as "less than 2%"). That number is scored as a percentile against BTS T-100 Domestic Segment ASM YoY (majors panel, Spirit excluded, complete quarters only from 2016).',
+    'Approved quarterly capacity guidance still appears on the Industry Guidance tile (verbatim SEC quotes). It is not a scored Majors component.',
   bulletsActive: [
-    'BTS year-over-year: 13.5%',
-    'BTS 3-month momentum: 27%',
-    'FRED year-over-year: 13.5%',
-    'FRED 3-month momentum: 36%',
-    'Forward capacity guidance (SEC): 10%',
+    'Employment trend (BTS + FRED YoY vs 1990-2019): 50%',
+    'Hiring pace (Big-3 YTD annualized vs ALPA annual totals): 50%',
   ],
   bulletsInactive: [
-    'BTS year-over-year: 15%',
-    'BTS 3-month momentum: 30%',
-    'FRED year-over-year: 15%',
-    'FRED 3-month momentum: 40%',
+    'Employment trend (BTS + FRED YoY vs 1990-2019): 50%',
+    'Hiring pace (Big-3 YTD annualized vs ALPA annual totals): 50%',
   ],
 };
 

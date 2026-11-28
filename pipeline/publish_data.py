@@ -13,7 +13,8 @@ pipeline_dir = Path(__file__).parent
 if str(pipeline_dir) not in sys.path:
     sys.path.insert(0, str(pipeline_dir))
 
-from scoring_core import score_majors_m3, score_regionals_bonus, MAJ, REG
+from scoring_core import score_majors, score_regionals_bonus, MAJ, REG
+from hiring_pace import score_hiring_pace
 from data_loader import load_historical_bts, load_historical_fred, load_historical_bonuses
 from build_history import (
     apply_headline_scores,
@@ -54,8 +55,21 @@ def generate_latest_json(
         output_path = Path(__file__).parent.parent / 'site' / 'public' / 'data' / 'latest.json'
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
-    # Score majors
-    majors_result = score_majors_m3(bts_df, fred_series)
+    # Score Part B (hiring pace) then Majors blend
+    hiring_pace = score_hiring_pace()
+    if hiring_pace.get('score') is None:
+        raise RuntimeError(
+            'Hiring pace score unavailable; check data/majors_hiring_pace.json'
+        )
+
+    from hiring_pace import hiring_pace_series_for_history
+    from scoring_core import score_majors_employment_trend
+    part_a_index = score_majors_employment_trend(bts_df, fred_series).index
+    part_b_series = hiring_pace_series_for_history(part_a_index, live_pace=hiring_pace)
+
+    majors_result = score_majors(
+        bts_df, fred_series, hiring_pace_by_date=part_b_series
+    )
     majors_latest = majors_result.dropna(subset=['score']).iloc[-1]
     majors_date = majors_latest.name
     
@@ -77,8 +91,8 @@ def generate_latest_json(
         else:
             return 'hot'
     
-    # Build majors data (M3 baseline; guidance applied below if T-100 history exists)
-    m3_score = round(float(majors_latest['score']), 1)
+    # Build majors data (50% employment trend + 50% hiring pace; guidance not scored)
+    majors_score = round(float(majors_latest['score']), 1)
     bts_month = majors_date.strftime('%Y-%m')
     fred_month = majors_latest['fred_as_of']
     if hasattr(fred_month, 'strftime'):
@@ -86,33 +100,53 @@ def generate_latest_json(
     else:
         fred_month_str = str(fred_month)[:7]
     fred_series_latest = fred_series.index[-1].strftime('%Y-%m')
+    employment_trend = round(float(majors_latest['employment_trend']), 1)
+    hiring_pace_score = round(float(majors_latest['hiring_pace']), 1)
     majors_data = {
-        'score': m3_score,
-        'zone': get_zone(m3_score),
+        'score': majors_score,
+        'zone': get_zone(majors_score),
         'components': {
-            'yoy': round(majors_latest['yoy'], 1),
-            'mom3': round(majors_latest['mom3'], 1),
-            'fyoy': round(majors_latest['fyoy'], 1),
-            'fmom3': round(majors_latest['fmom3'], 1),
-            'yoy_weight': 0.15,
-            'mom3_weight': 0.30,
-            'fred_yoy_weight': 0.15,
-            'fred_mom3_weight': 0.40,
+            'employment_trend': employment_trend,
+            'hiring_pace': hiring_pace_score,
+            'employment_trend_weight': 0.5,
+            'hiring_pace_weight': 0.5,
+            'bts_yoy_pctile': round(float(majors_latest['bts_yoy_pctile']), 1),
+            'fred_yoy_pctile': round(float(majors_latest['fred_yoy_pctile']), 1),
             'guidance_weight': 0.0,
             'guidance_percentile': None,
             'bts_scored_as_of': bts_month,
             'fred_scored_as_of': fred_month_str,
             'fred_series_latest': fred_series_latest,
+            'hiring_pace_as_of': hiring_pace.get('as_of'),
+            'employment_trend_as_of': bts_month,
             'fred_align_note': (
-                'Each factor uses its own latest month: BTS signals on the BTS '
-                f'score month ({bts_month}); FRED signals on FRED month '
-                f'{fred_month_str} (BTS month + 1 when published, else same-month).'
+                'Employment trend: BTS YoY and FRED YoY each scored against a '
+                f'fixed 1990-2019 reference. BTS month {bts_month}; FRED month '
+                f'{fred_month_str} (BTS+1 when published).'
             ),
+        },
+        'employment_trend': {
+            'score': employment_trend,
+            'as_of': bts_month,
+            'bts_as_of': bts_month,
+            'fred_as_of': fred_month_str,
+            'bts_yoy_pctile': round(float(majors_latest['bts_yoy_pctile']), 1),
+            'fred_yoy_pctile': round(float(majors_latest['fred_yoy_pctile']), 1),
+        },
+        'hiring_pace': {
+            'score': hiring_pace_score,
+            'as_of': hiring_pace.get('as_of'),
+            'annualized_hires': hiring_pace.get('annualized_hires'),
+            'year': hiring_pace.get('year'),
+            'carriers': hiring_pace.get('carriers'),
+            'flags': hiring_pace.get('flags') or [],
+            'status': hiring_pace.get('status'),
         },
         'guidance_active': False,
     }
 
-    # Optional T-100 guidance blend (10%) when baseline has >=12 YoY quarters
+    # Preserve informational T-100 capacity baseline metadata when present
+    # (guidance is NOT blended into the Majors score).
     yoy_path = Path(__file__).parent.parent / 'data' / 't100_yoy_growth.csv'
     meta_path = Path(__file__).parent.parent / 'data' / 't100_baseline_meta.json'
     if yoy_path.exists():
@@ -120,7 +154,6 @@ def generate_latest_json(
             import pandas as pd
             hist = pd.read_csv(yoy_path, comment='#')['panel_mean_yoy_pct'].dropna().astype(float)
             if len(hist) >= 12:
-                # Prefer mean of derived midpoints from existing guidance_tile if present
                 guidance_value = 1.9167
                 try:
                     existing_tile = json.loads(output_path.read_text()).get('guidance_tile') or {}
@@ -136,14 +169,6 @@ def generate_latest_json(
                 except Exception:
                     pass
                 pct = 100.0 * float((hist < guidance_value).sum()) / float(len(hist))
-                majors_data['score'] = round(m3_score * 0.90 + pct * 0.10, 1)
-                majors_data['zone'] = get_zone(majors_data['score'])
-                majors_data['guidance_active'] = True
-                majors_data['components']['yoy_weight'] = 0.135
-                majors_data['components']['mom3_weight'] = 0.27
-                majors_data['components']['fred_yoy_weight'] = 0.135
-                majors_data['components']['fred_mom3_weight'] = 0.36
-                majors_data['components']['guidance_weight'] = 0.10
                 majors_data['components']['guidance_percentile'] = round(pct, 1)
                 meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
                 typical = meta.get('typical_range_yoy_pct') or {}
@@ -177,9 +202,16 @@ def generate_latest_json(
                     'guidance_percentile': round(pct, 1),
                     'min_quarters_required': 12,
                     'active': True,
+                    'scored_in_majors': False,
+                    'score_raw': majors_score,
+                    'score_rounded': majors_score,
+                    'rounding_note': (
+                        'Informational only. Majors score is 50% employment trend '
+                        '+ 50% hiring pace; capacity guidance is not blended.'
+                    ),
                 }
         except Exception as e:
-            print(f"  Warning: T-100 guidance not applied: {e}")
+            print(f"  Warning: T-100 capacity baseline metadata not attached: {e}")
     
     # Build regionals data
     regionals_score = regionals_latest.get('score', 0.0)

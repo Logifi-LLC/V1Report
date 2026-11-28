@@ -1,0 +1,23 @@
+{
+  "source_name": "ALPA / FAPA (via ALPA Economic & Financial Analysis)",
+  "source_url": "https://www.alpa.org/articles/2026/10/pilot-employment-trends-outlook-remains-strong",
+  "as_of": "2026-10-13",
+  "notes": "Fixed reference distribution for Majors Part B (hiring pace). 2016-19 use the published ~4,600/yr average applied to each year. 2022-23 split the published combined 25,553 total. 2024 and 2025 are published annual totals. The trailing-12-months ending July 2026 figure (3,863) is included as a published annual-rate observation (partial=true); it sits in the percentile reference but is not assigned as a full-year history label.",
+  "coverage_note": "FAPA Major U.S. Airlines category includes Alaska/Hawaiian, Allegiant, American, Atlas, Delta, FedEx Express, Frontier, JetBlue, Spirit, Southwest, United, and UPS. Part B scores Big-3 (DL/UA/AA) annualized YTD hires against this majors-wide reference.",
+  "annual_totals": [
+    {"year": 2016, "hires": 4600, "note": "2016-19 average (~4,600/yr)"},
+    {"year": 2017, "hires": 4600, "note": "2016-19 average (~4,600/yr)"},
+    {"year": 2018, "hires": 4600, "note": "2016-19 average (~4,600/yr)"},
+    {"year": 2019, "hires": 4600, "note": "2016-19 average (~4,600/yr)"},
+    {"year": 2022, "hires": 12776, "note": "Half of 2022-23 combined 25,553"},
+    {"year": 2023, "hires": 12777, "note": "Half of 2022-23 combined 25,553"},
+    {"year": 2024, "hires": 4834, "note": "Published full-year total"},
+    {"year": 2025, "hires": 4509, "note": "Published full-year total"},
+    {
+      "year": 2026,
+      "hires": 3863,
+      "partial": true,
+      "note": "Trailing 12 months ending July 2026 (published annual-rate observation)"
+    }
+  ]
+}
