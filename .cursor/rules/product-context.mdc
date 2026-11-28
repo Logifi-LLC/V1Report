@@ -1,0 +1,24 @@
+---
+description: What V1 Report is, hard constraints, and copy rules
+alwaysApply: true
+---
+
+# Product context
+
+V1 Report is a hot/cold gauge for pilot hiring at the Majors and Regionals. It is built on free public data and credited "Brought to you by Logifi.io".
+
+## Musts
+
+- Keep the methodology public.
+- Show data-as-of dates for every reading and tile that depends on dated sources.
+- Keep the Republic disclosure intact in the footer.
+- Never scrape sources whose terms bar it: Vectors To Hired, FAPA until they grant permission, SkyWest, Airbus.
+
+## Copy rules
+
+- No emojis in public copy.
+- No em dashes anywhere in public copy.
+- No fixed accuracy claims.
+- No AI-slop filler or generic SaaS template language.
+- Prefer short labels; helper text one line max.
+- Never quote named people (except the existing Republic disclosure naming Derek Farmer as the builder).

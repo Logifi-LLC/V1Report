@@ -1,0 +1,14 @@
+---
+description: How to work in this repo
+alwaysApply: true
+---
+
+# Working rules
+
+- Inspect first, then plan, then make the smallest change that solves the problem, then verify.
+- Reuse existing code and patterns before adding new abstractions.
+- Do not add dependencies or secrets without a clear reason.
+- Never guess when the repo has the answer.
+- Run install, test, and build before pushing. Fix real failures instead of hiding them.
+- Never commit secrets or print them.
+- Use synthetic test data only in fixtures and local stubs.

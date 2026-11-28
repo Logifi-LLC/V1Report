@@ -1,0 +1,14 @@
+---
+description: Git branching and PR workflow for V1 Report
+alwaysApply: true
+---
+
+# Git workflow
+
+- Work on a `feature/` or `fix/` branch branched off the latest `main`.
+- Never commit or push directly to `main`.
+- Open a pull request when a coherent chunk of work is done.
+- Do not merge without Derek's explicit OK.
+- Prefer squash merge.
+- Delete the feature branch after merge.
+- Never delete `main`.
