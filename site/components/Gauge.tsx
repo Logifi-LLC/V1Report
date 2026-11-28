@@ -56,16 +56,16 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-2xl font-bold mb-4 text-center text-gray-900 dark:text-white">
+      <h2 className="text-2xl font-bold mb-4 text-center" style={{ color: '#111827' }}>
         {title}
       </h2>
       
-      <div className="relative" style={{ width: size, height: size / 2 + 100 }}>
+      <div className="relative" style={{ width: size, height: size / 2 + 100, overflow: 'visible' }}>
         {/* SVG gauge - Premium Fear & Greed style */}
         <svg
-          viewBox="0 0 270 200"
+          viewBox="-40 0 350 200"
           className="w-full h-auto"
-          style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))' }}
+          style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))', overflow: 'visible' }}
         >
           <defs>
             {/* Smooth gradient: Blue → Teal → Amber → Red - UNIQUE ID per gauge */}
@@ -116,8 +116,15 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           />
           
           {/* Tick marks at zone boundaries: 0, 20, 40, 60, 80, 100 */}
+          {/* ONLY render ticks in the top semicircle (angle -90° to +90°) */}
           {[0, 20, 40, 60, 80, 100].map((tickScore) => {
             const tickAngle = ((tickScore / 100) * 180) - 90;
+            
+            // Skip ticks outside -90° to +90° range (only show top semicircle)
+            if (tickAngle < -90 || tickAngle > 90) {
+              return null;
+            }
+            
             const tickRad = (tickAngle * Math.PI) / 180;
             const innerR = 70;
             const outerR = 85;

@@ -89,20 +89,14 @@ export default async function Home() {
               <h1 className="text-4xl font-bold text-gray-900">V1 Report</h1>
               <p className="text-gray-600 mt-2">Airline Pilot Hiring Meter</p>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <span className="hidden sm:inline">Brought to you by</span>
+            <div className="text-sm text-gray-600">
               <a 
                 href="https://www.logifi.io" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                className="hover:text-gray-900 transition-colors"
               >
-                <img 
-                  src="/logifi-logo.png" 
-                  alt="Logifi" 
-                  className="h-8 w-8"
-                />
-                <span className="font-semibold text-gray-700 hidden md:inline">Logifi</span>
+                Brought to you by Logifi.io
               </a>
             </div>
           </div>
