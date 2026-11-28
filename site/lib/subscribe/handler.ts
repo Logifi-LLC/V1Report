@@ -48,7 +48,7 @@ export async function handleSubscribe(
       status: 200,
       body: {
         ok: true,
-        message: 'Check your email to confirm. One message a month, unsubscribe anytime.',
+        message: 'Check your email to confirm. Unsubscribe anytime.',
       },
     };
   }
@@ -86,8 +86,7 @@ export async function handleSubscribe(
       status: 200,
       body: {
         ok: true,
-        message:
-          'Check your email to confirm. One message a month, unsubscribe anytime.',
+        message: 'Check your email to confirm. Unsubscribe anytime.',
       },
     };
   } catch (err) {
@@ -98,7 +97,7 @@ export async function handleSubscribe(
       status: 502,
       body: {
         ok: false,
-        error: 'Could not complete signup right now. Try again later.',
+        error: 'Signup failed. Try again later.',
       },
     };
   }
@@ -140,7 +139,7 @@ export async function handleConfirm(
       status: 200,
       body: {
         ok: true,
-        message: 'You are subscribed. Expect one email a month when gauges update.',
+        message: 'You are subscribed. One email a month when gauges update.',
       },
     };
   } catch (err) {
@@ -151,7 +150,7 @@ export async function handleConfirm(
       status: 502,
       body: {
         ok: false,
-        error: 'Could not confirm right now. Try again later.',
+        error: 'Could not confirm. Try again later.',
       },
     };
   }
@@ -219,7 +218,7 @@ export async function handleUnsubscribe(
       status: 502,
       body: {
         ok: false,
-        error: 'Could not unsubscribe right now. Try again later.',
+        error: 'Could not unsubscribe. Try again later.',
       },
     };
   }

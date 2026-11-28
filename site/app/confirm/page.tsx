@@ -10,18 +10,17 @@ export default function ConfirmPage({
   const status = searchParams?.status;
   const detail = searchParams?.detail;
 
-  let title = 'Confirming subscription';
-  let body = 'Open the link from your email to finish signing up.';
+  let title = 'Confirm subscription';
+  let body = 'Open the link from your email to finish signup.';
 
   if (status === 'confirmed') {
     title = 'You are subscribed';
-    body =
-      'Expect one email a month when the gauges update. Unsubscribe anytime from any message.';
+    body = 'One email a month when gauges update. Unsubscribe anytime.';
   } else if (status === 'error') {
     title = 'Could not confirm';
     body =
       detail ||
-      'This confirmation link is invalid or expired. Sign up again from the home page.';
+      'Link invalid or expired. Sign up again from the home page.';
   }
 
   return (

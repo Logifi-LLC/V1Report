@@ -109,10 +109,10 @@ test.describe('Gauge Rendering with Guidance', () => {
       expect(bodyText).not.toContain(snippet);
     }
     await expect(
-      page.getByText(/Historical scores are recomputed with today's method/)
+      page.getByText(/Historical scores use today's method/)
     ).toBeVisible();
     await expect(
-      page.getByText(/Majors Part B history uses ALPA annual totals/)
+      page.getByText(/Part B history uses ALPA annual totals/)
     ).toBeVisible();
   });
 

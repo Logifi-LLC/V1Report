@@ -16,7 +16,7 @@ test.describe('Email signup form', () => {
     const privacy = page.getByTestId('email-signup-privacy');
     await expect(privacy).toBeVisible();
     await expect(privacy).toHaveText(
-      /One email a month when gauges update\. No spam\. Unsubscribe anytime\./
+      /One email a month\. Unsubscribe anytime\./
     );
 
     const header = page.locator('header');
@@ -64,8 +64,7 @@ test.describe('Email signup form', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           ok: true,
-          message:
-            'Check your email to confirm. One message a month, unsubscribe anytime.',
+          message: 'Check your email to confirm. Unsubscribe anytime.',
         }),
       });
     });
@@ -86,8 +85,7 @@ test.describe('Email signup form', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           ok: false,
-          error:
-            'Email signup is temporarily unavailable. Try again later.',
+          error: 'Email signup unavailable right now. Try again later.',
         }),
       });
     });
@@ -97,7 +95,7 @@ test.describe('Email signup form', () => {
 
     const message = page.getByTestId('email-signup-message');
     await expect(message).toBeVisible();
-    await expect(message).toContainText(/temporarily unavailable/i);
+    await expect(message).toContainText(/unavailable/i);
   });
 
   test('no emojis or em dashes in signup copy', async ({ page }) => {

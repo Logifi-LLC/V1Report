@@ -114,7 +114,7 @@ export default function HistoryChart({ data, defaultRange = '12M' }: HistoryChar
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto"
           role="img"
-          aria-label="Majors and regionals score history"
+          aria-label="Majors and Regionals score history"
           data-range-active={range}
           style={{ minHeight: 220 }}
         >

@@ -24,9 +24,9 @@ export default function FactorCard({
   experimental = false
 }: FactorCardProps) {
   const impactLabels = {
-    high: 'High impact',
-    medium: 'Medium impact',
-    low: 'Low impact'
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low'
   };
   
   const impactColors = {
@@ -67,7 +67,7 @@ export default function FactorCard({
       {/* Score bar */}
       <div className="mt-3 mb-2">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-xs text-ink-muted">Factor score</span>
+          <span className="text-xs text-ink-muted">Score</span>
           <span className="text-sm font-semibold text-ink">{Math.round(score)}</span>
         </div>
         <div className="w-full bg-gray-800/80 rounded-lg h-2">
