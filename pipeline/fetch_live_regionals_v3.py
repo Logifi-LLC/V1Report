@@ -51,6 +51,7 @@ class LiveExtractionResult:
         self.excerpts: List[str] = []
         self.confidence: str = 'failed'
         self.failure_reason: Optional[str] = None
+        self.last_good_live: Optional[dict] = None
     
     def to_dict(self) -> dict:
         return {
@@ -75,7 +76,8 @@ class LiveExtractionResult:
             'html_path': self.html_path,
             'screenshot_path': self.screenshot_path,
             'excerpts': self.excerpts,
-            'confidence': self.confidence
+            'confidence': self.confidence,
+            'last_good_live': self.last_good_live,
         }
 
 
@@ -228,38 +230,52 @@ def is_valid_pilot_recruiting_page(text: str) -> bool:
     return sum(1 for m in markers if m in lower) >= 2
 
 
-def resolve_wayback_url(live_url: str) -> Optional[str]:
-    """Return a Wayback Machine snapshot URL for live_url, or None."""
-    try:
-        api = (
-            'https://archive.org/wayback/available'
-            f'?url={requests.utils.quote(live_url, safe="")}'
-        )
-        r = requests.get(api, timeout=20)
-        r.raise_for_status()
-        closest = r.json().get('archived_snapshots', {}).get('closest') or {}
-        if closest.get('available') and closest.get('url'):
-            # Prefer id_ raw content (no Wayback toolbar)
-            snap = closest['url']
-            if '/web/' in snap and 'id_/' not in snap:
-                snap = snap.replace('/http', 'id_/http', 1)
-            return snap
-    except Exception as e:
-        print(f"    Wayback lookup failed for {live_url}: {e}")
-    return None
+LAST_GOOD_LIVE_PATH = Path(__file__).parent.parent / 'data' / 'snapshots' / 'last_good_live.json'
 
 
-def fetch_http_url(url: str) -> Tuple[str, int]:
-    """HTTP GET returning (html, size)."""
-    headers = {
-        'User-Agent': (
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-            '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
-        )
+def load_last_good_live() -> Dict[str, dict]:
+    if LAST_GOOD_LIVE_PATH.exists():
+        try:
+            return json.loads(LAST_GOOD_LIVE_PATH.read_text())
+        except Exception:
+            return {}
+    return {}
+
+
+def save_last_good_live(carrier_key: str, result: 'LiveExtractionResult') -> None:
+    """Persist only successful LIVE fetches (never archive/fallback sources)."""
+    if result.confidence in ('failed', 'blocked', 'excluded'):
+        return
+    if not result.extraction_success:
+        return
+    if 'web.archive.org' in (result.url or ''):
+        return
+    store = load_last_good_live()
+    store[carrier_key] = result.to_dict()
+    LAST_GOOD_LIVE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LAST_GOOD_LIVE_PATH.write_text(json.dumps(store, indent=2))
+
+
+def apply_last_good_live(carrier_key: str, result: 'LiveExtractionResult') -> None:
+    """When blocked, keep last good LIVE fetch fields and date for display."""
+    prev = load_last_good_live().get(carrier_key)
+    if not prev:
+        result.excerpts.append('Last good live fetch: none')
+        return
+    result.last_good_live = {
+        'fetched_at': prev.get('fetched_at'),
+        'url': prev.get('url'),
+        'fo_sign_on_bonus': prev.get('fo_sign_on_bonus'),
+        'cadet_bonus': prev.get('cadet_bonus'),
+        'dec_captain_bonus': prev.get('dec_captain_bonus'),
+        'pay_rates': prev.get('pay_rates') or {},
+        'minimums_text': prev.get('minimums_text') or '',
+        'excerpts': prev.get('excerpts') or [],
+        'confidence': prev.get('confidence'),
     }
-    r = requests.get(url, headers=headers, timeout=60, allow_redirects=True)
-    r.raise_for_status()
-    return r.text, len(r.text)
+    result.excerpts.append(
+        f"Last good live fetch: {prev.get('fetched_at')} ({prev.get('url')})"
+    )
 
 
 def finalize_confidence(result: 'LiveExtractionResult') -> None:
@@ -328,32 +344,14 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
                 print(f"    URL failed ({attempt_url}): {last_err}")
                 continue
         else:
-            # Live site blocked (common for Akamai on Envoy/PSA). Fall back to Wayback.
-            wb = None
-            for live in urls:
-                wb = resolve_wayback_url(live)
-                if wb:
-                    break
-            if not wb:
-                result.fetch_success = False
-                result.fetch_blocked = True
-                result.failure_reason = last_err or 'All URLs failed'
-                result.confidence = 'blocked'
-                print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
-                return result
-            print(f"    Live blocked; using Wayback fallback: {wb}")
-            try:
-                html, size = fetch_http_url(wb)
-                screenshot = None
-                result.url = wb
-                result.excerpts.append(f"Source: Wayback Machine snapshot ({wb})")
-            except Exception as e:
-                result.fetch_success = False
-                result.fetch_blocked = True
-                result.failure_reason = f"Live blocked and Wayback failed: {e}"
-                result.confidence = 'blocked'
-                print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
-                return result
+            # Live site blocked (e.g. Akamai on Envoy/PSA). No archive fallback.
+            result.fetch_success = False
+            result.fetch_blocked = True
+            result.failure_reason = last_err or 'All live URLs blocked or failed'
+            result.confidence = 'blocked'
+            apply_last_good_live(carrier_key, result)
+            print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
+            return result
         
         result.html_size = size
         result.fetch_success = True
@@ -384,6 +382,7 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
             result.fetch_blocked = True
             result.failure_reason = "Bot challenge or access denied page detected"
             result.confidence = 'blocked'
+            apply_last_good_live(carrier_key, result)
             print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
             return result
         
@@ -467,8 +466,10 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
         if not result.extraction_success:
             result.failure_reason = f"No extractable data found in {size} byte page"
             result.confidence = 'failed'
+            apply_last_good_live(carrier_key, result)
             print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
         else:
+            save_last_good_live(carrier_key, result)
             print(f"    OK Extracted: {len(result.excerpts)} items, confidence: {result.confidence}")
         
     except Exception as e:
@@ -476,6 +477,7 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
         result.fetch_error = f"{type(e).__name__}: {str(e)}"
         result.failure_reason = result.fetch_error
         result.confidence = 'failed'
+        apply_last_good_live(carrier_key, result)
         print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.fetch_error}")
     
     return result
@@ -501,7 +503,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
         'envoy': {
             'name': 'Envoy Air',
             'code': 'MQ',
-            # Primary site is Akamai-protected from many cloud IPs; Wayback fallback used.
+            # Primary site is Akamai-protected from many cloud IPs.
             'url': 'https://www.envoyair.com/careers/pilots/',
             'fallback_urls': [
                 'https://www.envoyair.com/pilots',
@@ -509,7 +511,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
             ],
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': 'Akamai WAF blocks live fetch; Wayback Machine fallback'
+            'notes': 'Akamai WAF often blocks live fetch; mark blocked, keep last good LIVE only'
         },
         'piedmont': {
             'name': 'Piedmont Airlines',
@@ -538,7 +540,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
             ],
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': 'Akamai WAF; try fallbacks then alert if all blocked'
+            'notes': 'Akamai WAF often blocks live fetch; mark blocked, keep last good LIVE only'
         },
         'republic': {
             'name': 'Republic Airways',

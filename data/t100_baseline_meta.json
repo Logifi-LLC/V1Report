@@ -2,7 +2,7 @@
   "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
   "download_date": "2026-11-28",
   "quarter_count": 43,
-  "panel_mean_yoy_pct": 10.34777916415672,
+  "panel_mean_yoy_pct": 10.35,
   "panel_yoy_quarter_count": 39,
   "per_carrier_quarter_counts": {
     "AA": 43,
@@ -30,5 +30,14 @@
     ],
     "row_count": 1648309,
     "errors": []
-  }
+  },
+  "panel_median_yoy_pct": 3.82,
+  "typical_range_years": "2016-2019 and 2023-2026",
+  "typical_range_yoy_pct": {
+    "min": -25.09,
+    "max": 13.6,
+    "median": 3.75,
+    "n_quarters": 27
+  },
+  "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description."
 }

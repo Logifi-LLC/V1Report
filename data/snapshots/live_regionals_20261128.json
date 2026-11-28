@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T02:36:12.248389",
+  "generated_at": "2026-11-28T02:40:43.849131",
   "snapshot_dir": "data/snapshots/regionals_refetch_focus2",
   "carriers": {
     "endeavor": {
@@ -31,31 +31,29 @@
     "envoy": {
       "carrier": "Envoy Air",
       "code": "MQ",
-      "fetched_at": "2026-11-28T02:35:21.207605",
-      "fetch_success": true,
-      "fetch_blocked": false,
-      "extraction_success": true,
+      "fetched_at": "2026-11-28T02:40:43.849059",
+      "fetch_success": false,
+      "fetch_blocked": true,
+      "extraction_success": false,
       "fetch_error": null,
-      "failure_reason": null,
+      "failure_reason": "Access denied / bot challenge (Akamai); no archive fallback",
       "fo_sign_on_bonus": null,
       "cadet_bonus": null,
       "dec_captain_bonus": null,
       "bonuses": [],
-      "minimums": {
-        "certificate": "ATP"
-      },
-      "minimums_text": "ATP",
+      "minimums": {},
+      "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
-      "url": "http://web.archive.org/web/20261018162544id_/https://www.envoyair.com/careers/pilots/",
-      "html_size": 194987,
-      "html_path": "data/snapshots/regionals_refetch_focus2/envoy/page.html",
+      "url": "https://www.envoyair.com/careers/pilots/",
+      "html_size": 0,
+      "html_path": null,
       "screenshot_path": null,
       "excerpts": [
-        "Source: Wayback Machine snapshot (http://web.archive.org/web/20261018162544id_/https://www.envoyair.com/careers/pilots/)",
-        "Minimums: ATP"
+        "Last good live fetch: none"
       ],
-      "confidence": "medium"
+      "confidence": "blocked",
+      "last_good_live": null
     },
     "piedmont": {
       "carrier": "Piedmont Airlines",
@@ -144,41 +142,29 @@
     "psa": {
       "carrier": "PSA Airlines",
       "code": "OH",
-      "fetched_at": "2026-11-28T02:35:37.020262",
-      "fetch_success": true,
-      "fetch_blocked": false,
-      "extraction_success": true,
+      "fetched_at": "2026-11-28T02:40:43.849128",
+      "fetch_success": false,
+      "fetch_blocked": true,
+      "extraction_success": false,
       "fetch_error": null,
-      "failure_reason": null,
+      "failure_reason": "Access denied / bot challenge (Akamai); no archive fallback",
       "fo_sign_on_bonus": null,
       "cadet_bonus": null,
-      "dec_captain_bonus": 100000.0,
-      "bonuses": [
-        {
-          "amount": 100000.0,
-          "type": "dec_captain",
-          "context": "r.              \u00a9 2026 PSA Airlines. All rights reserved.  | Terms  Privacy | Made by Jetpack       "
-        }
-      ],
-      "minimums": {
-        "certificate": "R-ATP or ATP"
-      },
-      "minimums_text": "R-ATP or ATP",
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {
-        "first_officer": 102.0
-      },
-      "url": "http://web.archive.org/web/20261026140048id_/https://psaairlines.com/first-officers/",
-      "html_size": 99260,
-      "html_path": "data/snapshots/regionals_refetch_focus2/psa/page.html",
+      "pay_rates": {},
+      "url": "https://psaairlines.com/first-officers/",
+      "html_size": 0,
+      "html_path": null,
       "screenshot_path": null,
       "excerpts": [
-        "Source: Wayback Machine snapshot (http://web.archive.org/web/20261026140048id_/https://psaairlines.com/first-officers/)",
-        "DEC Captain: $100,000",
-        "Minimums: R-ATP or ATP",
-        "Pay: {'first_officer': 102.0}"
+        "Last good live fetch: none"
       ],
-      "confidence": "medium"
+      "confidence": "blocked",
+      "last_good_live": null
     },
     "republic": {
       "carrier": "Republic Airways",
@@ -319,5 +305,5 @@
       "confidence": "excluded"
     }
   },
-  "notes": "Endeavor: none posted on live page. Envoy/PSA: live Akamai-blocked; Wayback fallback. Republic: pay rates. SkyWest excluded."
+  "notes": "Envoy/PSA: live Akamai-blocked; no Wayback. Endeavor: none posted. Republic: live pay rates. SkyWest excluded."
 }

@@ -26,6 +26,15 @@
       "download_date": "2026-11-28",
       "quarters": 39,
       "mean_yoy_pct": 10.35,
+      "median_yoy_pct": 3.82,
+      "typical_range_years": "2016-2019 and 2023-2026",
+      "typical_range_yoy_pct": {
+        "min": -25.09,
+        "max": 13.6,
+        "median": 3.75,
+        "n_quarters": 27
+      },
+      "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
       "guidance_value_pct": 1.5,
       "guidance_percentile": 30.8,
       "min_quarters_required": 12,
@@ -76,9 +85,10 @@
       "class_dates": [],
       "pay_rates": {},
       "url": "https://www.envoyair.com/careers/pilots/",
-      "fetched_at": "2026-11-28T02:35:21.207605",
-      "confidence": "medium",
-      "excerpts": []
+      "fetched_at": "2026-11-28T02:40:43.849059",
+      "confidence": "blocked",
+      "excerpts": [],
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
     },
     {
       "name": "Piedmont Airlines",
@@ -134,20 +144,19 @@
     {
       "name": "PSA Airlines",
       "code": "OH",
-      "bonus": 100000.0,
+      "bonus": null,
       "bonus_type": null,
       "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {
-        "first_officer": 102.0
-      },
+      "pay_rates": {},
       "url": "https://psaairlines.com/first-officers/",
-      "fetched_at": "2026-11-28T02:35:37.020262",
-      "confidence": "medium",
-      "excerpts": []
+      "fetched_at": "2026-11-28T02:40:43.849128",
+      "confidence": "blocked",
+      "excerpts": [],
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
     },
     {
       "name": "Republic Airways",

@@ -216,7 +216,8 @@ export default async function Home() {
             <p className="text-xs text-gray-600 mb-2">
               <strong>Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from 15/30/15/40)
               plus a <strong>10% forward capacity guidance component</strong> when a real capacity baseline is available.
-              Approved quarterly guidance (verbatim from SEC 8-K EX-99 exhibits) is scored as a percentile against BTS T-100 Domestic Segment capacity growth (ASM = seats x distance, majors panel, Spirit excluded, 2016 onward).
+              Approved quarterly guidance (verbatim from SEC 8-K EX-99 exhibits) is scored as a percentile against BTS T-100 Domestic Segment capacity growth (ASM = seats x distance, majors panel, Spirit excluded, trailing ~10 years from 2016).
+              The percentile uses the full trailing history (including COVID). For description, the baseline is summarized by median YoY and a typical range from 2016-2019 plus 2023-2026 (not the COVID-skewed mean).
               The component activates only with at least 12 baseline quarters and at least 3 carriers with approved guidance; otherwise momentum signals renormalize to 100%.
             </p>
             <p className="text-xs text-gray-600">

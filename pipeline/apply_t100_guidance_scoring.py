@@ -81,6 +81,16 @@ def main() -> None:
 
     comps["guidance_percentile"] = round(pct, 1)
     data["majors"]["zone"] = zone_for(data["majors"]["score"])
+    # Descriptive stats: median + non-COVID typical range (percentile still uses full history)
+    hist_df = pd.read_csv(YOY_CSV, comment="#")
+    hist_df = hist_df.dropna(subset=["panel_mean_yoy_pct"]).copy()
+    hist_df["YEAR"] = hist_df["YEAR"].astype(int)
+    median_yoy = float(hist_df["panel_mean_yoy_pct"].median())
+    typical = hist_df[
+        ((hist_df["YEAR"] >= 2016) & (hist_df["YEAR"] <= 2019))
+        | ((hist_df["YEAR"] >= 2023) & (hist_df["YEAR"] <= 2026))
+    ]["panel_mean_yoy_pct"]
+
     data["majors"]["capacity_baseline"] = {
         "source": "BTS T-100 Domestic Segment (U.S. Carriers)",
         "metric": "ASM = SEATS x DISTANCE",
@@ -91,6 +101,15 @@ def main() -> None:
         "download_date": meta.get("download_date", "unknown"),
         "quarters": n,
         "mean_yoy_pct": round(mean_yoy, 2),
+        "median_yoy_pct": round(median_yoy, 2),
+        "typical_range_years": "2016-2019 and 2023-2026",
+        "typical_range_yoy_pct": {
+            "min": round(float(typical.min()), 2),
+            "max": round(float(typical.max()), 2),
+            "median": round(float(typical.median()), 2),
+            "n_quarters": int(len(typical)),
+        },
+        "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
         "guidance_value_pct": GUIDANCE_VALUE,
         "guidance_percentile": round(pct, 1),
         "min_quarters_required": MIN_QUARTERS,

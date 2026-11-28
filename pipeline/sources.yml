@@ -30,7 +30,7 @@ carriers:
       landing: https://www.envoyair.com/careers/pilots/
     notes: |
       WordPress site behind Akamai. Live fetch often Access Denied.
-      Fallback: Wayback Machine snapshot of careers/pilots.
+      When blocked: mark blocked, keep last good LIVE fetch only (no archive fallback).
       Mentions 50% Pilot Supply premium, captain pay rates.
       ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
     crawl_delay: 0
@@ -88,8 +88,8 @@ carriers:
       landing: https://psaairlines.com/first-officers/
     notes: |
       WordPress behind Akamai. Live fetch often Access Denied.
-      Fallback: Wayback Machine snapshot of first-officers page.
-      Shows FO/captain pay, "$100,000 in bonuses" for experienced captains.
+      When blocked: mark blocked, keep last good LIVE fetch only (no archive fallback).
+      Live page historically shows FO/captain pay and experienced-captain bonuses.
       ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
     crawl_delay: 0
     tos_restricted: true

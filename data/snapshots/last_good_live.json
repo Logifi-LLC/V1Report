@@ -1,0 +1,26 @@
+{
+  "endeavor": {
+    "carrier": "Endeavor Air",
+    "confidence": "medium",
+    "fetched_at": "2026-11-28T02:35:14.634308",
+    "url": "https://www.endeavorair.com/pilots",
+    "fo_sign_on_bonus": null,
+    "pay_rates": {},
+    "excerpts": [
+      "Sign-on bonus: none posted on recruiting page"
+    ]
+  },
+  "republic": {
+    "carrier": "Republic Airways",
+    "confidence": "medium",
+    "fetched_at": "2026-11-28T02:35:54.045679",
+    "url": "https://careers.rjet.com/airline-careers/pilot/",
+    "fo_sign_on_bonus": null,
+    "pay_rates": {
+      "captain": 93.65
+    },
+    "excerpts": [
+      "Pay: {'captain': 93.65}"
+    ]
+  }
+}
