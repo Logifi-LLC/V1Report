@@ -84,8 +84,28 @@ export default async function Home() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 py-6">
-          <h1 className="text-4xl font-bold text-gray-900">V1 Report</h1>
-          <p className="text-gray-600 mt-2">Airline Pilot Hiring Meter</p>
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <h1 className="text-4xl font-bold text-gray-900">V1 Report</h1>
+              <p className="text-gray-600 mt-2">Airline Pilot Hiring Meter</p>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <span className="hidden sm:inline">Brought to you by</span>
+              <a 
+                href="https://www.logifi.io" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/logifi-logo.png" 
+                  alt="Logifi" 
+                  className="h-8 w-8"
+                />
+                <span className="font-semibold text-gray-700 hidden md:inline">Logifi</span>
+              </a>
+            </div>
+          </div>
         </div>
       </header>
       
@@ -471,27 +491,27 @@ export default async function Home() {
         
         {/* Footer */}
         <footer className="border-t border-gray-200 pt-8 pb-12">
-          <div className="bg-blue-50 rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-bold mb-2">Brought to you by Logifi</h2>
-            <p className="text-gray-700 mb-3">
-              See how close you are to your mins — free logbook at{' '}
-              <a href="https://logifi.io" className="text-blue-600 hover:underline font-medium">
-                logifi.io
-              </a>
-            </p>
-          </div>
-          
-          <div className="text-sm text-gray-600 space-y-2">
+          <div className="text-sm text-gray-600 space-y-3">
             <p>
               <strong>Disclosure:</strong> The person who built this meter, Derek Farmer, flies for 
               Republic Airways. This page is information, not career advice. Data is provided as-is 
               from public sources.
             </p>
-            <p className="text-xs">
+            
+            <p>
+              Built by{' '}
+              <a href="https://www.logifi.io" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-medium">
+                Logifi
+              </a>
+              {' '}— Free digital logbook for airline flying.
+            </p>
+            
+            <p className="text-xs text-gray-500">
               Methodology and source code:{' '}
-              <a href="https://github.com/Logifi-LLC/V1Report" className="text-blue-600 hover:underline">
+              <a href="https://github.com/Logifi-LLC/V1Report" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                 GitHub
               </a>
+              {' '}· Generated {formatDate(data.generated_at)} ET
             </p>
           </div>
         </footer>
