@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T22:36:21.362835",
+  "generated_at": "2026-11-28T00:41:26.626646",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
@@ -171,86 +171,68 @@
         "Minimums: R-ATP or ATP",
         "Pay: {'first_officer': 96.0}"
       ]
-    },
-    {
-      "name": "GoJet Airlines",
-      "code": "G7",
-      "fetch_error": "TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.gojetairlines.com/pilot\", waiting until \"networkidle\"\n",
-      "fetched_at": "2026-11-27T22:01:55.817160"
-    },
-    {
-      "name": "CommutAir",
-      "code": "C5",
-      "fetch_error": "Error: Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://www.commutair.com/careers\nCall log:\n  - navigating to \"https://www.commutair.com/careers\", waiting until \"networkidle\"\n",
-      "fetched_at": "2026-11-27T22:02:28.180926"
-    },
-    {
-      "name": "SkyWest Airlines",
-      "code": "OO",
-      "fetch_error": null,
-      "fetched_at": "2026-11-27T22:02:31.746926"
     }
   ],
   "history_12m": [
     {
       "date": "2025-10-01",
       "majors": 13.7,
-      "regionals": null
+      "regionals": 79.3
     },
     {
       "date": "2025-11-01",
       "majors": 19.7,
-      "regionals": null
+      "regionals": 79.1
     },
     {
       "date": "2025-12-01",
       "majors": 21.8,
-      "regionals": null
+      "regionals": 84.5
     },
     {
       "date": "2026-01-01",
       "majors": 24.8,
-      "regionals": null
+      "regionals": 81.3
     },
     {
       "date": "2026-02-01",
       "majors": 31.3,
-      "regionals": null
+      "regionals": 74.9
     },
     {
       "date": "2026-03-01",
       "majors": 35.1,
-      "regionals": null
+      "regionals": 67.4
     },
     {
       "date": "2026-04-01",
       "majors": 41.2,
-      "regionals": null
+      "regionals": 69.1
     },
     {
       "date": "2026-05-01",
       "majors": 34.7,
-      "regionals": null
+      "regionals": 74.4
     },
     {
       "date": "2026-06-01",
       "majors": 31.1,
-      "regionals": null
+      "regionals": 79.2
     },
     {
       "date": "2026-07-01",
       "majors": 27.1,
-      "regionals": null
+      "regionals": 75.5
     },
     {
       "date": "2026-08-01",
       "majors": 19.4,
-      "regionals": null
+      "regionals": 62.8
     },
     {
       "date": "2026-09-01",
       "majors": 17.4,
-      "regionals": null
+      "regionals": 58.5
     }
   ],
   "sources": [

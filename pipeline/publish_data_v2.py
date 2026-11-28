@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from scoring_core import score_majors_m3
 from data_loader import load_historical_bts, load_historical_fred
-from scoring_regionals_unified import score_regionals_unified as score_regionals_v3
+from scoring_regionals_unified import score_regionals_unified as score_regionals_v3, score_regionals_base_unified
 from scoring_regionals_v3 import load_live_regionals_json
 
 
@@ -93,57 +93,61 @@ def generate_latest_json_v2(
         'empfte': regionals_result.get('empfte')
     }
     
-    # Build regional carriers list from live data
+    # Build regional carriers list from live data - ONLY SUCCESSFUL FETCHES
     live_data = json.loads(live_regionals_path.read_text())
     regional_carriers = []
     
     for carrier_key, carrier in live_data.get('carriers', {}).items():
+        # Skip failed fetches (don't show on public site)
         if not carrier.get('fetch_success'):
-            carrier_data = {
-                'name': carrier['carrier'],
-                'code': carrier['code'],
-                'fetch_error': carrier.get('fetch_error', 'Unknown error'),
-                'fetched_at': carrier['fetched_at']
-            }
-        else:
-            # Get primary bonus (FO or cadet, not DEC)
-            primary_bonus = carrier.get('fo_sign_on_bonus') or carrier.get('cadet_bonus') or carrier.get('bonus')
-            bonus_type = None
-            if carrier.get('fo_sign_on_bonus'):
-                bonus_type = 'FO Sign-on'
-            elif carrier.get('cadet_bonus'):
-                bonus_type = 'Cadet'
-            
-            carrier_data = {
-                'name': carrier['carrier'],
-                'code': carrier['code'],
-                'bonus': primary_bonus,
-                'bonus_type': bonus_type,
-                'dec_captain_bonus': carrier.get('dec_captain_bonus'),
-                'bonus_context': carrier.get('bonus_context', ''),
-                'minimums': carrier.get('minimums', {}),
-                'minimums_text': carrier.get('minimums_text', ''),
-                'class_dates': carrier.get('class_dates', []),
-                'pay_rates': carrier.get('pay_rates', {}),
-                'url': carrier['url'],
-                'fetched_at': carrier['fetched_at'],
-                'confidence': carrier.get('confidence', 'low'),
-                'excerpts': carrier.get('excerpts', [])
-            }
+            continue
+        
+        # Get primary bonus (FO or cadet, not DEC)
+        primary_bonus = carrier.get('fo_sign_on_bonus') or carrier.get('cadet_bonus') or carrier.get('bonus')
+        bonus_type = None
+        if carrier.get('fo_sign_on_bonus'):
+            bonus_type = 'FO Sign-on'
+        elif carrier.get('cadet_bonus'):
+            bonus_type = 'Cadet'
+        
+        carrier_data = {
+            'name': carrier['carrier'],
+            'code': carrier['code'],
+            'bonus': primary_bonus,
+            'bonus_type': bonus_type,
+            'dec_captain_bonus': carrier.get('dec_captain_bonus'),
+            'bonus_context': carrier.get('bonus_context', ''),
+            'minimums': carrier.get('minimums', {}),
+            'minimums_text': carrier.get('minimums_text', ''),
+            'class_dates': carrier.get('class_dates', []),
+            'pay_rates': carrier.get('pay_rates', {}),
+            'url': carrier['url'],
+            'fetched_at': carrier['fetched_at'],
+            'confidence': carrier.get('confidence', 'low'),
+            'excerpts': carrier.get('excerpts', [])
+        }
         regional_carriers.append(carrier_data)
     
     # Generate 12-month history
     history_12m = []
-    majors_history = majors_result['score'].dropna().tail(12)
+    majors_history = majors_result['score'].dropna()
     
-    for date in majors_history.index[-12:]:
+    # Generate regionals base history (without bonus, since we don't have historical bonus data)
+    regionals_base_history = score_regionals_base_unified(bts_df)
+    
+    # Get last 12 months OR include latest month if it's beyond history
+    latest_date = majors_history.index[-1]
+    history_dates = majors_history.index[-12:]
+    
+    for date in history_dates:
         m_score = majors_history.get(date, None)
+        r_score = regionals_base_history.loc[date, 'base_score'] if date in regionals_base_history.index else None
         
         if m_score is not None:
             history_12m.append({
                 'date': date.strftime('%Y-%m-%d'),
                 'majors': round(m_score, 1),
-                'regionals': None  # Historical regionals not meaningful with insufficient live data
+                'regionals': round(r_score, 1) if r_score is not None else None
             })
     
     # Build sources list
