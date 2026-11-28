@@ -4,16 +4,33 @@
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 17.4,
+    "score": 18.7,
     "zone": "ice-cold",
     "components": {
       "yoy": 47.9,
       "mom3": 15.1,
       "fyoy": 15.1,
       "fmom3": 8.4,
-      "guidance_weight": 0.0
+      "guidance_weight": 0.1,
+      "yoy_weight": 0.135,
+      "mom3_weight": 0.27,
+      "fred_yoy_weight": 0.135,
+      "fred_mom3_weight": 0.36,
+      "guidance_percentile": 30.8
     },
-    "guidance_active": false
+    "guidance_active": true,
+    "capacity_baseline": {
+      "source": "BTS T-100 Domestic Segment (U.S. Carriers)",
+      "metric": "ASM = SEATS x DISTANCE",
+      "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
+      "download_date": "2026-11-28",
+      "quarters": 39,
+      "mean_yoy_pct": 10.35,
+      "guidance_value_pct": 1.5,
+      "guidance_percentile": 30.8,
+      "min_quarters_required": 12,
+      "active": true
+    }
   },
   "regionals": {
     "score": 58.987394957983184,
@@ -260,7 +277,7 @@
       "url": "",
       "as_of": "2026-11-27T22:02:31.747405",
       "frequency": "Monthly",
-      "notes": "6 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic). SkyWest excluded (ToS). FAPA not yet granted."
+      "notes": "7 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, Air Wisconsin). SkyWest excluded (ToS). FAPA not yet granted."
     }
   ],
   "deliveries_tile": {
