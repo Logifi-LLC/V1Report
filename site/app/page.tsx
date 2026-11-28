@@ -214,11 +214,11 @@ export default async function Home() {
               20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
             </p>
             <p className="text-xs text-gray-600 mb-2">
-              <strong>Majors</strong> blends four momentum signals (15% / 30% / 15% / 40% weights chosen by backtest) 
+              <strong>Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from original 15/30/15/40 to leave room for guidance) 
               plus a <strong>10% forward capacity guidance component</strong> when available.
               Guidance is extracted quarterly from SEC 8-K earnings filings (EX-99 exhibits) for AAL, DAL, UAL, LUV, ALK, JBLU.
-              When fewer than 3 carriers provide forward capacity/ASM guidance, the guidance component is dropped and 
-              the momentum signals are renormalized to 100%.
+              When fewer than 3 carriers provide forward capacity/ASM guidance, or when guidance is unapproved, 
+              the guidance component is dropped and the momentum signals are renormalized to 100%.
             </p>
             <p className="text-xs text-gray-600">
               <strong>Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
