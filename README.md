@@ -100,44 +100,43 @@ V1Report/
 │   ├── lib/               # Types and utilities
 │   └── public/data/       # latest.json (read by site)
 ├── tests/                 # Pytest fixtures and scoring tests
-├── .github/workflows/     # GitHub Actions (monthly, weekly, publish)
+├── .github/workflows/     # GitHub Actions (weekly draft, source watch, publish)
 ├── METHODOLOGY.md         # Public methodology (also on site)
 └── README.md              # This file
 ```
 
 ## Pipeline Overview
 
-### Monthly Update Flow
+### Weekly Update Flow
 
-1. **Fetch** (GitHub Actions cron, monthly):
+1. **Fetch** (GitHub Actions cron, Mondays ~10 AM ET):
    - BTS P-1(a) latest via ASP.NET form POST
    - FRED CES4348100001 via API
    - Regional recruiting pages (HTTP or Playwright, respects crawl-delay)
    - Snapshot raw HTML to `data/snapshots/<carrier>/<timestamp>/`
 
 2. **Score**:
-   - Majors: M3 (shutdown filter, momentum-heavy weights)
-   - Regionals: RA bonus index (median, expanding percentile)
+   - Majors: employment trend + hiring pace
+   - Regionals: BTS base + bonus overlay
 
-3. **Draft**:
-   - Compute scores, build regional table
-   - Diff vs last published month
-   - Save to `data/drafts/<YYYY-MM>.json`
+3. **Change detection** vs last published `latest.json`:
+   - Material if any gauge score, BTS/FRED month, hiring-pace hire count, or regional bonus/minimum/class date changed
+   - Timestamps alone do not count
 
-4. **Approve**:
-   - Send ONE email via Resend to `V1_TO_EMAIL`
-   - Body: scores, regional table, excerpts, data-as-of dates, changelog
-   - Two actions: Approve (signed link) or Reply with fixes
-   - Derek does NO manual data entry
+4. **If nothing changed**:
+   - Do not email
+   - Auto-publish a no-change refresh of `checked_as_of` so the site shows it was checked this week
 
-5. **Publish**:
-   - On approval, write `site/public/data/latest.json`
-   - Commit and push
-   - Vercel deploys automatically
+5. **If something changed (approval flow unchanged)**:
+   - Send ONE email via Resend to `V1_TO_EMAIL` with scores, table, excerpts, and what changed
+   - Derek Approves (signed link) or Replies with fixes
+   - On approval, publish `site/public/data/latest.json` and Vercel deploys
+
+BTS and FRED are monthly sources, so the employment trend normally only moves when a new month lands.
 
 ### Source Health Check (Weekly)
 
-GitHub Actions weekly job fetches all sources and checks for breaks. If a source fails (404, schema change, etc.), send a **loud alert email** to Derek. A single regional page failure does not block publish, but official series breaks do.
+GitHub Actions weekly job fetches all sources and checks for breaks. If a source fails (404, schema change, etc.), send a **loud alert email** to Derek (always, even when readings did not change). A single regional page failure does not block publish, but official series breaks do.
 
 ## Scoring Methods
 
@@ -212,9 +211,9 @@ Add `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `V1_FROM_EMAIL`, and `SUBSCRIBE_TOKE
 
 Three workflows in `.github/workflows/`:
 
-1. **`monthly-draft.yml`** — Runs 1st of month at 10 AM ET, plus on the 7th (after BLS Employment Situation release). Fetches all sources, scores, drafts, emails Derek. Does NOT publish without approval.
+1. **`weekly-draft.yml`** — Runs Mondays at 10 AM ET. Fetches all sources, scores, diffs vs last publish. Emails Derek only when something changed (no auto-publish of new readings). No-change runs auto-publish `checked_as_of` only.
 
-2. **`source-watch.yml`** — Runs weekly (Mondays 9 AM ET). Health-checks all sources. If a source breaks, sends alert email. No scoring or publish.
+2. **`source-watch.yml`** — Runs weekly (Mondays 9 AM ET). Health-checks all sources. If a source breaks, sends a loud alert email. No scoring or publish.
 
 3. **`publish.yml`** — Triggered by approval link or manual `workflow_dispatch`. Writes `site/public/data/latest.json`, commits, pushes. Vercel auto-deploys.
 

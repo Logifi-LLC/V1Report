@@ -69,6 +69,21 @@ export default function MethodologyPage() {
         </section>
 
         <section className="v1-card v1-enter space-y-4">
+          <h2 className="text-xl font-bold text-ink">Update frequency</h2>
+          <p className="text-sm text-ink-secondary">
+            The pipeline runs weekly. Approval email goes out only when something
+            materially changed (gauge score, new BTS/FRED month, hiring-pace hire
+            count, or regional bonus/minimum/class date). If nothing changed, the
+            checked-as-of timestamp refreshes automatically with no email.
+          </p>
+          <p className="text-sm text-ink-muted">
+            BTS and FRED are monthly releases, so the Majors employment trend
+            normally only moves when a new month lands. Source-break alerts always
+            email, whether or not readings changed.
+          </p>
+        </section>
+
+        <section className="v1-card v1-enter space-y-4">
           <h2 className="text-xl font-bold text-ink">Zones</h2>
           <ul className="text-sm text-ink-secondary list-disc pl-5 space-y-1">
             {ZONES.map((z) => (

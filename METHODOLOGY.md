@@ -69,7 +69,7 @@ Source: [ALPA, Pilot Employment Trends (Oct 13, 2026)](https://www.alpa.org/arti
 
 Prefer official, then union, then recruiter. **Never** use forum numbers. **Never** scrape Vectors To Hired, FAPA, SkyWest, or Airbus pages.
 
-**Monthly pipeline:** Part B values are AI-DRAFTED into Derek's approval email (`pipeline/draft_hiring_pace.py`). There is no silent manual entry path. If a newer sourced figure cannot be found, the prior value is carried forward and flagged loudly. Numbers are never invented.
+**Weekly pipeline:** Part B values are AI-DRAFTED into Derek's approval email (`pipeline/draft_hiring_pace.py`) when hire counts change. There is no silent manual entry path for new figures. If a newer sourced figure cannot be found, the prior value is carried forward and flagged loudly. Numbers are never invented.
 
 **History note:** Where monthly hire counts are unavailable, Part B history uses the ALPA annual total for that year (same percentile vs the fixed reference). Gaps appear for years without a published ALPA total (for example 2020-21). The live `majors_hiring_pace.json` reading covers the current year.
 
@@ -105,7 +105,7 @@ Legacy M3 fixture tests remain in the repo for regression of the old function on
 - PSA Airlines (OH)
 - Republic Airways (YX)
 
-**Live fetching:** Pages are fetched monthly via HTTP (static pages) or Playwright (client-rendered pages). Respects robots.txt crawl-delay (Piedmont: 10 seconds). Snapshots are saved with timestamps.
+**Live fetching:** Pages are fetched weekly via HTTP (static pages) or Playwright (client-rendered pages). Respects robots.txt crawl-delay (Piedmont: 10 seconds). Snapshots are saved with timestamps.
 
 **Not included:**
 - **SkyWest:** Terms of Use prohibit automated data collection / data mining / compiling a directory without written permission
@@ -176,10 +176,12 @@ For Majors Part A, a score near 50 means the current YoY change sits near the mi
 
 ## Update Frequency
 
-- **Majors Part A:** Monthly, after BTS P-1(a) and FRED releases
-- **Majors Part B:** Monthly draft of sourced YTD hires for Derek approval
-- **Regionals:** Monthly, after fetching carrier recruiting pages
-- **Approval required:** Derek Farmer reviews each month's draft before it publishes. No silent auto-publish.
+- **Pipeline cadence:** Weekly (Monday morning ET). The site always shows a fresh "checked as of" date after each run.
+- **Majors Part A (employment trend):** BTS P-1(a) and FRED are monthly releases, so this half of the Majors gauge normally only moves when a new BTS or FRED month lands.
+- **Majors Part B (hiring pace):** Checked weekly. Sourced YTD hire-count changes go to Derek for approval before publish.
+- **Regionals:** Checked weekly against recruiting pages (bonus, minimums, class dates).
+- **Approval email:** Sent only when something materially changed (any gauge score, a new BTS/FRED month, a hiring-pace hire count, or a regional bonus/minimum/class-date change). If nothing changed, no email; the run auto-publishes a no-change refresh of the checked-as-of timestamp.
+- **Source breaks:** Health-check failures always email loudly, whether or not gauge readings changed.
 
 ## Limitations
 

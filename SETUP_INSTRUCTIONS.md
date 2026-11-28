@@ -18,7 +18,7 @@
 **What's Placeholder:**
 - ⚠️ Deliveries/Guidance tiles: Marked as "under development" (no reliable free source yet)
 - ⚠️ Approval email: Stubbed (needs `RESEND_API_KEY`)
-- ⚠️ Live regional extractions: Monthly draft would fetch+extract, not implemented yet
+- ⚠️ Live regional extractions: Weekly draft would fetch+extract, not implemented yet
 
 ## Step 1: Review the PR
 
@@ -67,9 +67,9 @@ The approval emails will come from `v1report@logifi.io` initially.
 
 **Later (after DNS cutover):** Add `v1report.com` as a Resend domain and update `V1_FROM_EMAIL` secret.
 
-## Step 5: Test the Monthly Draft Workflow
+## Step 5: Test the Weekly Draft Workflow
 
-1. Go to https://github.com/Logifi-LLC/V1Report/actions/workflows/monthly-draft.yml
+1. Go to https://github.com/Logifi-LLC/V1Report/actions/workflows/weekly-draft.yml
 2. Click "Run workflow" → Set `dry_run` to `true` → Run
 3. Check the logs for:
    - ✅ BTS fetch successful
@@ -104,7 +104,7 @@ The email will contain:
 
 **To reject/fix:**
 - Reply to the email with what to change
-- Re-run monthly-draft workflow after fixes
+- Re-run weekly-draft workflow after fixes
 
 ## Step 7: DNS Cutover to v1report.com (AFTER First Approval)
 
@@ -132,18 +132,19 @@ The email will contain:
 4. **Update GitHub Secret:**
    - Change `V1_FROM_EMAIL` from `v1report@logifi.io` → `v1report@v1report.com`
 
-## Weekly and Monthly Schedule
+## Weekly Schedule
 
-**Monthly Draft** (GitHub Actions cron):
-- 1st of month at 10 AM ET
-- 7th of month at 10 AM ET (after BLS Employment Situation release)
-- Fetches all sources, scores, emails you for approval
+**Weekly Draft** (GitHub Actions cron, `weekly-draft.yml`):
+- Mondays at 10 AM ET
+- Fetches all sources, scores, diffs vs last published reading
+- Emails you for approval **only when something changed** (gauge score, new BTS/FRED month, hiring-pace hire count, regional bonus/minimum/class date)
+- If nothing changed: no email; auto-publishes a `checked_as_of` refresh
 - **You do NO manual data entry**
 
 **Weekly Health Check** (GitHub Actions cron):
 - Every Monday at 9 AM ET
 - Health-checks BTS, FRED, regional pages
-- Sends **loud alert email** if any source breaks
+- Sends **loud alert email** if any source breaks (always, even when readings did not change)
 - Does NOT publish or score
 
 **Manual Trigger:**
@@ -202,7 +203,7 @@ Republic: Always included in table even if "none posted" — disclosure required
 - Run: `python3 pipeline/publish_data.py` to regenerate
 - Run: `cd site && npm install && npm run build`
 
-**"Monthly draft doesn't fetch sources":**
+**"Weekly draft doesn't fetch sources":**
 - Check that secrets are set in GitHub Actions
 - Look at workflow logs for specific errors
 - BTS/FRED failures will retry with exponential backoff

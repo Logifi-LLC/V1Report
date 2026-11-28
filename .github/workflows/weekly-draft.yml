@@ -1,0 +1,136 @@
+name: Weekly Draft
+
+on:
+  schedule:
+    # Mondays at 10 AM ET (3 PM UTC; EST). During EDT this is 11 AM ET.
+    - cron: '0 15 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (log email, do not send)'
+        required: false
+        default: 'true'
+      force_email:
+        description: 'Force approval email even if nothing changed'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy requests beautifulsoup4 lxml pyyaml resend playwright
+        playwright install chromium
+
+    - name: Snapshot last published reading
+      run: |
+        mkdir -p data/drafts
+        cp site/public/data/latest.json data/drafts/published_before_run.json
+    
+    - name: Fetch BTS P-1(a)
+      env:
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      run: |
+        python pipeline/fetch_bts.py || echo "BTS fetch failed - will use latest historical"
+    
+    - name: Fetch FRED
+      env:
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      run: |
+        python pipeline/fetch_fred.py "$FRED_API_KEY" || echo "FRED fetch failed - will use latest historical"
+    
+    - name: Fetch regional pages
+      run: |
+        python pipeline/fetch_regionals.py --playwright || echo "Regional fetch failed - will use latest historical"
+    
+    - name: Draft hiring pace (Part B)
+      run: |
+        # AI-DRAFTED values for Derek approval. Never invents numbers:
+        # without a proposed update file, carriers are carried forward and flagged.
+        # Do not scrape Vectors To Hired, FAPA, SkyWest, or Airbus.
+        python pipeline/draft_hiring_pace.py
+        echo "---- draft_hiring_pace.json ----"
+        cat data/draft_hiring_pace.json
+
+    - name: Score and draft
+      run: |
+        python pipeline/publish_data.py
+        cp site/public/data/latest.json data/drafts/draft_latest.json
+
+    - name: Detect material changes
+      id: changes
+      run: |
+        python pipeline/detect_changes.py \
+          --published data/drafts/published_before_run.json \
+          --draft data/drafts/draft_latest.json \
+          --write-json data/drafts/change_report.json
+        CHANGED=$(python -c "import json; print(json.load(open('data/drafts/change_report.json'))['changed'])")
+        echo "changed=$CHANGED" >> $GITHUB_OUTPUT
+        echo "Change report:"
+        cat data/drafts/change_report.json
+
+    - name: No-change refresh (auto-publish checked_as_of)
+      if: steps.changes.outputs.changed != 'True' && github.event.inputs.force_email != 'true'
+      run: |
+        # Restore last published content, then only bump checked_as_of.
+        cp data/drafts/published_before_run.json site/public/data/latest.json
+        python pipeline/refresh_checked_as_of.py --latest site/public/data/latest.json
+        git config user.name "V1 Report Bot"
+        git config user.email "v1report@logifi.io"
+        git add site/public/data/latest.json
+        if git diff --staged --quiet; then
+          echo "checked_as_of already current"
+        else
+          git commit -m "chore: weekly no-change check ($(date -u +%Y-%m-%d))"
+          git push
+        fi
+        echo "No material changes. Skipped approval email. Published checked_as_of refresh."
+
+    - name: Send approval email (changes only)
+      if: steps.changes.outputs.changed == 'True' || github.event.inputs.force_email == 'true'
+      env:
+        RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'info@logifi.io' }}
+        V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
+        APPROVAL_SECRET: ${{ secrets.APPROVAL_SECRET }}
+        # Schedule sends for real when Resend is configured. Manual dispatch defaults to dry-run.
+        DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || 'false' }}
+        CHANGE_REASONS_FILE: data/drafts/change_report.json
+      run: |
+        # Keep the draft reading for the email body.
+        cp data/drafts/draft_latest.json site/public/data/latest.json
+        if [ "$DRY_RUN" = "true" ]; then
+          echo "DRY RUN MODE - Email would be sent to $V1_TO_EMAIL"
+          python pipeline/send_approval_email.py
+        else
+          DRY_RUN=false python pipeline/send_approval_email.py
+        fi
+        echo "Material changes found. Approval email path used (no auto-publish)."
+    
+    - name: Save draft artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: weekly-draft-${{ github.run_number }}
+        path: |
+          site/public/data/latest.json
+          data/drafts/
+          data/draft_hiring_pace.json
+          data/majors_hiring_pace.json
+          data/snapshots/
+        retention-days: 30

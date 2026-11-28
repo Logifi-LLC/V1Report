@@ -267,7 +267,7 @@ def generate_latest_json(
             'description': 'Posted hiring bonuses and minimums',
             'url': '',
             'as_of': regionals_date.strftime('%Y-%m'),
-            'frequency': 'Monthly'
+            'frequency': 'Weekly'
         }
     ]
     
@@ -315,8 +315,10 @@ def generate_latest_json(
     history_chart = history_for_chart(full_history)
     history_12m = history_chart[-12:] if len(history_chart) >= 12 else history_chart
     
+    now_stamp = datetime.now().isoformat()
     data = {
-        'generated_at': datetime.now().isoformat(),
+        'generated_at': now_stamp,
+        'checked_as_of': now_stamp,
         'bts_as_of': majors_date.strftime('%Y-%m'),
         'fred_as_of': fred_series.index[-1].strftime('%Y-%m'),
         'regionals_fetched_at': final_regionals_fetched_at,

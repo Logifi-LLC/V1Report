@@ -1,5 +1,8 @@
 """
-Send monthly draft approval email via Resend.
+Send weekly draft approval email via Resend.
+
+Only called when detect_changes finds a material change. No-change weekly
+runs refresh checked_as_of and skip this email.
 """
 import json
 import os
@@ -12,7 +15,7 @@ from typing import Optional
 
 def generate_approval_token(draft_id: str, secret: str) -> str:
     """Generate HMAC-signed approval token."""
-    message = f"{draft_id}:{datetime.now().strftime('%Y%m')}"
+    message = f"{draft_id}:{datetime.now().strftime('%Y%m%d')}"
     signature = hmac.new(
         secret.encode(),
         message.encode(),
@@ -76,16 +79,37 @@ def format_carrier_table(carriers: list) -> str:
     return '\n'.join(lines)
 
 
-def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
+def build_email_body(
+    latest_data: dict,
+    approval_link: str,
+    change_reasons: Optional[list] = None,
+) -> tuple[str, str]:
     """Build plain text and HTML email body."""
     
     # Plain text version
     text_lines = [
-        "V1 Report Monthly Draft",
+        "V1 Report Weekly Draft",
         "=" * 50,
         "",
         f"Generated: {latest_data['generated_at']}",
         "",
+    ]
+
+    if change_reasons:
+        text_lines.extend([
+            "WHAT CHANGED (approval required)",
+            "-" * 50,
+        ])
+        for reason in change_reasons:
+            text_lines.append(f"  - {reason}")
+        text_lines.append("")
+        text_lines.append(
+            "Note: BTS and FRED release monthly, so the employment trend "
+            "normally only moves when a new month lands."
+        )
+        text_lines.append("")
+
+    text_lines.extend([
         "CURRENT SCORES",
         "-" * 50,
         f"Majors: {latest_data['majors']['score']} ({latest_data['majors']['zone'].upper()})",
@@ -93,7 +117,7 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
         f"  Employment trend (50%): {(latest_data['majors'].get('employment_trend') or {}).get('score', latest_data['majors']['components'].get('employment_trend'))}",
         f"  Hiring pace (50%): {(latest_data['majors'].get('hiring_pace') or {}).get('score', latest_data['majors']['components'].get('hiring_pace'))}",
         "",
-    ]
+    ])
 
     # Part B hiring-pace draft details for Derek to approve/fix
     hiring = latest_data['majors'].get('hiring_pace') or {}
@@ -133,24 +157,32 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
             pass
     
     # Regionals
-    if latest_data['regionals'].get('insufficient_data'):
+    regionals = latest_data.get('regionals') or {}
+    n_with_bonus = regionals.get('n_carriers_with_bonus')
+    n_total = regionals.get('n_carriers_total') or regionals.get('n_carriers')
+    if n_total is None:
+        n_total = len(latest_data.get('regional_carriers') or [])
+    if regionals.get('insufficient_data'):
         text_lines.extend([
             f"Regionals: INSUFFICIENT DATA",
-            f"  Reason: {latest_data['regionals'].get('reason', 'Unknown')}",
-            f"  Carriers with bonus: {latest_data['regionals'].get('n_carriers_with_bonus', 0)}/{latest_data['regionals'].get('n_carriers_total', 0)}",
+            f"  Reason: {regionals.get('reason', 'Unknown')}",
+            f"  Carriers with bonus: {n_with_bonus or 0}/{n_total or 0}",
         ])
     else:
         text_lines.extend([
-            f"Regionals: {latest_data['regionals']['score']} ({latest_data['regionals']['zone'].upper()})",
-            f"  Bonus index: ${latest_data['regionals']['bonus_index_k']}k",
-            f"  Carriers posting: {latest_data['regionals']['n_carriers_with_bonus']}/{latest_data['regionals']['n_carriers_total']}",
+            f"Regionals: {regionals.get('score')} ({str(regionals.get('zone', '')).upper()})",
+            f"  Bonus index: ${regionals.get('bonus_index_k')}k",
+            f"  Carriers posting: {n_with_bonus}/{n_total}",
         ])
-        if latest_data['regionals'].get('minimums_score'):
-            text_lines.append(f"  Minimums score: {latest_data['regionals']['minimums_score']} (weight {latest_data['regionals']['minimums_weight']*100:.0f}%)")
+        if regionals.get('minimums_score'):
+            text_lines.append(
+                f"  Minimums score: {regionals['minimums_score']} "
+                f"(weight {regionals.get('minimums_weight', 0)*100:.0f}%)"
+            )
     
     text_lines.extend([
         "",
-        format_carrier_table(latest_data['regional_carriers']),
+        format_carrier_table(latest_data.get('regional_carriers') or []),
         "",
         "INDUSTRY GUIDANCE (SAMPLE - for approval)",
         "-" * 50,
@@ -194,12 +226,25 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
     
     text_body = '\n'.join(text_lines)
     
+    change_html = ""
+    if change_reasons:
+        items = "".join(f"<li>{reason}</li>" for reason in change_reasons)
+        change_html = f"""
+        <h2>What Changed</h2>
+        <ul>{items}</ul>
+        <p style="font-size: 13px; color: #4b5563;">
+          BTS and FRED release monthly, so the employment trend normally only
+          moves when a new month lands.
+        </p>
+        """
+
     # HTML version (simple)
     html_body = f"""
     <html>
     <body style="font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px;">
-        <h1>V1 Report Monthly Draft</h1>
+        <h1>V1 Report Weekly Draft</h1>
         <p><strong>Generated:</strong> {latest_data['generated_at']}</p>
+        {change_html}
         
         <h2>Current Scores</h2>
         <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
@@ -257,7 +302,8 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
 
 def send_approval_email(
     latest_json_path: Path,
-    dry_run: bool = True
+    dry_run: bool = True,
+    change_reasons: Optional[list] = None,
 ) -> bool:
     """
     Send approval email via Resend.
@@ -265,12 +311,25 @@ def send_approval_email(
     Args:
         latest_json_path: Path to latest.json
         dry_run: If True, log email instead of sending
+        change_reasons: Optional material-change list from detect_changes
     
     Returns:
         True if sent successfully (or dry-run logged)
     """
     # Load data
     latest_data = json.loads(latest_json_path.read_text())
+
+    if change_reasons is None:
+        reasons_env = os.environ.get('CHANGE_REASONS_JSON')
+        if reasons_env:
+            try:
+                change_reasons = json.loads(reasons_env)
+            except json.JSONDecodeError:
+                change_reasons = [reasons_env]
+        reasons_file = os.environ.get('CHANGE_REASONS_FILE')
+        if reasons_file and Path(reasons_file).exists():
+            payload = json.loads(Path(reasons_file).read_text())
+            change_reasons = payload.get('reasons') or change_reasons
     
     # Get env vars
     resend_api_key = os.environ.get('RESEND_API_KEY')
@@ -279,14 +338,16 @@ def send_approval_email(
     to_email = os.environ.get('V1_TO_EMAIL', 'derek.farmer@logifi.io')
     base_url = os.environ.get('APPROVAL_BASE_URL', 'https://github.com/Logifi-LLC/V1Report/actions/workflows/publish.yml')
     
-    # Generate approval token
-    draft_id = datetime.now().strftime('%Y%m')
+    # Generate approval token (weekly draft id = calendar date)
+    draft_id = datetime.now().strftime('%Y%m%d')
     approval_token = generate_approval_token(draft_id, approval_secret)
     approval_link = f"{base_url}?approval_token={approval_token}"
     
     # Build email
-    subject = f"V1 Report draft - {datetime.now().strftime('%B %Y')} - needs your OK"
-    text_body, html_body = build_email_body(latest_data, approval_link)
+    subject = f"V1 Report draft - week of {datetime.now().strftime('%b %d, %Y')} - needs your OK"
+    text_body, html_body = build_email_body(
+        latest_data, approval_link, change_reasons=change_reasons
+    )
     
     if dry_run or not resend_api_key:
         print("=" * 80)
