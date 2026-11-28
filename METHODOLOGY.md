@@ -1,84 +1,103 @@
 # V1 Report Methodology
 
-**Last updated:** November 27, 2026
+**Last updated:** November 28, 2026
 
 ## Purpose
 
 V1 Report provides a data-driven view of the airline pilot hiring market through two gauges: **Majors** and **Entry-Level / Regionals**. Each gauge shows a 0-100 score and a zone (Ice Cold, Cold, Neutral, Warm, Hot) based on historical percentiles of publicly available data.
 
-This is **not** a count of open positions or class dates. It is a percentile-based reading of employment trends and posted hiring incentives compared to the last 10 years.
+This is **not** a count of open positions or class dates. Majors combines an automated employment-trend reading with a sourced hiring-pace reading. Regionals combines regional headcount trends with posted recruiting bonuses.
 
-## Majors Gauge (M3)
+## Majors Gauge
 
-### Data Sources
+Majors is **50% employment trend + 50% hiring pace**. Capacity guidance stays on the Industry Guidance tile as information only and is **not** part of the score.
 
-1. **BTS Schedule P-1(a)** — Monthly carrier employment (full-time equivalent employees, all occupations)
+### Part A: Employment trend (automated)
+
+**Sources**
+
+1. **BTS Schedule P-1(a)** - Monthly carrier employment (full-time equivalent employees, all occupations)
    - Source: U.S. Department of Transportation, Bureau of Transportation Statistics
    - URL: https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GEF
-   - Public domain U.S. government data
-   - Lag: ~6 weeks (September 2026 published November 9, 2026)
-   - **Note:** This is ALL employees (pilots, flight attendants, mechanics, ground staff, etc.), not pilots only
+   - Lag: ~6 weeks
+   - Note: All employees, not pilots only
 
-2. **FRED CES4348100001** — All Employees, Air Transportation (thousands, seasonally adjusted)
+2. **FRED CES4348100001** - All Employees, Air Transportation (thousands, seasonally adjusted)
    - Source: U.S. Bureau of Labor Statistics via Federal Reserve Economic Data
    - URL: https://fred.stlouisfed.org/series/CES4348100001
-   - Public domain Federal Reserve data
-   - Lag: ~1 month (released with the Employment Situation report)
-   - **Note:** Industry-wide air transportation employment, not pilots only
+   - Lag: ~1 month
+   - Note: Industry-wide air transportation employment, not pilots only
 
-### Carrier Coverage
-
-Majors panel includes: American (AA + US Airways + America West), Delta (DL + Northwest), United (UA + Continental), Southwest (WN + AirTran), Alaska (AS + Virgin America + Hawaiian), JetBlue (B6), Spirit (NK), Frontier (F9), Allegiant (G4).
+**Carrier coverage:** American (AA + US Airways + America West), Delta (DL + Northwest), United (UA + Continental), Southwest (WN + AirTran), Alaska (AS + Virgin America + Hawaiian), JetBlue (B6), Spirit (NK), Frontier (F9), Allegiant (G4).
 
 **Shutdown filter:** Carriers that collapse below 20% of their trailing 12-month peak are excluded from that point forward (sticky). This is how Spirit drops out after its May 2026 shutdown instead of dragging down the aggregate.
 
-### Scoring Formula
+**How it is scored**
 
-The majors score is a **weighted average** of four trailing-10-year percentile signals. All four signals must be present for a valid score (min_count=4).
+1. Compute BTS majors-panel year-over-year headcount change and FRED year-over-year change.
+2. Score each YoY reading as a percentile against a **fixed 1990-2019 reference distribution** (not a rolling 10-year window). The boom years after 2019 do not redefine "normal."
+3. Average the two percentiles with equal weight.
 
-**Weights (M3 "fast momentum" variant):**
-- BTS year-over-year change: **15%**
-- BTS 3-month momentum: **30%**
-- FRED year-over-year change: **15%**
-- FRED 3-month momentum: **40%**
+FRED uses its own latest month (typically BTS month + 1 when published). Factor cards and `latest.json` label `bts_scored_as_of` and `fred_scored_as_of` separately.
 
-**Per-factor months:** Each factor uses its own latest available observation. The score month is the latest BTS month. FRED factors use the latest published FRED month, which is typically **BTS month + 1** (BTS lags FRED). Historical rows use the same rule: for BTS month T, FRED signals come from month T+1 when that FRED month exists, otherwise same-month. Factor cards and `latest.json` label `bts_scored_as_of` and `fred_scored_as_of` separately.
+**Why a fixed baseline:** A trailing 10-year window dominated by 2021-23 recovery made ordinary post-boom hiring look artificially cold. The 1990-2019 window is the pre-pandemic reference used for Part A.
 
-**Percentile calculation:** For each signal, we compute the trailing 10-year (120-month) empirical percentile. The current month is in the window but excluded from the denominator. Formula:
+### Part B: Hiring pace
+
+**What it measures:** Year-to-date pilot hires at Delta, United, and American, each annualized by day-of-year of its as-of date, summed, then scored as a percentile against ALPA/FAPA published annual major-hiring totals.
+
+**Reference totals** (stored in `data/alpa_majors_hiring_annual.json`):
+
+| Year / observation | Hires | Notes |
+|--------------------|------:|-------|
+| 2016-2019 | ~4,600/yr | Published average applied to each year |
+| 2022-2023 | 25,553 combined | Split across the two peak years |
+| 2024 | 4,834 | Published annual total |
+| 2025 | 4,509 | Published annual total |
+| Trailing 12 months ending July 2026 | 3,863 | Published annual-rate observation in the reference set |
+
+Source: [ALPA, Pilot Employment Trends (Oct 13, 2026)](https://www.alpa.org/articles/2026/10/pilot-employment-trends-outlook-remains-strong).
+
+**Inputs** live in `data/majors_hiring_pace.json` with per-carrier YTD hires, as-of date, source URL, and `source_type`:
+
+| source_type | Meaning |
+|-------------|---------|
+| `official` | Carrier newsroom / official release |
+| `union` | Union / MEC publication |
+| `recruiter` | Named recruiter post with a concrete figure |
+| `forum` | Never scored |
+
+Prefer official, then union, then recruiter. **Never** use forum numbers. **Never** scrape Vectors To Hired, FAPA, SkyWest, or Airbus pages.
+
+**Monthly pipeline:** Part B values are AI-DRAFTED into Derek's approval email (`pipeline/draft_hiring_pace.py`). There is no silent manual entry path. If a newer sourced figure cannot be found, the prior value is carried forward and flagged loudly. Numbers are never invented.
+
+**History note:** Where monthly hire counts are unavailable, Part B history uses the ALPA annual total for that year (same percentile vs the fixed reference). Gaps appear for years without a published ALPA total (for example 2020-21). The live `majors_hiring_pace.json` reading covers the current year.
+
+### Combined Majors score
 
 ```
-percentile = 100 × (count of window values strictly < current) / (window length - 1)
+Majors = 0.5 × EmploymentTrend + 0.5 × HiringPace
 ```
 
-Minimum 60 non-NaN observations required for a valid percentile.
-
-**3-month momentum:** Ratio of the current 3-month average to the prior 3-month average, then percentile-transformed.
-
-**Result:** A score of 50 means "at the 50th percentile of the last 10 years" for the weighted combination of signals. It is not a separately estimated "neutral" — it is the literal midpoint of recent history.
-
-### Backtest
-
-The M3 variant (shutdown filter, momentum-heavy weights) passed the round-2 backtest against dated hiring news:
-- Expected-hot periods: 2018-19 (pilot shortage peak), 2022-23 (post-COVID restart)
-- Expected-cold periods: 2020 (COVID freeze), 2024-25 (slowdown after MAX issues and bankruptcies)
-
-**Test:** Share of expected-hot months ≥ 50, share of expected-cold months < 50. Passed.
-
-The same-month M3 fixture (legacy alignment) reads "cold" in 2024-25 (yearly means 26.6 and 27.2) and "ice cold" for BTS September 2026 (17.4). Production history uses FRED lead (+1 month), so published Majors for BTS 2026-09 with FRED 2026-10 is warmer than the same-month fixture.
-
-See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
+Both halves must be present for a valid reading.
 
 ### What It Isn't
 
-- **Not pilot-only employment.** BTS P-1(a) is all carrier employees. FRED is all air transportation workers. Pilot-only data (BTS Schedule P-10) is annual and lags 12+ months, so it is not used in the monthly score.
-- **Not new-hire starts.** The score reflects total employment trends, not hiring class sizes.
-- **Not forward-looking.** It is based on data with a 1-6 week lag, not airline guidance or class schedules.
+- **Not pilot-only employment for Part A.** BTS P-1(a) is all carrier employees. FRED is all air transportation workers. Part B supplies the pilot-hire signal.
+- **Not a trailing 10-year percentile.** Part A uses a fixed 1990-2019 baseline.
+- **Not capacity guidance.** Forward-looking ASM guidance remains an informational tile only.
+
+### Labels for older periods
+
+Do not describe 2018-19 as uniquely "hot" or 2024-25 as uniquely "cold" under this formula. Those labels belonged to the retired M3 trailing-10y / momentum variant. Under the current method, readings are judged against the fixed Part A baseline and ALPA hiring totals, not against a window dominated by the 2021-23 boom.
+
+Legacy M3 fixture tests remain in the repo for regression of the old function only; they are not the production Majors reading.
 
 ## Regionals Gauge (v2 - Bonus + Minimums)
 
 ### Data Sources
 
-**Regional airline recruiting pages** — Publicly posted hiring bonuses, minimums, and class dates from:
+**Regional airline recruiting pages** - Publicly posted hiring bonuses, minimums, and class dates from:
 - Endeavor Air (9E)
 - Envoy Air (MQ)
 - Piedmont Airlines (PT)
@@ -98,8 +117,8 @@ See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
 ### Scoring Formula (v2)
 
 The regionals score is a **weighted combination** of:
-1. **Bonus index** (primary, 85% weight) — expanding percentile of median posted bonus
-2. **Minimums** (secondary, 15% weight) — lower minimums = hotter ⚠️ **NOT BACKTESTED**
+1. **Bonus index** (primary, 85% weight) - expanding percentile of median posted bonus
+2. **Minimums** (secondary, 15% weight) - lower minimums = hotter (NOT BACKTESTED)
 
 **Bonus component:**
 1. Extract dollar amounts from HTML using regex + context matching
@@ -121,31 +140,25 @@ The regionals score is a **weighted combination** of:
 
 **Combined score:** `(bonus_score × 0.85) + (minimums_score × 0.15)`
 
-**⚠️ CAVEAT:** The minimums component is a heuristic, **NOT backtested**. It is included as a light signal (15% weight) but should be treated as experimental. The bonus index (85% weight) is the validated signal from the backtest.
+**CAVEAT:** The minimums component is a heuristic, **NOT backtested**. It is included as a light signal (15% weight) but should be treated as experimental. The bonus index (85% weight) is the validated signal from the backtest.
+
+Production Regionals also use a constant-panel BTS regional headcount base (YoY 30% / 3-mo momentum 70%) with a bonus overlay; see the site copy and `scoring_regionals_unified.py`.
 
 ### Insufficient Data Handling
 
 If fewer than **3 carriers** post bonuses in a given month, the gauge shows **"Insufficient Data"** rather than a score. This threshold prevents spurious readings from thin coverage.
 
-**Current state (November 2026):** Only 1 carrier (Mesa: $110k DEC bonus) posting. Result: **Insufficient Data** (need ≥3 for reliable score).
-
 ### Backtest (Bonus Only)
 
-The bonus index (RA) passed the round-2 backtest on Wayback snapshots:
-- 2018-19: High bonuses (warm/hot)
-- 2020: Bonuses disappear (cold)
-- 2022-23: Record bonuses (hot)
-- 2024-25: Bonuses collapse (cold)
+The bonus index (RA) passed the round-2 backtest on Wayback snapshots. See `data/historical/r2_regional.csv`.
 
-See `data/historical/r2_regional.csv` for the full backtest fixture.
-
-**The minimums component was NOT part of the backtest.** It is a new addition for v2 based on the hypothesis that lower minimums indicate desperation/heat, but this relationship has not been validated against historical hiring outcomes.
+**The minimums component was NOT part of the backtest.**
 
 ### What It Isn't
 
 - **Not comprehensive.** Only 6 of ~20 regional carriers are tracked. SkyWest (the largest) is excluded due to their terms.
-- **Not guaranteed pay.** Posted bonuses are what carriers advertise publicly, not necessarily what every new hire receives (may require specific qualifications, timing windows, etc.).
-- **Not minimums-adjusted.** A carrier lowering minimums (e.g. 500 TT → 250 TT) might signal desperation, but that is not scored. Only the dollar bonus is scored.
+- **Not guaranteed pay.** Posted bonuses are what carriers advertise publicly, not necessarily what every new hire receives.
+- **SkyWest / FAPA / Vectors To Hired are not scraped.**
 
 ## Zones
 
@@ -159,46 +172,38 @@ Both gauges use the same zone boundaries:
 | 60-79 | Warm | Amber |
 | 80-100 | Hot | Red |
 
-The **50 line** (midpoint of Neutral) is the 50th percentile of each signal's trailing history, not a subjectively chosen "neutral." If the market is at the 50th percentile vs the last 10 years, it is in the middle of Neutral.
+For Majors Part A, a score near 50 means the current YoY change sits near the middle of the 1990-2019 reference, not "average of the last 10 years."
 
 ## Update Frequency
 
-- **Majors:** Monthly, after BTS P-1(a) and FRED releases (typically 1st week of month)
-- **Regionals:** Monthly, after fetching carrier recruiting pages (typically 1st of month)
-- **Approval required:** Derek Farmer reviews each month's draft (scores, bonus/minimum changes, excerpts) before it publishes. No silent auto-publish.
+- **Majors Part A:** Monthly, after BTS P-1(a) and FRED releases
+- **Majors Part B:** Monthly draft of sourced YTD hires for Derek approval
+- **Regionals:** Monthly, after fetching carrier recruiting pages
+- **Approval required:** Derek Farmer reviews each month's draft before it publishes. No silent auto-publish.
 
 ## Limitations
 
-1. **Lag:** BTS data lags ~6 weeks, FRED lags ~1 month. The score reflects conditions 1-2 months ago, not today.
-2. **All employees, not pilots only:** BTS P-1(a) is total carrier headcount. A carrier hiring mechanics and flight attendants but not pilots will still move the gauge.
-3. **Sparse regional data:** Only 6 carriers tracked, often fewer posting at once. The 2024-26 index is thin (1 carrier).
-4. **No class dates or open positions:** The score is based on employment trends and bonuses, not advertised vacancies.
-5. **No airline guidance in the score:** Forward-looking capacity lines on the guidance tile are informational unless an approved scoring component is active for Majors.
-
-## Backtest Summary
-
-| Variant | Description | Pass/Fail | Notes |
-|---------|-------------|-----------|-------|
-| **M3** | Majors: shutdown filter, momentum-heavy (15/30/15/40) | ✓ PASS | Matches dated hiring news (2020 freeze, 2021 restart, 2024 slowdown) |
-| **RA** | Regionals: expanding bonus index | ✓ PASS | Matches 2022 peak, 2024-25 collapse |
-
-Both gauges reproduced expected hot/cold periods in the round-2 backtest (2015-2026).
-
-**Fixture tests:** Production scoring must match the backtest CSVs (`r2_variants_monthly.csv`, `r2_regional.csv`) within ±0.5 points. This is verified in `tests/test_scoring_fixtures.py`.
+1. **Lag:** BTS data lags ~6 weeks, FRED lags ~1 month. Part A reflects conditions 1-2 months ago.
+2. **All employees for Part A:** A carrier hiring mechanics and flight attendants but not pilots can still move Part A. Part B is the pilot-hire counterweight.
+3. **Part B coverage:** Only Delta, United, and American YTD hires. ALPA reference totals cover a broader majors set.
+4. **Sparse regional data:** Only 6 carriers tracked; SkyWest excluded by terms.
+5. **No airline guidance in the Majors score:** Forward-looking capacity lines on the guidance tile are informational.
 
 ## Sources and Attribution
 
 - **BTS Schedule P-1(a):** Public domain U.S. government data (Department of Transportation)
 - **FRED CES4348100001:** Public domain Federal Reserve data (Bureau of Labor Statistics source)
-- **Regional recruiting pages:** Publicly posted information, cited with link + date. Envoy and PSA Terms of Use restrict commercial reuse → we extract SHORT FACTS only and cite the source.
-- **Historical Wayback snapshots:** From archive.org, used for research purposes only (non-commercial).
+- **ALPA / FAPA annual hiring totals:** Cited from ALPA's published employment-trends article
+- **Carrier hire figures:** Dated official, union, or recruiter sources listed in `data/majors_hiring_pace.json`
+- **Regional recruiting pages:** Publicly posted information, cited with link + date
+- **Historical Wayback snapshots:** From archive.org, used for research purposes only (non-commercial)
 
 ## Notes
 
-This page is information, not career advice. Data is provided as-is from public sources. The gauge is based on publicly available employment data and recruiting page postings, not inside information or non-public guidance.
+This page is information, not career advice. Data is provided as-is from public sources. The gauge is based on publicly available employment data, published hiring totals, and recruiting page postings, not inside information or non-public guidance.
 
 ## Questions
 
 Methodology questions: info@logifi.io
 
-**Brought to you by [Logifi](https://logifi.io)** — See how close you are to your mins. Free pilot logbook.
+**Brought to you by [Logifi](https://logifi.io)** - See how close you are to your mins. Free pilot logbook.

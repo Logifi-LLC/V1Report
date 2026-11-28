@@ -2,14 +2,15 @@
 Build full monthly history series for the site chart, table, and CSV.
 
 Uses today's scoring methods:
-- Majors: M3 (score_majors_m3) with latest-FRED alignment (fred_lead_months=1)
+- Majors: 50% employment trend (fixed 1990-2019 YoY percentiles) + 50% hiring
+  pace. Part B history uses ALPA annual totals where monthly hire counts are
+  unavailable; the live majors_hiring_pace.json reading covers the current year.
 - Regionals: constant-panel BTS base (score_regionals_base_unified); null when
   not computable (plotted as gaps, never coerced to 0)
 
-The newest month is then aligned to the published headline scores (Majors may
-include the forward guidance blend; Regionals may include the live bonus
-overlay). Older months omit those overlays when the inputs do not exist
-historically.
+The newest month is then aligned to the published headline scores (Regionals
+may include the live bonus overlay). Older months omit overlays when the
+inputs do not exist historically.
 """
 from __future__ import annotations
 
@@ -27,7 +28,11 @@ if str(pipeline_dir) not in sys.path:
     sys.path.insert(0, str(pipeline_dir))
 
 from data_loader import load_historical_bts, load_historical_fred
-from scoring_core import MAJ, agg_change, mom3, panel, score_majors_m3, shutdown_filter
+from hiring_pace import (
+    hiring_pace_series_for_history,
+    score_hiring_pace,
+)
+from scoring_core import MAJ, agg_change, mom3, panel, score_majors, shutdown_filter
 from scoring_regionals_unified import score_regionals_base_unified
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -82,7 +87,8 @@ def build_full_history(
     fred_series: Optional[pd.Series] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Build one row per month that has a computable Majors M3 score.
+    Build one row per month that has a computable Majors score (both Part A
+    and Part B present).
 
     Regionals score and regional YoY are null when not computable.
     Months are never fabricated: only dates present in the scored series.
@@ -93,8 +99,17 @@ def build_full_history(
     if fred_series is None:
         fred_series = load_historical_fred()
 
-    # Default fred_lead_months=1: latest-FRED alignment
-    majors = score_majors_m3(bts_df, fred_series)
+    live_pace = score_hiring_pace()
+    # Temporary Part A index to build Part B series alignment
+    from scoring_core import score_majors_employment_trend
+    part_a = score_majors_employment_trend(bts_df, fred_series)
+    part_b_series = hiring_pace_series_for_history(part_a.index, live_pace=live_pace)
+
+    majors = score_majors(
+        bts_df,
+        fred_series,
+        hiring_pace_by_date=part_b_series,
+    )
     regionals = score_regionals_base_unified(bts_df)
 
     majors_panel = shutdown_filter(panel(bts_df, MAJ, 'EMPFTE'))
@@ -135,6 +150,8 @@ def build_full_history(
             'data_as_of': month,
             'bts_as_of': bts_as_of,
             'fred_as_of': fred_as_of,
+            'employment_trend': _round_or_none(maj_row.get('employment_trend'), 1),
+            'hiring_pace': _round_or_none(maj_row.get('hiring_pace'), 1),
         })
 
     return rows
@@ -181,8 +198,7 @@ def apply_headline_scores(
     """
     Set the newest history row to the published headline scores.
 
-    Older rows stay on the base M3 / regionals-base series (no historical
-    guidance blend or live bonus overlay).
+    Older rows stay on the recomputed base series (Part A + annual Part B).
     """
     if not rows:
         return rows

@@ -25,11 +25,11 @@ jobs:
     
     - name: Run scoring fixture tests
       run: |
-        pytest tests/test_scoring_fixtures.py tests/test_data_integrity.py tests/test_t100_quarter_completeness.py tests/test_history_builder.py -v
+        pytest tests/test_scoring_fixtures.py tests/test_majors_new_formula.py tests/test_data_integrity.py tests/test_t100_quarter_completeness.py tests/test_history_builder.py -v
     
     - name: Show current scores
       run: |
-        pytest tests/test_scoring_fixtures.py::TestCurrentScores -v -s
+        pytest tests/test_scoring_fixtures.py::TestCurrentScores tests/test_majors_new_formula.py -v -s
   
   build-site:
     runs-on: ubuntu-latest

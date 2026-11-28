@@ -1,8 +1,39 @@
+export interface MajorsSubReading {
+  score: number;
+  as_of?: string | null;
+  bts_as_of?: string;
+  fred_as_of?: string;
+  bts_yoy_pctile?: number;
+  fred_yoy_pctile?: number;
+  annualized_hires?: number | null;
+  year?: number;
+  carriers?: Array<{
+    carrier: string;
+    ytd_hires: number;
+    as_of: string;
+    annualized?: number;
+    source_url?: string;
+    source_type?: string;
+    carried_forward?: boolean;
+    notes?: string;
+  }>;
+  flags?: string[];
+  status?: string;
+}
+
 export interface GaugeReading {
   score: number;
   zone: 'ice-cold' | 'cold' | 'neutral' | 'warm' | 'hot';
   guidance_active?: boolean;
+  employment_trend?: MajorsSubReading;
+  hiring_pace?: MajorsSubReading;
   components?: {
+    employment_trend?: number;
+    hiring_pace?: number;
+    employment_trend_weight?: number;
+    hiring_pace_weight?: number;
+    bts_yoy_pctile?: number;
+    fred_yoy_pctile?: number;
     yoy?: number;
     mom3?: number;
     fyoy?: number;
@@ -16,6 +47,8 @@ export interface GaugeReading {
     bts_scored_as_of?: string;
     fred_scored_as_of?: string;
     fred_series_latest?: string;
+    hiring_pace_as_of?: string | null;
+    employment_trend_as_of?: string;
   };
 }
 

@@ -47,10 +47,17 @@ jobs:
       run: |
         python pipeline/fetch_regionals.py --playwright || echo "Regional fetch failed - will use latest historical"
     
+    - name: Draft hiring pace (Part B)
+      run: |
+        # AI-DRAFTED values for Derek approval. Never invents numbers:
+        # without a proposed update file, carriers are carried forward and flagged.
+        # Do not scrape Vectors To Hired, FAPA, SkyWest, or Airbus.
+        python pipeline/draft_hiring_pace.py
+        echo "---- draft_hiring_pace.json ----"
+        cat data/draft_hiring_pace.json
+
     - name: Score and draft
       run: |
-        # This would call a draft generation script
-        # For now, just regenerate latest.json
         python pipeline/publish_data.py
     
     - name: Send approval email
@@ -63,18 +70,9 @@ jobs:
       run: |
         if [ "$DRY_RUN" = "true" ]; then
           echo "DRY RUN MODE - Email would be sent to $V1_TO_EMAIL"
-          echo "Subject: V1 Report draft - $(date +%B\ %Y) - needs your OK"
-          echo ""
-          echo "Derek,"
-          echo ""
-          echo "New V1 Report draft is ready for your review."
-          echo ""
-          cat site/public/data/latest.json | head -30
-          echo ""
-          echo "[Approve link would be here]"
+          python pipeline/send_approval_email.py
         else
-          echo "Live email send not implemented yet - use dry run"
-          exit 1
+          DRY_RUN=false python pipeline/send_approval_email.py
         fi
     
     - name: Save draft artifacts
@@ -83,5 +81,7 @@ jobs:
         name: monthly-draft-${{ github.run_number }}
         path: |
           site/public/data/latest.json
+          data/draft_hiring_pace.json
+          data/majors_hiring_pace.json
           data/snapshots/
         retention-days: 30

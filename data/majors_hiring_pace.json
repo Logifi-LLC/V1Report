@@ -1,0 +1,39 @@
+{
+  "year": 2026,
+  "status": "approved",
+  "updated_at": "2026-11-28",
+  "notes": "Seeded Big-3 YTD pilot hires for Majors Part B. Prefer official, then union, then recruiter. Never use forum figures. Never scrape Vectors To Hired, FAPA, SkyWest, or Airbus pages.",
+  "flags": [],
+  "carriers": [
+    {
+      "carrier": "DL",
+      "name": "Delta Air Lines",
+      "ytd_hires": 1869,
+      "as_of": "2026-11-10",
+      "source_url": "https://afm.aero/delta-air-lines-welcomes-53-new-pilots-in-november-2026-reaches-1869-hires",
+      "source_type": "union",
+      "carried_forward": false,
+      "notes": "AFM (ALPA Delta MEC) report: 1,869 hires through Nov 10 2026"
+    },
+    {
+      "carrier": "AA",
+      "name": "American Airlines",
+      "ytd_hires": 1700,
+      "as_of": "2026-11-18",
+      "source_url": "https://www.linkedin.com/posts/zenia-bharucha_as-we-welcome-our-final-class-of-the-year-activity-7528876340083802114-tyPx",
+      "source_type": "recruiter",
+      "carried_forward": false,
+      "notes": "Recruiter post: 1,700+ through final class of the year; scored as 1700"
+    },
+    {
+      "carrier": "UA",
+      "name": "United Airlines",
+      "ytd_hires": 700,
+      "as_of": "2026-08-20",
+      "source_url": "https://www.united.com/en/us/newsroom/announcements/cision-125477",
+      "source_type": "official",
+      "carried_forward": false,
+      "notes": "United newsroom: 700 hires through Aug 20 2026 (latest sourced official figure; do not substitute forum counts)"
+    }
+  ]
+}

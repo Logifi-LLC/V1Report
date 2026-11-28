@@ -11,7 +11,8 @@ import sys
 # Add pipeline to path
 sys.path.insert(0, str(Path(__file__).parent.parent / 'pipeline'))
 
-from scoring_core import score_majors_m3, score_regionals_bonus
+from scoring_core import score_majors, score_majors_m3, score_regionals_bonus
+from hiring_pace import score_hiring_pace
 from data_loader import (
     load_historical_bts,
     load_historical_fred,
@@ -136,11 +137,12 @@ class TestCurrentScores:
     """Test that current scores can be computed and are reasonable."""
     
     def test_compute_current_majors(self):
-        """Compute current M3 majors score with FRED lead (production default)."""
+        """Compute current production Majors (employment trend + hiring pace)."""
         bts = load_historical_bts()
         fred = load_historical_fred()
+        part_b = score_hiring_pace()
         
-        result = score_majors_m3(bts, fred)  # fred_lead_months=1 default
+        result = score_majors(bts, fred, hiring_pace_score=part_b['score'])
         current = result.dropna(subset=['score']).iloc[-1]
         bts_month = current.name.strftime('%Y-%m')
         fred_month = current['fred_as_of']
@@ -148,28 +150,21 @@ class TestCurrentScores:
             fred_month.strftime('%Y-%m') if hasattr(fred_month, 'strftime') else str(fred_month)[:7]
         )
         
-        print(f"\nCurrent M3 Majors Score (BTS {bts_month}, FRED {fred_month_str}):")
+        print(f"\nCurrent Majors Score (BTS {bts_month}, FRED {fred_month_str}):")
         print(f"  Score: {current['score']:.1f}")
-        print(f"  YoY: {current['yoy']:.1f}")
-        print(f"  Mom3: {current['mom3']:.1f}")
-        print(f"  FRED YoY: {current['fyoy']:.1f}")
-        print(f"  FRED Mom3: {current['fmom3']:.1f}")
+        print(f"  Employment trend: {current['employment_trend']:.1f}")
+        print(f"  Hiring pace: {current['hiring_pace']:.1f}")
         
         # Sanity checks
         assert 0 <= current['score'] <= 100, f"Score {current['score']} out of bounds"
         assert pd.notna(current['score']), "Score is NaN"
-        # When FRED leads BTS by a month, fred_as_of should be ahead of BTS
+        assert abs(
+            float(current['score'])
+            - (float(current['employment_trend']) + float(current['hiring_pace'])) / 2.0
+        ) < 1e-9
         fred_last = fred.index[-1].strftime('%Y-%m')
-        bts_last = bts_month
-        if fred_last > bts_last:
-            assert fred_month_str == fred_last, (
-                f"Expected FRED scored on latest {fred_last}, got {fred_month_str}"
-            )
-            # Lead-1 score should differ from same-month when FRED moved
-            same = score_majors_m3(bts, fred, fred_lead_months=0).dropna(subset=['score']).iloc[-1]
-            assert abs(float(current['score']) - float(same['score'])) > 0.05 or (
-                float(current['fyoy']) != float(same['fyoy'])
-            )
+        if fred_last > bts_month:
+            assert fred_month_str == fred_last
     
     def test_compute_current_regionals(self):
         """Compute current RA regional bonus score."""

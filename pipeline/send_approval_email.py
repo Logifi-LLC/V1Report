@@ -90,13 +90,47 @@ def build_email_body(latest_data: dict, approval_link: str) -> tuple[str, str]:
         "-" * 50,
         f"Majors: {latest_data['majors']['score']} ({latest_data['majors']['zone'].upper()})",
         f"  Data: BTS {latest_data['bts_as_of']}, FRED {latest_data['fred_as_of']}",
-        f"  Components:",
-        f"    YoY: {latest_data['majors']['components']['yoy']}",
-        f"    Mom3: {latest_data['majors']['components']['mom3']}",
-        f"    FRED YoY: {latest_data['majors']['components']['fyoy']}",
-        f"    FRED Mom3: {latest_data['majors']['components']['fmom3']}",
+        f"  Employment trend (50%): {(latest_data['majors'].get('employment_trend') or {}).get('score', latest_data['majors']['components'].get('employment_trend'))}",
+        f"  Hiring pace (50%): {(latest_data['majors'].get('hiring_pace') or {}).get('score', latest_data['majors']['components'].get('hiring_pace'))}",
         "",
     ]
+
+    # Part B hiring-pace draft details for Derek to approve/fix
+    hiring = latest_data['majors'].get('hiring_pace') or {}
+    text_lines.extend([
+        "MAJORS HIRING PACE (Part B) - AI-DRAFTED / APPROVE OR FIX",
+        "-" * 50,
+        f"  Annualized Big-3 hires: {hiring.get('annualized_hires')}",
+        f"  As of: {hiring.get('as_of')}",
+        f"  Status: {hiring.get('status', 'unknown')}",
+    ])
+    for flag in hiring.get('flags') or []:
+        text_lines.append(f"  FLAG: {flag}")
+    for row in hiring.get('carriers') or []:
+        carried = ' CARRIED-FORWARD' if row.get('carried_forward') else ''
+        text_lines.append(
+            f"  {row.get('carrier')}: {row.get('ytd_hires')} YTD as of {row.get('as_of')} "
+            f"[{row.get('source_type')}]{carried}"
+        )
+        text_lines.append(f"    Source: {row.get('source_url')}")
+    text_lines.append("")
+
+    # Also surface standalone draft file if present
+    draft_path = Path(__file__).parent.parent / 'data' / 'draft_hiring_pace.json'
+    if draft_path.exists():
+        try:
+            draft = json.loads(draft_path.read_text())
+            text_lines.extend([
+                "DRAFT HIRING PACE FILE (data/draft_hiring_pace.json)",
+                "-" * 50,
+                f"  Draft status: {draft.get('status')}",
+                f"  Preview Part B: {(draft.get('preview_score') or {}).get('score')}",
+            ])
+            for flag in draft.get('flags') or []:
+                text_lines.append(f"  FLAG: {flag}")
+            text_lines.append("")
+        except Exception:
+            pass
     
     # Regionals
     if latest_data['regionals'].get('insufficient_data'):

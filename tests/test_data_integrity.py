@@ -93,8 +93,7 @@ def test_majors_score_valid():
 
 def test_guidance_active_consistency():
     """
-    When guidance_active is true, guidance_weight should be > 0.
-    When false, guidance_weight should be 0.
+    Capacity guidance is informational only and must not be blended into Majors.
     """
     with open(LATEST_JSON) as f:
         data = json.load(f)
@@ -102,12 +101,30 @@ def test_guidance_active_consistency():
     guidance_active = data['majors'].get('guidance_active', False)
     guidance_weight = data['majors']['components'].get('guidance_weight', 0)
     
-    if guidance_active:
-        assert guidance_weight > 0, \
-            f"guidance_active=true but guidance_weight={guidance_weight}"
-    else:
-        assert guidance_weight == 0, \
-            f"guidance_active=false but guidance_weight={guidance_weight}"
+    assert guidance_active is False, 'guidance must not be active in Majors score'
+    assert guidance_weight in (0, 0.0, None)
+    baseline = data['majors'].get('capacity_baseline') or {}
+    if baseline:
+        assert baseline.get('scored_in_majors') is False
+        assert baseline.get('score_raw') == data['majors']['score']
+        assert baseline.get('score_rounded') == data['majors']['score']
+
+
+def test_majors_has_employment_and_hiring_subreadings():
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    majors = data['majors']
+    assert 'employment_trend' in majors
+    assert 'hiring_pace' in majors
+    et = majors['employment_trend']['score']
+    hp = majors['hiring_pace']['score']
+    assert abs(majors['score'] - (et + hp) / 2.0) < 0.15
+    assert majors['hiring_pace'].get('as_of')
+    assert majors['components'].get('employment_trend_weight') == 0.5
+    assert majors['components'].get('hiring_pace_weight') == 0.5
+    blob = json.dumps(data).lower()
+    assert 'derek farmer' not in blob
+    assert 'flies for republic' not in blob
 
 
 def test_regionals_sec_guidance_guard():
@@ -222,6 +239,9 @@ if __name__ == '__main__':
     
     test_guidance_active_consistency()
     print("PASS: Guidance active consistency")
+
+    test_majors_has_employment_and_hiring_subreadings()
+    print("PASS: Majors sub-readings")
 
     test_regionals_sec_guidance_guard()
     print("PASS: Regionals SEC guidance guard")
