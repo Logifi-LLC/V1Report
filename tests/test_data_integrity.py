@@ -190,6 +190,23 @@ def test_mesa_not_using_bridge_air_pay():
     assert 'ATP' not in (mesa.get('minimums_text') or '')
 
 
+def test_fred_factors_use_latest_month():
+    """FRED components are scored on fred_as_of, not forced to BTS month."""
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    comps = (data.get('majors') or {}).get('components') or {}
+    assert comps.get('bts_scored_as_of') == data.get('bts_as_of')
+    assert comps.get('fred_scored_as_of') == data.get('fred_as_of')
+    # Current vintage: FRED leads BTS
+    assert data['fred_as_of'] >= data['bts_as_of']
+    assert comps['fred_scored_as_of'] >= comps['bts_scored_as_of']
+    hist = data.get('history_12m') or []
+    assert hist, 'expected history_12m'
+    last = hist[-1]
+    if last.get('fred_as_of') and last.get('bts_as_of'):
+        assert last['fred_as_of'] >= last['bts_as_of']
+
+
 if __name__ == '__main__':
     test_regionals_has_real_data()
     print("PASS: Regionals data integrity")
@@ -217,5 +234,8 @@ if __name__ == '__main__':
 
     test_mesa_not_using_bridge_air_pay()
     print("PASS: Mesa Bridge Air cleanup")
+
+    test_fred_factors_use_latest_month()
+    print("PASS: FRED latest-month alignment")
     
     print("\nAll data integrity tests passed")

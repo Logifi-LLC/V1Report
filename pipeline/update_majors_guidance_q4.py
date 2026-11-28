@@ -166,11 +166,11 @@ def main() -> int:
             "guidance_weight": 0.10,
             "guidance_percentile": round(pct, 1),
             "bts_scored_as_of": data.get("bts_as_of", "2026-09"),
-            "fred_scored_as_of": data.get("bts_as_of", "2026-09"),
+            "fred_scored_as_of": data.get("fred_as_of", "2026-10"),
             "fred_series_latest": data.get("fred_as_of", "2026-10"),
             "fred_align_note": (
-                "FRED signals are aligned to the BTS score month. Latest published "
-                "FRED month may be newer; same-month vs latest scoring is pending."
+                "Each factor uses its own latest month: BTS on bts_scored_as_of; "
+                "FRED on fred_scored_as_of (typically BTS month + 1)."
             ),
         }
     )
@@ -187,9 +187,9 @@ def main() -> int:
 
     data["fred_scored_as_of"] = comps["fred_scored_as_of"]
     data["score_month_note"] = (
-        f"Majors score month is {comps['bts_scored_as_of']} (BTS). "
-        f"FRED factors use the observation aligned to that month; "
-        f"series latest is {comps['fred_series_latest']}."
+        f"Majors BTS factors on {comps['bts_scored_as_of']}; "
+        f"FRED factors on {comps['fred_scored_as_of']} "
+        f"(each factor uses its own latest month; FRED typically BTS+1)."
     )
 
     LATEST.write_text(json.dumps(data, indent=2) + "\n")

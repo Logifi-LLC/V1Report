@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 };
 
 export default function MethodologyPage() {
-  const dataAsOf = 'Score month 2026-09 (BTS); FRED factors aligned to that month (series may extend later).';
+  const dataAsOf =
+    'BTS factors 2026-09; FRED factors 2026-10 (each factor uses its own latest month; FRED typically BTS+1).';
 
   return (
     <main className="min-h-screen bg-page text-ink">

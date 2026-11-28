@@ -5,7 +5,7 @@
 
 export const MAJORS_SCORING = {
   headline:
-    'Majors blends four BTS/FRED momentum signals with a 10% forward capacity guidance component when a T-100 capacity baseline is active.',
+    'Majors blends four BTS/FRED momentum signals with a 10% forward capacity guidance component when a T-100 capacity baseline is active. Each factor uses its own latest month (FRED is typically one month ahead of BTS).',
   weightsActive:
     'When guidance is active, momentum weights scale to 90% (BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%) and capacity guidance is 10%.',
   weightsInactive:

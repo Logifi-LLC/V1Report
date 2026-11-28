@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-11-28T12:38:23.471033",
+  "generated_at": "2026-11-28T14:50:21.675350",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 18.8,
-    "zone": "ice-cold",
+    "score": 30.6,
+    "zone": "cold",
     "components": {
       "yoy": 47.9,
       "mom3": 15.1,
-      "fyoy": 15.1,
-      "fmom3": 8.4,
+      "fyoy": 21.8,
+      "fmom3": 38.7,
       "yoy_weight": 0.135,
       "mom3_weight": 0.27,
       "fred_yoy_weight": 0.135,
@@ -18,9 +18,9 @@
       "guidance_weight": 0.1,
       "guidance_percentile": 31.6,
       "bts_scored_as_of": "2026-09",
-      "fred_scored_as_of": "2026-09",
+      "fred_scored_as_of": "2026-10",
       "fred_series_latest": "2026-10",
-      "fred_align_note": "FRED signals are aligned to the BTS score month (2026-09). Latest published FRED month is 2026-10; scoring choice for same-month vs latest is pending."
+      "fred_align_note": "Each factor uses its own latest month: BTS signals on 2026-09; FRED signals on 2026-10 (BTS month + 1 when published)."
     },
     "guidance_active": true,
     "capacity_baseline": {
@@ -55,7 +55,8 @@
       "score_raw": 18.8179,
       "score_rounded": 18.8,
       "rounding_note": "Majors score = round(M3_baseline*0.9 + guidance_percentile*0.1, 1) with guidance_percentile = 100*share of T-100 YoY quarters strictly below the mean midpoint."
-    }
+    },
+    "m3_baseline": 30.5
   },
   "regionals": {
     "score": 59.0,
@@ -219,63 +220,87 @@
   "history_12m": [
     {
       "date": "2025-10-01",
-      "majors": 13.7,
-      "regionals": 79.3
+      "majors": 17.6,
+      "regionals": 79.3,
+      "bts_as_of": "2025-10",
+      "fred_as_of": "2025-11"
     },
     {
       "date": "2025-11-01",
-      "majors": 19.7,
-      "regionals": 79.1
+      "majors": 19.1,
+      "regionals": 79.1,
+      "bts_as_of": "2025-11",
+      "fred_as_of": "2025-12"
     },
     {
       "date": "2025-12-01",
-      "majors": 21.8,
-      "regionals": 84.5
+      "majors": 21.1,
+      "regionals": 84.5,
+      "bts_as_of": "2025-12",
+      "fred_as_of": "2026-01"
     },
     {
       "date": "2026-01-01",
-      "majors": 24.8,
-      "regionals": 81.3
+      "majors": 28.7,
+      "regionals": 81.3,
+      "bts_as_of": "2026-01",
+      "fred_as_of": "2026-02"
     },
     {
       "date": "2026-02-01",
-      "majors": 31.3,
-      "regionals": 74.9
+      "majors": 34.7,
+      "regionals": 74.9,
+      "bts_as_of": "2026-02",
+      "fred_as_of": "2026-03"
     },
     {
       "date": "2026-03-01",
-      "majors": 35.1,
-      "regionals": 67.4
+      "majors": 38.4,
+      "regionals": 67.4,
+      "bts_as_of": "2026-03",
+      "fred_as_of": "2026-04"
     },
     {
       "date": "2026-04-01",
-      "majors": 41.2,
-      "regionals": 69.1
+      "majors": 32.9,
+      "regionals": 69.1,
+      "bts_as_of": "2026-04",
+      "fred_as_of": "2026-05"
     },
     {
       "date": "2026-05-01",
-      "majors": 34.7,
-      "regionals": 74.4
+      "majors": 26.2,
+      "regionals": 74.4,
+      "bts_as_of": "2026-05",
+      "fred_as_of": "2026-06"
     },
     {
       "date": "2026-06-01",
-      "majors": 31.1,
-      "regionals": 79.2
+      "majors": 30.7,
+      "regionals": 79.2,
+      "bts_as_of": "2026-06",
+      "fred_as_of": "2026-07"
     },
     {
       "date": "2026-07-01",
-      "majors": 27.1,
-      "regionals": 75.5
+      "majors": 27.9,
+      "regionals": 75.5,
+      "bts_as_of": "2026-07",
+      "fred_as_of": "2026-08"
     },
     {
       "date": "2026-08-01",
-      "majors": 19.4,
-      "regionals": 62.8
+      "majors": 20.9,
+      "regionals": 62.8,
+      "bts_as_of": "2026-08",
+      "fred_as_of": "2026-09"
     },
     {
       "date": "2026-09-01",
-      "majors": 17.4,
-      "regionals": 58.5
+      "majors": 30.5,
+      "regionals": 58.5,
+      "bts_as_of": "2026-09",
+      "fred_as_of": "2026-10"
     }
   ],
   "sources": [
@@ -291,7 +316,7 @@
       "name": "FRED CES4348100001",
       "description": "All Employees, Air Transportation (thousands, seasonally adjusted)",
       "url": "https://fred.stlouisfed.org/series/CES4348100001",
-      "as_of": "2026-09",
+      "as_of": "2026-10",
       "frequency": "Monthly",
       "notes": "Scored on BTS-aligned month; series latest may be newer."
     },
@@ -398,5 +423,5 @@
     }
   },
   "fred_scored_as_of": "2026-09",
-  "score_month_note": "Majors score month is 2026-09 (BTS). FRED factors use the FRED observation aligned to that month; the raw FRED series currently extends to 2026-10."
+  "score_month_note": "Majors BTS factors scored on 2026-09; FRED factors on 2026-10. History uses the same rule (FRED = BTS month + 1 when available)."
 }

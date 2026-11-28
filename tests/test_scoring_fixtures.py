@@ -36,8 +36,9 @@ class TestMajorsM3Fixture:
         """Test that computed M3 scores match backtest fixture within tolerance."""
         bts, fred, fixture = data
         
-        # Compute M3 scores
-        result = score_majors_m3(bts, fred)
+        # Fixture locks the legacy same-month FRED alignment (fred_lead_months=0).
+        # Production uses fred_lead_months=1 (FRED latest / BTS month+1).
+        result = score_majors_m3(bts, fred, fred_lead_months=0)
         
         # Get fixture M3 column
         fixture_m3 = fixture['M3_fast_noSpiritAfterShutdown'].dropna()
@@ -135,14 +136,19 @@ class TestCurrentScores:
     """Test that current scores can be computed and are reasonable."""
     
     def test_compute_current_majors(self):
-        """Compute current M3 majors score."""
+        """Compute current M3 majors score with FRED lead (production default)."""
         bts = load_historical_bts()
         fred = load_historical_fred()
         
-        result = score_majors_m3(bts, fred)
+        result = score_majors_m3(bts, fred)  # fred_lead_months=1 default
         current = result.dropna(subset=['score']).iloc[-1]
+        bts_month = current.name.strftime('%Y-%m')
+        fred_month = current['fred_as_of']
+        fred_month_str = (
+            fred_month.strftime('%Y-%m') if hasattr(fred_month, 'strftime') else str(fred_month)[:7]
+        )
         
-        print(f"\nCurrent M3 Majors Score (as of {current.name.strftime('%Y-%m')}):")
+        print(f"\nCurrent M3 Majors Score (BTS {bts_month}, FRED {fred_month_str}):")
         print(f"  Score: {current['score']:.1f}")
         print(f"  YoY: {current['yoy']:.1f}")
         print(f"  Mom3: {current['mom3']:.1f}")
@@ -152,6 +158,18 @@ class TestCurrentScores:
         # Sanity checks
         assert 0 <= current['score'] <= 100, f"Score {current['score']} out of bounds"
         assert pd.notna(current['score']), "Score is NaN"
+        # When FRED leads BTS by a month, fred_as_of should be ahead of BTS
+        fred_last = fred.index[-1].strftime('%Y-%m')
+        bts_last = bts_month
+        if fred_last > bts_last:
+            assert fred_month_str == fred_last, (
+                f"Expected FRED scored on latest {fred_last}, got {fred_month_str}"
+            )
+            # Lead-1 score should differ from same-month when FRED moved
+            same = score_majors_m3(bts, fred, fred_lead_months=0).dropna(subset=['score']).iloc[-1]
+            assert abs(float(current['score']) - float(same['score'])) > 0.05 or (
+                float(current['fyoy']) != float(same['fyoy'])
+            )
     
     def test_compute_current_regionals(self):
         """Compute current RA regional bonus score."""

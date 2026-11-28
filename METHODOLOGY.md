@@ -42,6 +42,8 @@ The majors score is a **weighted average** of four trailing-10-year percentile s
 - FRED year-over-year change: **15%**
 - FRED 3-month momentum: **40%**
 
+**Per-factor months:** Each factor uses its own latest available observation. The score month is the latest BTS month. FRED factors use the latest published FRED month, which is typically **BTS month + 1** (BTS lags FRED). Historical rows use the same rule: for BTS month T, FRED signals come from month T+1 when that FRED month exists, otherwise same-month. Factor cards and `latest.json` label `bts_scored_as_of` and `fred_scored_as_of` separately.
+
 **Percentile calculation:** For each signal, we compute the trailing 10-year (120-month) empirical percentile. The current month is in the window but excluded from the denominator. Formula:
 
 ```
@@ -62,7 +64,7 @@ The M3 variant (shutdown filter, momentum-heavy weights) passed the round-2 back
 
 **Test:** Share of expected-hot months ≥ 50, share of expected-cold months < 50. Passed.
 
-The M3 score reads "cold" in 2024-25 (yearly means 26.6 and 27.2) and "ice cold" in September 2026 (17.4), matching the observed market slowdown.
+The same-month M3 fixture (legacy alignment) reads "cold" in 2024-25 (yearly means 26.6 and 27.2) and "ice cold" for BTS September 2026 (17.4). Production history uses FRED lead (+1 month), so published Majors for BTS 2026-09 with FRED 2026-10 is warmer than the same-month fixture.
 
 See `data/historical/r2_variants_monthly.csv` for the full backtest fixture.
 

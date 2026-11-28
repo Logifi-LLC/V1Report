@@ -74,7 +74,8 @@ export default async function Home() {
   const guidanceActive = Boolean(data.majors.guidance_active);
   const comps = data.majors.components || {};
   const btsScoreMonth = (comps as any).bts_scored_as_of || data.bts_as_of;
-  const fredScoreMonth = (comps as any).fred_scored_as_of || data.bts_as_of;
+  const fredScoreMonth =
+    (comps as any).fred_scored_as_of || data.fred_as_of || data.bts_as_of;
   const fredLatest = (comps as any).fred_series_latest || data.fred_as_of;
   const carriersWithData = data.regional_carriers.filter(
     (c: any) => c.confidence && c.confidence !== 'blocked'
@@ -114,11 +115,11 @@ export default async function Home() {
           
           <div className="text-center text-sm text-ink-muted">
             <p>
-              Majors score month {btsScoreMonth} (BTS). FRED factors scored on {fredScoreMonth}
+              Majors: BTS factors {btsScoreMonth}; FRED factors {fredScoreMonth}
               {fredLatest && fredLatest !== fredScoreMonth
                 ? ` (series latest ${fredLatest})`
                 : ''}
-              .
+              . Each factor uses its own latest month.
             </p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
             <p className="mt-2 text-xs">Page generated: {formatDate(data.generated_at)} ET</p>
@@ -155,21 +156,21 @@ export default async function Home() {
                   />
                   <FactorCard
                     name="FRED Year-over-Year Growth"
-                    description="Industry-wide employment change vs. last year (aligned to BTS score month)"
+                    description="Industry-wide employment change vs. last year (latest FRED month)"
                     score={data.majors.components.fyoy || 0}
                     weight={Math.round(((comps as any).fred_yoy_weight || 0.15) * 1000) / 10}
                     impact="medium"
                     dataSource="FRED CES4348100001"
-                    asOf={`scored ${formatYearMonthUTC(fredScoreMonth)} · series ${formatYearMonthUTC(fredLatest)}`}
+                    asOf={formatYearMonthUTC(fredScoreMonth)}
                   />
                   <FactorCard
                     name="FRED 3-Month Momentum"
-                    description="Industry employment trend over recent quarter (aligned to BTS score month)"
+                    description="Industry employment trend over recent quarter (latest FRED month)"
                     score={data.majors.components.fmom3 || 0}
                     weight={Math.round(((comps as any).fred_mom3_weight || 0.4) * 1000) / 10}
                     impact="high"
                     dataSource="FRED CES4348100001"
-                    asOf={`scored ${formatYearMonthUTC(fredScoreMonth)} · series ${formatYearMonthUTC(fredLatest)}`}
+                    asOf={formatYearMonthUTC(fredScoreMonth)}
                   />
                 </>
               )}
@@ -518,7 +519,7 @@ export default async function Home() {
                 All Employees, Air Transportation (thousands, seasonally adjusted).
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Scored on {fredScoreMonth} (aligned to BTS); series latest {fredLatest} ·{' '}
+                Scored on {fredScoreMonth} (own latest month; typically BTS+1); series latest {fredLatest} ·{' '}
                 <a href="https://fred.stlouisfed.org/series/CES4348100001" className="text-v1 hover:underline">Source</a>
               </p>
             </div>

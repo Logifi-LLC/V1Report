@@ -92,7 +92,7 @@ test.describe('Gauge Rendering with Guidance', () => {
   });
 
   test('Main page has score-month labels and no Republic disclosure', async ({ page }) => {
-    await expect(page.getByText(/Majors score month/)).toBeVisible();
+    await expect(page.getByText(/BTS factors/)).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
     const bodyText = await page.locator('body').innerText();
     for (const snippet of DISCLOSURE_SNIPPETS) {
