@@ -214,12 +214,11 @@ export default async function Home() {
               20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
             </p>
             <p className="text-xs text-gray-600 mb-2">
-              <strong>Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from original 15/30/15/40) 
-              plus a <strong>10% forward capacity guidance component</strong>.
-              The guidance component scores approved quarterly guidance (extracted verbatim from SEC 8-K EX-99 exhibits) 
-              as a percentile against 10 years of BTS P-1(a) employment growth (EMPFTE as capacity proxy; high correlation but not actual ASMs).
-              For example, Q3 2026 guidance of ~1.5% YoY is at the 26th percentile (conservative vs historical 4% average).
-              When fewer than 3 carriers provide guidance or guidance is unapproved, the component is dropped and momentum signals renormalized to 100%.
+              <strong>Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 15%, BTS 3-mo 30%, FRED YoY 15%, FRED 3-mo 40%).
+              A <strong>forward capacity guidance component</strong> (10% weight) is under development pending a real capacity baseline from BTS T-100 Segment data (seats/ASMs).
+              Approved quarterly guidance is extracted verbatim from SEC 8-K EX-99 exhibits and shown for context only; it does not affect the current score.
+              When complete, the guidance component will score approved guidance as a percentile against 10 years of actual capacity growth.
+              The component requires at least 3 carriers with approved guidance, otherwise momentum signals remain at 100%.
             </p>
             <p className="text-xs text-gray-600">
               <strong>Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
