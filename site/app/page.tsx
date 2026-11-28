@@ -486,8 +486,8 @@ export default async function Home() {
             <div>
               <h3 className="font-semibold">Regional Airline Recruiting Pages</h3>
               <p className="text-sm text-gray-700">
-                Publicly posted hiring bonuses and minimums from: Endeavor Air, Envoy Air, Piedmont Airlines, 
-                Mesa Airlines, PSA Airlines, Republic Airways.
+                Publicly posted hiring bonuses and minimums from 7 carriers: Endeavor Air, Envoy Air, Piedmont Airlines,
+                Mesa Airlines, PSA Airlines, Republic Airways, Air Wisconsin.
               </p>
               <p className="text-xs text-gray-600 mt-1">
                 Historical data (2015-2023) from Wayback Machine snapshots.

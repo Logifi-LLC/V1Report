@@ -175,7 +175,7 @@ def generate_latest_json_v2(
             'url': '',
             'as_of': live_data.get('generated_at', datetime.now().isoformat()),
             'frequency': 'Monthly',
-            'notes': '6 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic). SkyWest excluded (ToS). FAPA not yet granted.'
+            'notes': '7 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, Air Wisconsin). SkyWest excluded (ToS). FAPA not yet granted.'
         }
     ]
     

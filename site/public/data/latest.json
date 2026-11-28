@@ -60,8 +60,8 @@
       "class_dates": [],
       "pay_rates": {},
       "url": "https://www.endeavorair.com/pilots",
-      "fetched_at": "2026-11-27T22:01:19.926884",
-      "confidence": "failed",
+      "fetched_at": "2026-11-28T02:35:14.634308",
+      "confidence": "medium",
       "excerpts": []
     },
     {
@@ -75,9 +75,9 @@
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
-      "url": "https://www.envoyair.com/pilots",
-      "fetched_at": "2026-11-27T22:01:24.595872",
-      "confidence": "failed",
+      "url": "https://www.envoyair.com/careers/pilots/",
+      "fetched_at": "2026-11-28T02:35:21.207605",
+      "confidence": "medium",
       "excerpts": []
     },
     {
@@ -134,17 +134,19 @@
     {
       "name": "PSA Airlines",
       "code": "OH",
-      "bonus": null,
+      "bonus": 100000.0,
       "bonus_type": null,
       "dec_captain_bonus": null,
       "bonus_context": "",
       "minimums": {},
       "minimums_text": "",
       "class_dates": [],
-      "pay_rates": {},
+      "pay_rates": {
+        "first_officer": 102.0
+      },
       "url": "https://psaairlines.com/first-officers/",
-      "fetched_at": "2026-11-27T22:01:45.295243",
-      "confidence": "failed",
+      "fetched_at": "2026-11-28T02:35:37.020262",
+      "confidence": "medium",
       "excerpts": []
     },
     {
@@ -161,8 +163,8 @@
         "captain": 93.65
       },
       "url": "https://careers.rjet.com/airline-careers/pilot/",
-      "fetched_at": "2026-11-27T22:01:48.408477",
-      "confidence": "failed",
+      "fetched_at": "2026-11-28T02:35:54.045679",
+      "confidence": "medium",
       "excerpts": [
         "Pay: {'captain': 93.65}"
       ]

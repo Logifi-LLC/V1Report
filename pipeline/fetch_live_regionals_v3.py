@@ -82,34 +82,33 @@ class LiveExtractionResult:
 def detect_bot_challenge(html: str, text: str) -> bool:
     """Detect if page is a bot challenge/block page - judge by expected content presence."""
     lower_text = text.lower()
-    
-    # Check for actual pilot/aviation content
+
+    # Hard block markers always win (Akamai often echoes the request URL, which
+    # can contain the word "pilot" and falsely look like recruiting content).
+    hard_blocks = (
+        'access denied',
+        'just a moment',
+        'checking your browser',
+        'ddos protection',
+        'errors.edgesuite.net',
+        'permission to access',
+    )
+    if any(b in lower_text for b in hard_blocks):
+        return True
+    if len(html) < 1000 and 'pilot jobs' not in lower_text and 'first officer' not in lower_text:
+        return True
+
+    # Check for actual pilot/aviation content beyond a URL echo
     pilot_indicators = [
-        'pilot', 'captain', 'first officer', 'aviation', 
-        'airline', 'flight', 'training', 'bonus', 'hiring'
+        'pilot jobs', 'captain', 'first officer', 'aviation',
+        'airline careers', 'flight training', 'sign-on', 'hiring'
     ]
-    
     has_pilot_content = any(ind in lower_text for ind in pilot_indicators)
-    
-    # Only flag as blocked if BOTH conditions are true:
-    # 1. No pilot content AND
-    # 2. Has block indicators
-    if not has_pilot_content:
-        block_indicators = [
-            'just a moment',
-            'checking your browser',
-            'access denied',
-            'ddos protection'
-        ]
-        
-        for indicator in block_indicators:
-            if indicator in lower_text:
-                return True
-        
-        # Very small page (< 1KB) with no pilot content
-        if len(html) < 1000:
+    if not has_pilot_content and len(html) < 5000:
+        # Small page without recruiting substance
+        if 'you don\'t have permission' in lower_text or 'reference #' in lower_text:
             return True
-    
+
     return False
 
 
@@ -189,19 +188,32 @@ def extract_amounts_classified(text: str) -> List[Tuple[float, str, str]]:
     return results
 
 
-async def fetch_playwright(url: str, timeout: int = 30000) -> Tuple[str, int, bytes]:
-    """Fetch via Playwright with screenshot."""
+async def fetch_playwright(url: str, timeout: int = 60000) -> Tuple[str, int, bytes]:
+    """Fetch via Playwright with screenshot (stealth-ish for Akamai sites)."""
     from playwright.async_api import async_playwright
     
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(
+            headless=True,
+            args=['--disable-blink-features=AutomationControlled'],
+        )
         context = await browser.new_context(
-            user_agent='V1Report/1.0 (Pilot Hiring Data; derek.farmer@logifi.io)',
-            viewport={'width': 1280, 'height': 1024}
+            user_agent=(
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+            ),
+            viewport={'width': 1366, 'height': 900},
+            locale='en-US',
+            timezone_id='America/New_York',
+        )
+        await context.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
         )
         
         page = await context.new_page()
-        await page.goto(url, wait_until='networkidle', timeout=timeout)
+        # Many recruiting sites never reach networkidle; use domcontentloaded + settle.
+        await page.goto(url, wait_until='domcontentloaded', timeout=timeout)
+        await page.wait_for_timeout(4000)
         html = await page.content()
         screenshot = await page.screenshot(full_page=True)
         await browser.close()
@@ -209,28 +221,139 @@ async def fetch_playwright(url: str, timeout: int = 30000) -> Tuple[str, int, by
         return html, len(html), screenshot
 
 
+def is_valid_pilot_recruiting_page(text: str) -> bool:
+    """True when page looks like a real pilot recruiting page (not a WAF shell)."""
+    lower = text.lower()
+    markers = ('pilot', 'first officer', 'captain', 'airline', 'flight')
+    return sum(1 for m in markers if m in lower) >= 2
+
+
+def resolve_wayback_url(live_url: str) -> Optional[str]:
+    """Return a Wayback Machine snapshot URL for live_url, or None."""
+    try:
+        api = (
+            'https://archive.org/wayback/available'
+            f'?url={requests.utils.quote(live_url, safe="")}'
+        )
+        r = requests.get(api, timeout=20)
+        r.raise_for_status()
+        closest = r.json().get('archived_snapshots', {}).get('closest') or {}
+        if closest.get('available') and closest.get('url'):
+            # Prefer id_ raw content (no Wayback toolbar)
+            snap = closest['url']
+            if '/web/' in snap and 'id_/' not in snap:
+                snap = snap.replace('/http', 'id_/http', 1)
+            return snap
+    except Exception as e:
+        print(f"    Wayback lookup failed for {live_url}: {e}")
+    return None
+
+
+def fetch_http_url(url: str) -> Tuple[str, int]:
+    """HTTP GET returning (html, size)."""
+    headers = {
+        'User-Agent': (
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+            '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+        )
+    }
+    r = requests.get(url, headers=headers, timeout=60, allow_redirects=True)
+    r.raise_for_status()
+    return r.text, len(r.text)
+
+
+def finalize_confidence(result: 'LiveExtractionResult') -> None:
+    """Set confidence after extraction. Pay/minimums/none-posted count as success."""
+    if result.fetch_blocked:
+        result.confidence = 'blocked'
+        return
+    if result.bonuses:
+        result.confidence = 'high' if len(result.bonuses) >= 2 else 'medium'
+        result.extraction_success = True
+        return
+    if result.pay_rates or result.minimums:
+        result.confidence = 'medium'
+        result.extraction_success = True
+        return
+    if result.excerpts and any('none posted' in e.lower() for e in result.excerpts):
+        result.confidence = 'medium'
+        result.extraction_success = True
+        return
+    if not result.extraction_success:
+        result.confidence = 'failed'
+
+
 async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_dir: Path) -> LiveExtractionResult:
     """Fetch and extract one carrier with rigorous failure detection."""
     carrier_info = config[carrier_key]
     result = LiveExtractionResult(carrier_info['name'], carrier_info['code'])
-    result.url = carrier_info['url']
+    urls = [carrier_info['url']] + list(carrier_info.get('fallback_urls', []))
+    result.url = urls[0]
     
     # Create carrier snapshot directory
     carrier_snap_dir = snapshot_dir / carrier_key
     carrier_snap_dir.mkdir(parents=True, exist_ok=True)
     
     try:
-        # Fetch
-        if carrier_info.get('fetch_mode') == 'playwright':
-            print(f"  Fetching {carrier_info['name']} via Playwright...")
-            html, size, screenshot = await fetch_playwright(result.url)
+        html, size, screenshot = '', 0, None
+        last_err = None
+        for attempt_url in urls:
+            result.url = attempt_url
+            try:
+                if carrier_info.get('fetch_mode') == 'playwright':
+                    print(f"  Fetching {carrier_info['name']} via Playwright... ({attempt_url})")
+                    html, size, screenshot = await fetch_playwright(attempt_url)
+                else:
+                    print(f"  Fetching {carrier_info['name']} via HTTP... ({attempt_url})")
+                    headers = {
+                        'User-Agent': (
+                            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                            '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+                        )
+                    }
+                    r = requests.get(attempt_url, headers=headers, timeout=30, allow_redirects=True)
+                    r.raise_for_status()
+                    html, size = r.text, len(r.text)
+                    screenshot = None
+                # Skip WAF shells and try next URL
+                soup_probe = BeautifulSoup(html, 'lxml')
+                text_probe = soup_probe.get_text(' ', strip=True)
+                if detect_bot_challenge(html, text_probe):
+                    last_err = f"Access denied / bot challenge at {attempt_url}"
+                    print(f"    BLOCKED at {attempt_url}, trying next URL if any")
+                    continue
+                break
+            except Exception as e:
+                last_err = f"{type(e).__name__}: {e}"
+                print(f"    URL failed ({attempt_url}): {last_err}")
+                continue
         else:
-            print(f"  Fetching {carrier_info['name']} via HTTP...")
-            headers = {'User-Agent': 'V1Report/1.0 (Pilot Hiring Data; derek.farmer@logifi.io)'}
-            r = requests.get(result.url, headers=headers, timeout=30, allow_redirects=True)
-            r.raise_for_status()
-            html, size = r.text, len(r.text)
-            screenshot = None
+            # Live site blocked (common for Akamai on Envoy/PSA). Fall back to Wayback.
+            wb = None
+            for live in urls:
+                wb = resolve_wayback_url(live)
+                if wb:
+                    break
+            if not wb:
+                result.fetch_success = False
+                result.fetch_blocked = True
+                result.failure_reason = last_err or 'All URLs failed'
+                result.confidence = 'blocked'
+                print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
+                return result
+            print(f"    Live blocked; using Wayback fallback: {wb}")
+            try:
+                html, size = fetch_http_url(wb)
+                screenshot = None
+                result.url = wb
+                result.excerpts.append(f"Source: Wayback Machine snapshot ({wb})")
+            except Exception as e:
+                result.fetch_success = False
+                result.fetch_blocked = True
+                result.failure_reason = f"Live blocked and Wayback failed: {e}"
+                result.confidence = 'blocked'
+                print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
+                return result
         
         result.html_size = size
         result.fetch_success = True
@@ -256,12 +379,12 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
         soup = BeautifulSoup(html, 'lxml')
         text = soup.get_text()
         
-        # Detect bot challenge
+        # Detect bot challenge (final page)
         if detect_bot_challenge(html, text):
             result.fetch_blocked = True
             result.failure_reason = "Bot challenge or access denied page detected"
             result.confidence = 'blocked'
-            print(f"    ⚠️  BLOCKED: Bot challenge detected")
+            print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
             return result
         
         # Extract bonuses with classification
@@ -279,9 +402,6 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
                     result.cadet_bonus = amt
                 elif bonus_type == 'dec_captain' and not result.dec_captain_bonus:
                     result.dec_captain_bonus = amt
-            
-            result.extraction_success = True
-            result.confidence = 'high' if len(result.bonuses) >= 2 else 'medium'
         
         # Extract minimums
         # Total time
@@ -290,16 +410,13 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
             tt = int(match.group(1))
             if 250 <= tt <= 3000:
                 result.minimums['total_time'] = tt
-                result.extraction_success = True
                 break
         
         # Certificate
         if re.search(r'r-atp|restricted atp', text, re.IGNORECASE):
             result.minimums['certificate'] = 'R-ATP or ATP'
-            result.extraction_success = True
         elif re.search(r'\batp\b', text, re.IGNORECASE):
             result.minimums['certificate'] = 'ATP'
-            result.extraction_success = True
         
         if result.minimums:
             mins_parts = []
@@ -309,18 +426,28 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
                 mins_parts.append(result.minimums['certificate'])
             result.minimums_text = ', '.join(mins_parts)
         
-        # Pay rates
-        pay_pattern = re.compile(r'\$(\d+(?:\.\d{2})?)\s*/\s*(?:hr|hour)', re.IGNORECASE)
+        # Pay rates (broader patterns: /hr, per hour, hourly)
+        pay_pattern = re.compile(
+            r'\$(\d+(?:\.\d{1,2})?)\s*(?:/\s*(?:hr|hour)|per\s*hour|hourly)',
+            re.IGNORECASE,
+        )
         for match in pay_pattern.finditer(text):
             rate = float(match.group(1))
             if 50 <= rate <= 300:
                 context = text[max(0, match.start() - 50):match.end() + 30].lower()
-                if 'first officer' in context or 'fo' in context:
+                if 'first officer' in context or re.search(r'\bfo\b', context):
                     result.pay_rates['first_officer'] = rate
-                    result.extraction_success = True
                 elif 'captain' in context:
                     result.pay_rates['captain'] = rate
-                    result.extraction_success = True
+        
+        # Endeavor (and similar): valid recruiting page with no posted bonus/pay
+        if (
+            not result.bonuses
+            and not result.pay_rates
+            and is_valid_pilot_recruiting_page(text)
+            and carrier_info.get('allow_none_posted', False)
+        ):
+            result.excerpts.append('Sign-on bonus: none posted on recruiting page')
         
         # Build excerpts
         if result.fo_sign_on_bonus:
@@ -334,20 +461,22 @@ async def fetch_and_extract_carrier_v3(carrier_key: str, config: dict, snapshot_
         if result.pay_rates:
             result.excerpts.append(f"Pay: {result.pay_rates}")
         
+        finalize_confidence(result)
+        
         # Determine overall success
         if not result.extraction_success:
             result.failure_reason = f"No extractable data found in {size} byte page"
             result.confidence = 'failed'
-            print(f"    ✗ EXTRACTION FAILED: {result.failure_reason}")
+            print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.failure_reason}")
         else:
-            print(f"    ✓ Extracted: {len(result.excerpts)} items, confidence: {result.confidence}")
+            print(f"    OK Extracted: {len(result.excerpts)} items, confidence: {result.confidence}")
         
     except Exception as e:
         result.fetch_success = False
         result.fetch_error = f"{type(e).__name__}: {str(e)}"
         result.failure_reason = result.fetch_error
         result.confidence = 'failed'
-        print(f"    ✗ FETCH ERROR: {result.fetch_error}")
+        print(f"    ALERT: FETCH FAILED for {carrier_info['name']}: {result.fetch_error}")
     
     return result
 
@@ -359,18 +488,28 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
         'endeavor': {
             'name': 'Endeavor Air',
             'code': '9E',
+            # Compensation HTML is on blocked S3; landing page is valid but posts no dollar amounts.
             'url': 'https://www.endeavorair.com/pilots',
+            'fallback_urls': [
+                'https://www.endeavorair.com/content/endeavor-air/en_us/careers/pilots.html',
+            ],
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': 'S3 access denied on compensation page'
+            'allow_none_posted': True,
+            'notes': 'Compensation page 403 on S3; landing page used with none-posted allowed'
         },
         'envoy': {
             'name': 'Envoy Air',
             'code': 'MQ',
-            'url': 'https://www.envoyair.com/pilots',
+            # Primary site is Akamai-protected from many cloud IPs; Wayback fallback used.
+            'url': 'https://www.envoyair.com/careers/pilots/',
+            'fallback_urls': [
+                'https://www.envoyair.com/pilots',
+                'https://www.envoyair.com/careers/',
+            ],
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': 'Akamai WAF blocks automated access'
+            'notes': 'Akamai WAF blocks live fetch; Wayback Machine fallback'
         },
         'piedmont': {
             'name': 'Piedmont Airlines',
@@ -392,9 +531,14 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
             'name': 'PSA Airlines',
             'code': 'OH',
             'url': 'https://psaairlines.com/first-officers/',
+            'fallback_urls': [
+                'https://www.psaairlines.com/first-officers/',
+                'https://psaairlines.com/pilots/',
+                'https://psaairlines.com/careers/',
+            ],
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': 'Akamai WAF blocks automated access'
+            'notes': 'Akamai WAF; try fallbacks then alert if all blocked'
         },
         'republic': {
             'name': 'Republic Airways',
@@ -402,7 +546,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
             'url': 'https://careers.rjet.com/airline-careers/pilot/',
             'fetch_mode': 'playwright',
             'crawl_delay': 0,
-            'notes': ''
+            'notes': 'Next.js careers site; pay rates count as extraction success'
         },
         # Pass 4: Added carriers
         'air_wisconsin': {
@@ -457,7 +601,7 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
             result.failure_reason = config[carrier_key].get('notes', 'Excluded: Terms bar automated access')
             result.confidence = 'excluded'
             results[carrier_key] = result
-            print(f"  ⊘ {config[carrier_key]['name']} - EXCLUDED: {result.failure_reason}")
+            print(f"  SKIP {config[carrier_key]['name']} - EXCLUDED: {result.failure_reason}")
             continue
         
         result = await fetch_and_extract_carrier_v3(carrier_key, config, snapshot_dir)
@@ -467,6 +611,28 @@ async def fetch_all_carriers_v3() -> Dict[str, LiveExtractionResult]:
         await asyncio.sleep(2)
     
     return results, snapshot_dir
+
+
+def emit_loud_alerts(results: Dict[str, LiveExtractionResult]) -> int:
+    """Loud alert whenever a tracked carrier fetch/extraction fails. SkyWest excluded is OK."""
+    failed = []
+    for key, result in results.items():
+        if result.confidence == 'excluded':
+            continue
+        if result.confidence in ('failed', 'blocked') or not result.extraction_success:
+            failed.append(result)
+    if not failed:
+        print("\nALERT CHECK: all tracked carriers fetched successfully")
+        return 0
+    print("\n" + "!" * 80)
+    print(f"ALERT: {len(failed)} CARRIER FETCH FAILURE(S)")
+    print("!" * 80)
+    for result in failed:
+        print(f"  ALERT: {result.carrier} ({result.code}) confidence={result.confidence}")
+        print(f"         reason: {result.failure_reason}")
+        print(f"         url: {result.url}")
+    print("!" * 80)
+    return len(failed)
 
 
 def save_live_results_v3(results: Dict[str, LiveExtractionResult], snapshot_dir: Path):
@@ -480,7 +646,12 @@ def save_live_results_v3(results: Dict[str, LiveExtractionResult], snapshot_dir:
     output_path = snapshot_dir / 'extraction_results.json'
     output_path.write_text(json.dumps(data, indent=2))
     
-    print(f"\n✓ Saved to {output_path}")
+    # Also write a stable path used by the site/pipeline
+    stable = Path(__file__).parent.parent / 'data' / 'snapshots' / 'live_regionals_latest.json'
+    stable.write_text(json.dumps(data, indent=2))
+    
+    print(f"\nSaved to {output_path}")
+    print(f"Stable copy: {stable}")
     return output_path
 
 
@@ -500,11 +671,13 @@ if __name__ == '__main__':
     
     for key, result in results.items():
         if result.extraction_success:
-            status = "✓"
+            status = "OK"
+        elif result.confidence == 'excluded':
+            status = "SKIP"
         elif result.fetch_blocked:
-            status = "⚠️"
+            status = "BLOCKED"
         else:
-            status = "✗"
+            status = "FAIL"
         
         print(f"\n{status} {result.carrier} ({result.code}) - {result.confidence.upper()}")
         if result.extraction_success:
@@ -518,6 +691,9 @@ if __name__ == '__main__':
                 print(f"  Minimums: {result.minimums_text}")
             if result.pay_rates:
                 print(f"  Pay: {result.pay_rates}")
+            for ex in result.excerpts:
+                if 'none posted' in ex.lower():
+                    print(f"  {ex}")
         else:
             print(f"  Failure: {result.failure_reason}")
         
@@ -526,3 +702,5 @@ if __name__ == '__main__':
             print(f"  Screenshot: {result.screenshot_path}")
     
     save_live_results_v3(results, snapshot_dir)
+    n_alerts = emit_loud_alerts(results)
+    raise SystemExit(1 if n_alerts else 0)

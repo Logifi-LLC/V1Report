@@ -5,16 +5,17 @@ carriers:
   endeavor:
     name: Endeavor Air
     code: 9E
-    fetch_mode: http  # Static HTML pages work with curl
+    fetch_mode: playwright
     urls:
       landing: https://www.endeavorair.com/pilots
       compensation: https://www.endeavorair.com/careers/pilots/Pilot_Compensation.html
       qualifications: https://www.endeavorair.com/careers/pilots/Qualifications.html
     notes: |
-      Compensation page has pay rates in HTML. No traditional sign-on bonus seen.
+      Compensation page returns S3 AccessDenied (403). Landing page is valid recruiting
+      content but posts no dollar bonus amounts; treat as none-posted when extractable.
       Qualifications page has hour minimums in an IMAGE, needs Playwright snapshot.
-      robots.txt returned S3 AccessDenied (not a disallow).
     crawl_delay: 0
+    allow_none_posted: true
     extract:
       - type: pay_rate
         selector: text
@@ -24,11 +25,12 @@ carriers:
   envoy:
     name: Envoy Air
     code: MQ
-    fetch_mode: playwright  # Akamai 403 on plain curl
+    fetch_mode: playwright  # Akamai 403 on plain curl and many cloud IPs
     urls:
-      landing: https://www.envoyair.com/pilots
+      landing: https://www.envoyair.com/careers/pilots/
     notes: |
-      WordPress site behind Akamai. Plain curl gets 403.
+      WordPress site behind Akamai. Live fetch often Access Denied.
+      Fallback: Wayback Machine snapshot of careers/pilots.
       Mentions 50% Pilot Supply premium, captain pay rates.
       ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
     crawl_delay: 0
@@ -81,11 +83,12 @@ carriers:
   psa:
     name: PSA Airlines
     code: OH
-    fetch_mode: playwright  # Akamai 403 on plain curl
+    fetch_mode: playwright  # Akamai 403 on plain curl and many cloud IPs
     urls:
       landing: https://psaairlines.com/first-officers/
     notes: |
-      WordPress behind Akamai. Plain curl gets 403.
+      WordPress behind Akamai. Live fetch often Access Denied.
+      Fallback: Wayback Machine snapshot of first-officers page.
       Shows FO/captain pay, "$100,000 in bonuses" for experienced captains.
       ToS restricts commercial reuse - extract SHORT FACTS only, cite with link + date.
     crawl_delay: 0
