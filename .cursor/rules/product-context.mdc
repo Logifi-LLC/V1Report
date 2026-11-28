@@ -11,7 +11,7 @@ V1 Report is a hot/cold gauge for pilot hiring at the Majors and Regionals. It i
 
 - Keep the methodology public.
 - Show data-as-of dates for every reading and tile that depends on dated sources.
-- Keep the Republic disclosure intact in the footer.
+- Keep the Republic disclosure as a single plain sentence on the methodology page only (not on the main page).
 - Never scrape sources whose terms bar it: Vectors To Hired, FAPA until they grant permission, SkyWest, Airbus.
 
 ## Copy rules

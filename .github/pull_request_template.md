@@ -22,4 +22,4 @@
 - [ ] No em dashes in public copy
 - [ ] No fixed accuracy claims
 - [ ] Data-as-of dates shown where readings or tiles depend on dated sources
-- [ ] Republic disclosure intact
+- [ ] Republic disclosure on methodology page only (not main page)

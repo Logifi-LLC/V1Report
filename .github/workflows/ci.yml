@@ -25,11 +25,7 @@ jobs:
     
     - name: Run scoring fixture tests
       run: |
-        pytest tests/test_scoring_fixtures.py -v
-    
-    - name: Run data integrity tests
-      run: |
-        pytest tests/test_data_integrity.py -v
+        pytest tests/test_scoring_fixtures.py tests/test_data_integrity.py tests/test_t100_quarter_completeness.py -v
     
     - name: Show current scores
       run: |

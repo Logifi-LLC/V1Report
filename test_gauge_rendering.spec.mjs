@@ -84,12 +84,23 @@ test.describe('Gauge Rendering with Guidance', () => {
     expect(linkCount).toBeGreaterThanOrEqual(3);
   });
 
-  test('Republic disclosure and data-as-of dates are present', async ({ page }) => {
-    await expect(
-      page.locator('footer').getByText(/flies for\s+Republic Airways/)
-    ).toBeVisible();
+  test('Main page has data-as-of dates and no Republic disclosure', async ({ page }) => {
     await expect(page.getByText(/Majors data as of/)).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/flies for\s+Republic Airways/);
+    expect(bodyText).not.toContain(
+      'The person who built this meter, Derek Farmer, flies for Republic Airways.'
+    );
+  });
+
+  test('Methodology page has plain Republic disclosure', async ({ page }) => {
+    await page.goto('/methodology/');
+    await expect(
+      page.getByText('V1 Report is built by Derek Farmer, a Republic Airways pilot.')
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Methodology' })).toBeVisible();
   });
 });
+
 

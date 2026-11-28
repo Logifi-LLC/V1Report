@@ -214,11 +214,12 @@ export default async function Home() {
               20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
             </p>
             <p className="text-xs text-ink-muted mb-2">
-              <strong className="text-ink-secondary">Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 15%, BTS 3-mo 30%, FRED YoY 15%, FRED 3-mo 40%).
-              A <strong className="text-ink-secondary">forward capacity guidance component</strong> (10% weight) is under development pending a real capacity baseline from BTS T-100 Segment data (seats/ASMs).
-              Approved quarterly guidance is extracted verbatim from SEC 8-K EX-99 exhibits and shown for context only; it does not affect the current score.
-              When complete, the guidance component will score approved guidance as a percentile against 10 years of actual capacity growth.
-              The component requires at least 3 carriers with approved guidance, otherwise momentum signals remain at 100%.
+              <strong className="text-ink-secondary">Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from 15/30/15/40)
+              plus a <strong className="text-ink-secondary">10% forward capacity guidance component</strong> when a real capacity baseline is available.
+              Approved quarterly guidance (verbatim from SEC 8-K EX-99 exhibits) is scored as a percentile against BTS T-100 Domestic Segment capacity growth (ASM = seats x distance, majors panel, Spirit excluded, trailing ~10 years from 2016).
+              The percentile uses the full trailing history of complete quarters only (including COVID; incomplete lagging quarters with fewer than 3 months are dropped).
+              For description, the baseline is summarized by median YoY and a typical range from 2016-2019 plus 2023-2026 (not the COVID-skewed mean).
+              The component activates only with at least 12 baseline quarters and at least 3 carriers with approved guidance; otherwise momentum signals renormalize to 100%.
             </p>
             <p className="text-xs text-ink-muted">
               <strong className="text-ink-secondary">Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
@@ -437,7 +438,7 @@ export default async function Home() {
             <p className="text-ink-muted text-sm italic mt-2">
               Note: Hiring minimums are shown in the table but not scored. The regional bonus index 
               from 2015-2023 is based on Wayback Machine snapshots (1-3 carriers). Live tracking includes 
-              Endeavor, Envoy, Piedmont, Mesa, PSA, and Republic.
+              Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, and Air Wisconsin.
             </p>
             
             <h3 className="text-lg font-bold mt-4 text-ink">Zones</h3>
@@ -487,8 +488,8 @@ export default async function Home() {
             <div>
               <h3 className="font-bold text-ink">Regional Airline Recruiting Pages</h3>
               <p className="text-sm text-ink-secondary">
-                Publicly posted hiring bonuses and minimums from: Endeavor Air, Envoy Air, Piedmont Airlines, 
-                Mesa Airlines, PSA Airlines, Republic Airways.
+                Publicly posted hiring bonuses and minimums from 7 carriers: Endeavor Air, Envoy Air, Piedmont Airlines,
+                Mesa Airlines, PSA Airlines, Republic Airways, Air Wisconsin.
               </p>
               <p className="text-xs text-ink-muted mt-1">
                 Historical data (2015-2023) from Wayback Machine snapshots.
@@ -504,9 +505,7 @@ export default async function Home() {
         <footer className="border-t border-gray-800/50 pt-8 pb-12">
           <div className="text-sm text-ink-muted space-y-3">
             <p>
-              <strong className="text-ink-secondary">Disclosure:</strong> The person who built this meter, Derek Farmer, flies for 
-              Republic Airways. This page is information, not career advice. Data is provided as-is 
-              from public sources.
+              This page is information, not career advice. Data is provided as-is from public sources.
             </p>
             
             <p>
@@ -518,7 +517,10 @@ export default async function Home() {
             </p>
             
             <p className="text-xs text-ink-muted">
-              Methodology and source code:{' '}
+              <a href="/methodology/" className="text-v1 hover:underline">
+                Methodology
+              </a>
+              {' '}· Source code:{' '}
               <a href="https://github.com/Logifi-LLC/V1Report" target="_blank" rel="noopener noreferrer" className="text-v1 hover:underline">
                 GitHub
               </a>
