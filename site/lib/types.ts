@@ -103,6 +103,9 @@ export interface SourceInfo {
 
 export interface V1ReportData {
   generated_at: string;
+  /** Last pipeline check time (bumped on weekly no-change refreshes). */
+  checked_as_of?: string;
+  refresh_kind?: 'no_change' | string;
   bts_as_of: string;
   fred_as_of: string;
   regionals_fetched_at: string;
