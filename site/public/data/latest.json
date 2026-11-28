@@ -1,5 +1,6 @@
 {
   "generated_at": "2026-11-28T17:28:51.151692",
+  "checked_as_of": "2026-11-28T17:28:51.151692",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
@@ -1942,7 +1943,7 @@
       "description": "Live-fetched bonuses, minimums, and class dates",
       "url": "",
       "as_of": "2026-11-27T22:02:31.747405",
-      "frequency": "Monthly",
+      "frequency": "Weekly",
       "notes": "7 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, Air Wisconsin). SkyWest excluded (ToS). FAPA not yet granted."
     }
   ],

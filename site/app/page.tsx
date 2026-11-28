@@ -170,7 +170,9 @@ export default async function Home() {
               .
             </p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
-            <p className="mt-2 text-xs">Page generated: {formatDate(data.generated_at)} ET</p>
+            <p className="mt-2 text-xs">
+              Checked as of {formatDate(data.checked_as_of || data.generated_at)} ET
+            </p>
           </div>
         </section>
         
@@ -580,7 +582,7 @@ export default async function Home() {
               <a href="https://github.com/Logifi-LLC/V1Report" target="_blank" rel="noopener noreferrer" className="text-v1 hover:underline">
                 GitHub
               </a>
-              {' '}· Generated {formatDate(data.generated_at)} ET
+              {' '}· Checked {formatDate(data.checked_as_of || data.generated_at)} ET
             </p>
           </div>
         </footer>
