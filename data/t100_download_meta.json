@@ -1,0 +1,52 @@
+{
+  "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
+  "table": "T-100 Domestic Segment (U.S. Carriers)",
+  "download_date": "2026-11-28",
+  "years_attempted": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "years_ok": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "errors": [],
+  "majors_carriers": [
+    "AA",
+    "AS",
+    "B6",
+    "DL",
+    "UA",
+    "WN"
+  ],
+  "fields": [
+    "UNIQUE_CARRIER",
+    "YEAR",
+    "QUARTER",
+    "MONTH",
+    "SEATS",
+    "DISTANCE",
+    "DEPARTURES_PERFORMED"
+  ],
+  "row_count": 1648309,
+  "combined_csv": "data/t100_raw.csv",
+  "raw_dir": "data/t100_raw"
+}

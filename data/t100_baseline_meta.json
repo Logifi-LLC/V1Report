@@ -1,0 +1,34 @@
+{
+  "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
+  "download_date": "2026-11-28",
+  "quarter_count": 43,
+  "panel_mean_yoy_pct": 10.34777916415672,
+  "panel_yoy_quarter_count": 39,
+  "per_carrier_quarter_counts": {
+    "AA": 43,
+    "UA": 43,
+    "DL": 43,
+    "WN": 43,
+    "AS": 43,
+    "B6": 43
+  },
+  "asm_csv": "data/t100_quarterly_asm.csv",
+  "yoy_csv": "data/t100_yoy_growth.csv",
+  "raw_row_meta": {
+    "years_ok": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "row_count": 1648309,
+    "errors": []
+  }
+}
