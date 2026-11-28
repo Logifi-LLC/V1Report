@@ -9,7 +9,7 @@ const config = {
     headless: true,
   },
   webServer: {
-    command: 'python3 -m http.server 3000 --directory site/out',
+    command: 'npm run start --prefix site',
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

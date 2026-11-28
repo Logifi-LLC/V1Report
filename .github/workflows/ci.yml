@@ -61,6 +61,11 @@ jobs:
         cd site
         npm ci
     
+    - name: Unit tests (subscribe validation/endpoint)
+      run: |
+        cd site
+        npm run test:unit
+    
     - name: Build Next.js site
       run: |
         cd site
@@ -68,17 +73,9 @@ jobs:
     
     - name: Check build artifacts
       run: |
-        ls -lh site/out/
-        test -f site/out/index.html
-        test -f site/out/data/history.csv
+        test -d site/.next
+        test -f site/.next/BUILD_ID
         echo "Site built successfully"
-
-    - name: Upload static site
-      uses: actions/upload-artifact@v4
-      with:
-        name: site-out
-        path: site/out
-        retention-days: 1
 
   playwright-gauges:
     runs-on: ubuntu-latest
@@ -86,6 +83,17 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Generate latest.json
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy
+        python pipeline/publish_data.py
 
     - name: Set up Node.js
       uses: actions/setup-node@v4
@@ -97,16 +105,15 @@ jobs:
         npm ci
         cd site && npm ci
 
-    - name: Download static site
-      uses: actions/download-artifact@v4
-      with:
-        name: site-out
-        path: site/out
+    - name: Build Next.js site
+      run: |
+        cd site
+        npm run build
 
     - name: Install Playwright browser
       run: npx playwright install --with-deps chromium
 
-    - name: Run Playwright gauge checks
+    - name: Run Playwright checks
       run: npx playwright test
       env:
         CI: true
