@@ -471,7 +471,9 @@ export default async function Home() {
           <section className="v1-card v1-enter">
             <h2 className="text-2xl font-bold mb-2 text-ink">History</h2>
             <p className="text-sm text-ink-muted mb-6">
-              Majors and Regionals scores. Regionals gaps mean the month was not computable.
+              Majors and Regionals scores. The newest month matches the headline
+              gauges; older months use the base series only. Regionals gaps mean
+              the month was not computable.
             </p>
             <HistoryChart data={historyPoints} />
           </section>

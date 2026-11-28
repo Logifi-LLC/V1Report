@@ -15,7 +15,12 @@ if str(pipeline_dir) not in sys.path:
 
 from scoring_core import score_majors_m3, score_regionals_bonus, MAJ, REG
 from data_loader import load_historical_bts, load_historical_fred, load_historical_bonuses
-from build_history import build_full_history, history_for_chart, write_history_csv
+from build_history import (
+    apply_headline_scores,
+    build_full_history,
+    history_for_chart,
+    write_history_csv,
+)
 
 # Optional import for extractions
 try:
@@ -205,10 +210,9 @@ def generate_latest_json(
             }
             regional_carriers.append(carrier_data)
     
-    # Full history (Majors M3 + Regionals BTS base); null regionals stay null
+    # Full history (Majors M3 + Regionals BTS base); null regionals stay null.
+    # Newest row is aligned to headline scores after final_regionals is known.
     full_history = build_full_history(bts_df, fred_series)
-    history_chart = history_for_chart(full_history)
-    history_12m = history_chart[-12:] if len(history_chart) >= 12 else history_chart
 
     # Build sources list
     sources = [
@@ -269,6 +273,15 @@ def generate_latest_json(
 
     # Prefer existing sources notes (e.g. 7-carrier regional note) when present
     final_sources = existing_sources if existing_sources else sources
+
+    # Align newest history month to published headline (guidance + bonus overlay)
+    full_history = apply_headline_scores(
+        full_history,
+        majors_data['score'],
+        final_regionals.get('score'),
+    )
+    history_chart = history_for_chart(full_history)
+    history_12m = history_chart[-12:] if len(history_chart) >= 12 else history_chart
     
     data = {
         'generated_at': datetime.now().isoformat(),
