@@ -94,9 +94,7 @@ test.describe('Gauge Rendering with Guidance', () => {
   test('Main page has score-month labels and no Republic disclosure', async ({ page }) => {
     await expect(page.getByText(/Majors employment trend:/).first()).toBeVisible();
     await expect(page.getByText(/Regional data as of/)).toBeVisible();
-    await expect(page.getByTestId('majors-subreadings')).toBeVisible();
-    await expect(page.getByTestId('majors-subreadings').getByText('Employment trend')).toBeVisible();
-    await expect(page.getByTestId('majors-subreadings').getByText('Hiring pace')).toBeVisible();
+    await expect(page.getByTestId('majors-subreadings')).toHaveCount(0);
     const bodyText = await page.locator('body').innerText();
     for (const snippet of DISCLOSURE_SNIPPETS) {
       expect(bodyText).not.toContain(snippet);

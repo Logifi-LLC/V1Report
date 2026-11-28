@@ -156,27 +156,7 @@ export default async function Home() {
         {/* Current Reading */}
         <section className="v1-enter">
           <div className="grid md:grid-cols-2 gap-8 mb-6">
-            <div>
-              <Gauge title="Majors" reading={data.majors} />
-              <div className="mt-4 grid grid-cols-2 gap-3 text-sm" data-testid="majors-subreadings">
-                <div className="rounded-lg border border-gray-800/50 bg-panel p-3">
-                  <p className="text-xs text-ink-muted">Employment trend</p>
-                  <p className="text-lg font-bold text-ink">{Math.round(employmentScore)}</p>
-                  <p className="text-xs text-ink-muted mt-1">
-                    BTS {btsScoreMonth}; FRED {fredScoreMonth}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-gray-800/50 bg-panel p-3">
-                  <p className="text-xs text-ink-muted">Hiring pace</p>
-                  <p className="text-lg font-bold text-ink">{Math.round(hiringPaceScore)}</p>
-                  <p className="text-xs text-ink-muted mt-1">
-                    {hiringPaceAsOf
-                      ? `Hires as of ${hiringPaceAsOf}`
-                      : 'Awaiting hire inputs'}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <Gauge title="Majors" reading={data.majors} />
             <Gauge title="Entry-Level / Regionals" reading={data.regionals} />
           </div>
           
