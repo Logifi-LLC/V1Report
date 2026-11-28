@@ -13,6 +13,7 @@ from scoring_core import score_majors_m3
 from data_loader import load_historical_bts, load_historical_fred
 from scoring_regionals_unified import score_regionals_unified as score_regionals_v3, score_regionals_base_unified
 from scoring_regionals_v3 import load_live_regionals_json
+from fetch_deliveries import get_deliveries_data
 
 
 def get_zone(score: Optional[float]) -> str:
@@ -178,11 +179,19 @@ def generate_latest_json_v2(
         }
     ]
     
-    # Deliveries tile (placeholder - no free reliable source)
+    # Deliveries tile (Boeing 737 narrowbody data from quarterly earnings)
+    deliveries_data = get_deliveries_data()
     deliveries_tile = {
-        'available': False,
-        'placeholder': True,
-        'reason': 'No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only.'
+        'available': True,
+        'latest_quarter': deliveries_data['latest_quarter'],
+        'latest_quarter_deliveries': deliveries_data['latest_quarter_deliveries'],
+        'trailing_12mo': deliveries_data['trailing_12mo'],
+        'yoy_change': deliveries_data['yoy_change'],
+        'yoy_pct': deliveries_data['yoy_pct'],
+        'as_of': deliveries_data['as_of'],
+        'source_name': deliveries_data['source_name'],
+        'source_url': deliveries_data['source_url'],
+        'notes': deliveries_data['notes']
     }
     
     # Guidance tile - awaiting first approved update

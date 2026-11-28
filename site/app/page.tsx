@@ -241,18 +241,34 @@ export default async function Home() {
               )}
             </div>
             
-            {/* Aircraft Deliveries - Placeholder */}
-            <div className="border rounded-lg p-4 bg-gray-50">
+            {/* Aircraft Deliveries */}
+            <div className="border rounded-lg p-4">
               <h3 className="font-semibold text-lg mb-3">Aircraft Deliveries</h3>
-              {data.deliveries_tile?.placeholder ? (
-                <div>
-                  <p className="text-sm text-gray-600 italic mb-2">
-                    Placeholder: No free public source available
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {data.deliveries_tile.reason}
-                  </p>
-                </div>
+              {data.deliveries_tile?.available ? (
+                <dl className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">{data.deliveries_tile.latest_quarter}:</dt>
+                    <dd className="font-medium">{data.deliveries_tile.latest_quarter_deliveries} aircraft</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">Trailing 12 months:</dt>
+                    <dd className="font-medium">{data.deliveries_tile.trailing_12mo}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">vs Prior year:</dt>
+                    <dd className="font-medium text-green-600">+{data.deliveries_tile.yoy_change} (+{data.deliveries_tile.yoy_pct?.toFixed(1)}%)</dd>
+                  </div>
+                  <div className="mt-3 pt-3 border-t">
+                    <p className="text-xs text-gray-500">
+                      {data.deliveries_tile.notes}
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      <a href={data.deliveries_tile.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                        {data.deliveries_tile.source_name}
+                      </a>
+                    </p>
+                  </div>
+                </dl>
               ) : (
                 <p className="text-sm text-gray-600">No data available</p>
               )}

@@ -64,8 +64,17 @@ export interface V1ReportData {
   
   deliveries_tile?: {
     available: boolean;
-    placeholder: boolean;
-    reason: string;
+    latest_quarter?: string;
+    latest_quarter_deliveries?: number;
+    trailing_12mo?: number;
+    yoy_change?: number;
+    yoy_pct?: number;
+    as_of?: string;
+    source_name?: string;
+    source_url?: string;
+    notes?: string;
+    placeholder?: boolean;
+    reason?: string;
   };
   guidance_tile?: {
     available: boolean;

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T00:41:26.626646",
+  "generated_at": "2026-11-28T00:59:10.604586",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
@@ -262,9 +262,16 @@
     }
   ],
   "deliveries_tile": {
-    "available": false,
-    "placeholder": true,
-    "reason": "No reliable free public data source for narrow-body deliveries. Boeing and Airbus publish annual/quarterly summaries but not monthly machine-level delivery schedules. FlightGlobal and Cirium have this data but are subscription-only."
+    "available": true,
+    "latest_quarter": "Q3 2026",
+    "latest_quarter_deliveries": 124,
+    "trailing_12mo": 484,
+    "yoy_change": 37,
+    "yoy_pct": 8.277404921700224,
+    "as_of": "2026-09-30",
+    "source_name": "Boeing Q3 2026 Earnings",
+    "source_url": "https://investors.boeing.com/investors/news/press-release-details/2026/Boeing-Reports-Third-Quarter-Results/",
+    "notes": "Boeing 737 narrowbody deliveries only. Excludes widebody (767/777/787). Airbus data available but not yet automated."
   },
   "guidance_tile": {
     "available": false,
