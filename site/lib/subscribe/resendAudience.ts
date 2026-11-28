@@ -80,10 +80,9 @@ export function createResendAudienceClient(
       const unsubscribeUrl = `${config.appUrl}/api/unsubscribe/?token=${encodeURIComponent(unsubToken)}`;
 
       const text = [
-        'Confirm your V1 Report subscription',
+        'Confirm V1 Report signup',
         '',
-        'You asked to get one email a month when the gauges update.',
-        'Confirm by opening this link:',
+        'One email a month when gauges update. Confirm here:',
         confirmUrl,
         '',
         'If you did not request this, ignore this email.',
@@ -93,9 +92,9 @@ export function createResendAudienceClient(
 
       const html = `
         <div style="font-family: Quicksand, Helvetica, Arial, sans-serif; color: #111827; line-height: 1.5;">
-          <p style="font-size: 16px; font-weight: 700;">Confirm your V1 Report subscription</p>
-          <p>You asked to get one email a month when the gauges update.</p>
-          <p><a href="${confirmUrl}" style="display:inline-block;background:#14b8a6;color:#0a0e1a;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700;">Confirm subscription</a></p>
+          <p style="font-size: 16px; font-weight: 700;">Confirm V1 Report signup</p>
+          <p>One email a month when gauges update.</p>
+          <p><a href="${confirmUrl}" style="display:inline-block;background:#14b8a6;color:#0a0e1a;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700;">Confirm signup</a></p>
           <p style="font-size: 13px; color: #4b5563;">If you did not request this, ignore this email.</p>
           <p style="font-size: 12px; color: #6b7280;"><a href="${unsubscribeUrl}">Unsubscribe</a></p>
         </div>
@@ -104,7 +103,7 @@ export function createResendAudienceClient(
       const { error } = await resend.emails.send({
         from: config.fromEmail,
         to: email,
-        subject: 'Confirm your V1 Report subscription',
+        subject: 'Confirm V1 Report signup',
         text,
         html,
         headers: unsubscribeHeaders(unsubscribeUrl),

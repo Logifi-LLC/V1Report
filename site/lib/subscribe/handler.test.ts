@@ -46,7 +46,7 @@ describe('handleSubscribe', () => {
     const result = await handleSubscribe(jsonRequest({ email: 'a@b.co' }), {
       getConfig: () => ({
         ok: false,
-        message: 'Email signup is temporarily unavailable. Try again later.',
+        message: 'Email signup unavailable right now. Try again later.',
       }),
     });
     assert.equal(result.status, 503);

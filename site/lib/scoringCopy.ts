@@ -5,13 +5,13 @@
 
 export const MAJORS_SCORING = {
   headline:
-    'Majors is half employment trend and half hiring pace. Employment trend scores BTS and FRED year-over-year headcount against a fixed 1990-2019 reference (not a rolling 10-year window). Hiring pace annualizes year-to-date pilot hires at Delta, United, and American and scores that pace against ALPA published annual major-hiring totals.',
+    'Majors is 50% employment trend and 50% hiring pace. Employment trend: BTS and FRED YoY headcount vs a fixed 1990-2019 reference. Hiring pace: Big-3 YTD hires, annualized, scored against ALPA annual major-hiring totals.',
   weightsActive:
-    'Equal weights: employment trend 50%, hiring pace 50%. Capacity guidance is informational only and is not blended into the gauge.',
+    'Weights: employment trend 50%, hiring pace 50%. Capacity guidance is on the Industry Guidance tile and is not scored.',
   weightsInactive:
-    'Equal weights: employment trend 50%, hiring pace 50%. Capacity guidance is informational only and is not blended into the gauge.',
+    'Weights: employment trend 50%, hiring pace 50%. Capacity guidance is on the Industry Guidance tile and is not scored.',
   guidanceDetail:
-    'Approved quarterly capacity guidance still appears on the Industry Guidance tile (verbatim SEC quotes). It is not a scored Majors component.',
+    'SEC capacity quotes appear on the Industry Guidance tile. They are not scored.',
   bulletsActive: [
     'Employment trend (BTS + FRED YoY vs 1990-2019): 50%',
     'Hiring pace (Big-3 YTD annualized vs ALPA annual totals): 50%',
@@ -24,9 +24,9 @@ export const MAJORS_SCORING = {
 
 export const REGIONALS_SCORING = {
   headline:
-    'Regionals uses a constant-panel BTS P-1(a) regional headcount series (YoY 30% / 3-mo momentum 70%) plus a bonus overlay from publicly posted recruiting pages.',
+    'Regionals: constant-panel BTS P-1(a) headcount (YoY 30%, 3-mo momentum 70%) plus a bonus overlay from public recruiting pages.',
   detail:
-    'Constant-panel comparisons exclude shutdowns (e.g. ExpressJet Aug 2022). Bonus boost adds 0-20 points when posted bonuses are high. Live recruiting coverage is the carriers with data this month (not a fixed "17-carrier" marketing count). SkyWest and FAPA are excluded by terms.',
+    'Shutdowns are dropped from the panel (e.g. ExpressJet Aug 2022). Bonus overlay adds 0-20 points from posted bonuses. Coverage is whoever posts this month. SkyWest and FAPA are excluded by terms.',
   bullets: [
     'Regional headcount YoY: 30%',
     'Regional headcount 3-mo momentum: 70%',

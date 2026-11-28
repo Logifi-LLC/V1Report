@@ -133,7 +133,7 @@ export default async function Home() {
           <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-start">
             <div className="flex-1 v1-enter min-w-0">
               <h1 className="text-3xl sm:text-4xl font-bold text-ink break-words">V1 Report</h1>
-              <p className="text-ink-secondary mt-2">Airline Pilot Hiring Meter</p>
+              <p className="text-ink-secondary mt-2">Pilot hiring meter</p>
               <div className="mt-2 text-sm">
                 <a 
                   href="https://www.logifi.io" 
@@ -178,11 +178,11 @@ export default async function Home() {
         
         {/* Factor Cards */}
         <section className="v1-card v1-enter">
-          <h2 className="text-2xl font-bold mb-4 text-ink">What&apos;s Driving the Scores</h2>
+          <h2 className="text-2xl font-bold mb-4 text-ink">Factors</h2>
           
           {/* Majors Factors */}
           <div className="mb-6">
-            <h3 className="text-lg font-bold mb-3 text-ink">Majors Hiring Factors</h3>
+            <h3 className="text-lg font-bold mb-3 text-ink">Majors</h3>
             <div className="grid md:grid-cols-2 gap-4">
               <FactorCard
                 name="Employment trend"
@@ -211,11 +211,11 @@ export default async function Home() {
           
           {/* Regionals Factors */}
           <div>
-            <h3 className="text-lg font-bold mb-3 text-ink">Regional Hiring Factors</h3>
+            <h3 className="text-lg font-bold mb-3 text-ink">Regionals</h3>
             <div className="grid md:grid-cols-2 gap-4">
               <FactorCard
                 name="Regional Headcount YoY"
-                description="Year-over-year employment change at regional carriers"
+                description="YoY employment change at regional carriers"
                 score={data.regionals.yoy_pct || 0}
                 weight={30}
                 impact="medium"
@@ -224,7 +224,7 @@ export default async function Home() {
               />
               <FactorCard
                 name="Regional Headcount 3-Mo Momentum"
-                description="Employment trend over recent quarter"
+                description="Headcount change over the recent quarter"
                 score={data.regionals.mom3_pct || 0}
                 weight={70}
                 impact="high"
@@ -234,7 +234,7 @@ export default async function Home() {
               {data.regionals.bonus_index_k && (
                 <FactorCard
                   name="Bonus Boost"
-                  description={`Sign-on bonus overlay: $${data.regionals.bonus_index_k}k median adds ${data.regionals.bonus_boost?.toFixed(1)} points`}
+                  description={`Posted bonus overlay: $${data.regionals.bonus_index_k}k median adds ${data.regionals.bonus_boost?.toFixed(1)} points`}
                   score={data.regionals.bonus_boost || 0}
                   weight={0}
                   impact="low"
@@ -245,35 +245,16 @@ export default async function Home() {
               )}
             </div>
           </div>
-          
-          {/* Methodology note */}
-          <div className="mt-4 pt-4 border-t border-gray-800/50">
-            <h4 className="text-sm font-bold mb-2 text-ink">Understanding the Scores</h4>
-            <p className="text-xs text-ink-muted mb-2">
-              Zones are the same 0-100 scale for both gauges. Majors employment trend uses a
-              fixed 1990-2019 baseline so the 2021-23 boom does not redefine &quot;normal.&quot;
-              Hiring pace uses ALPA published annual major-hiring totals as its reference.
-            </p>
-            <p className="text-xs text-ink-muted mb-2">
-              <strong className="text-ink-secondary">Majors</strong>  -  {MAJORS_SCORING.headline}{' '}
-              {MAJORS_SCORING.weightsActive}{' '}
-              {MAJORS_SCORING.guidanceDetail}
-            </p>
-            <p className="text-xs text-ink-muted">
-              <strong className="text-ink-secondary">Regionals</strong>  -  {REGIONALS_SCORING.headline}{' '}
-              {REGIONALS_SCORING.detail}
-            </p>
-          </div>
         </section>
         
-        {/* This Month's Signals */}
+        {/* This month */}
         <section className="v1-card v1-enter">
-          <h2 className="text-2xl font-bold mb-6 text-ink">This Month&apos;s Signals</h2>
+          <h2 className="text-2xl font-bold mb-6 text-ink">This month</h2>
           
           <div className="grid md:grid-cols-2 gap-6">
             {/* Majors Components */}
             <div className="v1-panel">
-              <h3 className="font-bold text-lg mb-3 text-ink">Majors Sub-Readings</h3>
+              <h3 className="font-bold text-lg mb-3 text-ink">Majors</h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-ink-muted">Employment trend:</dt>
@@ -329,7 +310,7 @@ export default async function Home() {
                   </div>
                 </dl>
               ) : (
-                <p className="text-sm text-ink-muted">No data available</p>
+                <p className="text-sm text-ink-muted">No data</p>
               )}
             </div>
             
@@ -353,7 +334,7 @@ export default async function Home() {
                             {item.ticker ? ` (${item.ticker})` : ''}
                           </a>
                           {item.panel === 'regionals' && (
-                            <span className="text-ink-muted">Regionals · informational</span>
+                            <span className="text-ink-muted">Regionals · info only</span>
                           )}
                         </div>
                         <p className="text-ink-secondary mt-0.5">
@@ -387,15 +368,15 @@ export default async function Home() {
               ) : (
                 <p className="text-sm text-ink-muted italic">
                   {data.guidance_tile?.awaiting_approval 
-                    ? 'Awaiting first approved update' 
-                    : 'No recent guidance available'}
+                    ? 'No approved update yet' 
+                    : 'No recent guidance'}
                 </p>
               )}
             </div>
             
             {/* Regional Hiring */}
             <div className="v1-panel">
-              <h3 className="font-bold text-lg mb-3 text-ink">Regional Hiring & Bonuses</h3>
+              <h3 className="font-bold text-lg mb-3 text-ink">Regional hiring</h3>
               
               <dl className="space-y-2 text-sm mb-3">
                 <div className="flex justify-between">
@@ -416,7 +397,7 @@ export default async function Home() {
               
               {data.regional_carriers.length > 0 && (
                 <div className="border-t border-gray-800/50 pt-3">
-                  <h4 className="text-xs font-bold text-ink-secondary mb-2">Carrier Details</h4>
+                  <h4 className="text-xs font-bold text-ink-secondary mb-2">Carriers</h4>
                   <div className="space-y-2">
                     {data.regional_carriers.map((carrier: any) => (
                       <div key={carrier.code} className="text-xs border-l-2 border-v1/40 pl-2">
@@ -425,7 +406,7 @@ export default async function Home() {
                           <div className="text-hot">Fetch failed: {carrier.fetch_error.substring(0, 50)}...</div>
                         ) : carrier.confidence === 'blocked' ? (
                           <div className="text-ink-muted italic text-xs">
-                            {carrier.status_display || 'Unavailable (site blocks automated reads)'}
+                            {carrier.status_display || 'Unavailable (blocked)'}
                           </div>
                         ) : (
                           <>
@@ -476,9 +457,8 @@ export default async function Home() {
           <section className="v1-card v1-enter">
             <h2 className="text-2xl font-bold mb-2 text-ink">History</h2>
             <p className="text-sm text-ink-muted mb-6">
-              Majors and Regionals scores. The newest month matches the headline
-              gauges; older months use the base series only. Regionals gaps mean
-              the month was not computable.
+              Newest month matches the gauges. Older months use the base series
+              only. Gaps mean the month was not computable.
             </p>
             <HistoryChart data={historyPoints} />
           </section>
@@ -488,10 +468,10 @@ export default async function Home() {
         
         {/* How It's Scored */}
         <section className="v1-card v1-enter">
-          <h2 className="text-2xl font-bold mb-4 text-ink">How It&apos;s Scored</h2>
+          <h2 className="text-2xl font-bold mb-4 text-ink">How it&apos;s scored</h2>
           
           <div className="prose prose-sm max-w-none prose-invert">
-            <h3 className="text-lg font-bold mt-4 text-ink">Majors Gauge</h3>
+            <h3 className="text-lg font-bold mt-4 text-ink">Majors</h3>
             <p className="text-ink-secondary">{MAJORS_SCORING.headline}</p>
             <p className="text-ink-secondary">{MAJORS_SCORING.weightsActive}</p>
             <ul className="text-ink-secondary list-disc pl-5 space-y-1">
@@ -501,7 +481,7 @@ export default async function Home() {
             </ul>
             <p className="text-ink-secondary">{MAJORS_SCORING.guidanceDetail}</p>
             
-            <h3 className="text-lg font-bold mt-4 text-ink">Regionals Gauge</h3>
+            <h3 className="text-lg font-bold mt-4 text-ink">Regionals</h3>
             <p className="text-ink-secondary">{REGIONALS_SCORING.headline}</p>
             <ul className="text-ink-secondary list-disc pl-5 space-y-1">
               {REGIONALS_SCORING.bullets.map((b) => (
@@ -509,7 +489,7 @@ export default async function Home() {
               ))}
             </ul>
             <p className="text-ink-muted text-sm italic mt-2">
-              Carriers with recruiting data this month:{' '}
+              Recruiting data this month:{' '}
               {carriersWithData.map((c: any) => c.name).join(', ') || 'none'}.{' '}
               {REGIONALS_SCORING.detail}
             </p>
@@ -521,12 +501,11 @@ export default async function Home() {
               ))}
             </ul>
             
-            <h3 className="text-lg font-bold mt-4 text-ink">What This Isn&apos;t</h3>
+            <h3 className="text-lg font-bold mt-4 text-ink">What this isn&apos;t</h3>
             <p className="text-ink-secondary">
-              This is <strong className="text-ink">not</strong> a count of open positions or new-hire class dates. 
-              BTS data is all employees (not pilots only) with a ~6-week lag. FRED is industry-wide 
-              air transportation employment. Regional bonuses are what carriers post publicly, not 
-              necessarily what every new hire receives.
+              Not open seats or class dates. BTS is all employees (~6-week lag),
+              not pilots only. FRED is industry-wide air transportation. Bonuses
+              are what carriers post, not what every hire gets.
             </p>
           </div>
         </section>
@@ -539,7 +518,7 @@ export default async function Home() {
             <div>
               <h3 className="font-bold text-ink">BTS Schedule P-1(a)</h3>
               <p className="text-sm text-ink-secondary">
-                Monthly carrier employment (EMPFTE). Public domain U.S. government data.
+                Monthly carrier employment (EMPFTE). U.S. government public data.
               </p>
               <p className="text-xs text-ink-muted mt-1">
                 Score month: {btsScoreMonth} ·{' '}
@@ -565,16 +544,16 @@ export default async function Home() {
             </div>
             
             <div>
-              <h3 className="font-bold text-ink">Regional Airline Recruiting Pages</h3>
+              <h3 className="font-bold text-ink">Regional recruiting pages</h3>
               <p className="text-sm text-ink-secondary">
-                Publicly posted hiring bonuses and minimums. Carriers with data this month:{' '}
+                Posted bonuses and minimums. Data this month:{' '}
                 {carriersWithData.map((c: any) => c.name).join(', ') || 'none'}.
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Historical data (2015-2023) from Wayback Machine snapshots.
+                History (2015-2023) from Wayback Machine snapshots.
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Not included: SkyWest (terms prohibit automated collection), FAPA (not yet granted permission).
+                Not included: SkyWest (terms block automated collection), FAPA (no permission yet).
               </p>
             </div>
           </div>
@@ -584,7 +563,7 @@ export default async function Home() {
         <footer className="border-t border-gray-800/50 pt-8 pb-12">
           <div className="text-sm text-ink-muted space-y-3">
             <p>
-              This page is information, not career advice. Data is provided as-is from public sources.
+              Information only, not career advice. Data as-is from public sources.
             </p>
             
             <p>
