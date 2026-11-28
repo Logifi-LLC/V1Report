@@ -1,13 +1,34 @@
 import type { Metadata, Viewport } from 'next';
-import { Quicksand } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-// Self-hosted at build time via next/font (no runtime CDN)
-const quicksand = Quicksand({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Self-hosted Quicksand woff2 (no Google Fonts fetch at build or runtime)
+const quicksand = localFont({
+  src: [
+    {
+      path: './fonts/quicksand-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/quicksand-latin-500-normal.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+    {
+      path: './fonts/quicksand-latin-600-normal.woff2',
+      weight: '600',
+      style: 'normal',
+    },
+    {
+      path: './fonts/quicksand-latin-700-normal.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
   display: 'swap',
   variable: '--font-quicksand',
+  fallback: ['Quicksand', 'sans-serif'],
 });
 
 export const metadata: Metadata = {
