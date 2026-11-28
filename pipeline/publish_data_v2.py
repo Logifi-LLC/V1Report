@@ -195,12 +195,23 @@ def generate_latest_json_v2(
     }
     
     # Guidance tile - awaiting first approved update
-    # Sample data only appears in dry-run email, never on public site
-    guidance_tile = {
-        'available': False,
-        'awaiting_approval': True,
-        'message': 'Awaiting first approved update'
-    }
+    # Draft guidance for approval email (not shown on public site until approved)
+    try:
+        from draft_guidance import draft_guidance
+        draft_data = draft_guidance()
+        guidance_tile = {
+            'available': False,
+            'awaiting_approval': True,
+            'message': 'Awaiting first approved update',
+            'draft': draft_data  # For approval email only, not public site
+        }
+    except Exception as e:
+        print(f"Warning: Could not generate guidance draft: {e}")
+        guidance_tile = {
+            'available': False,
+            'awaiting_approval': True,
+            'message': 'Awaiting first approved update'
+        }
     
     # Build complete data structure
     data = {
