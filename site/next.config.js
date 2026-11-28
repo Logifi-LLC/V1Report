@@ -7,6 +7,15 @@ const nextConfig = {
   },
   trailingSlash: true,
   basePath: '',
+  // Ensure vote APIs can read the published official scores at runtime.
+  experimental: {
+    outputFileTracingIncludes: {
+      '/api/vote': ['./public/data/latest.json'],
+      '/api/pilot-score': ['./public/data/latest.json'],
+      '/api/vote/route': ['./public/data/latest.json'],
+      '/api/pilot-score/route': ['./public/data/latest.json'],
+    },
+  },
 }
 
 module.exports = nextConfig

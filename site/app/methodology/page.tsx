@@ -69,6 +69,17 @@ export default function MethodologyPage() {
         </section>
 
         <section className="v1-card v1-enter space-y-4">
+          <h2 className="text-xl font-bold text-ink">Pilot Score</h2>
+          <p className="text-sm text-ink-secondary">
+            Pilot score is reader sentiment, shown separately, not part of the official score.
+            Readers can vote Higher or Lower once per gauge per week; each vote moves the pilot
+            reading by 0.5, clamped 0-100. It starts at the official score and resets to the new
+            official score at the start of each month. Month-end snapshots are stored for possible
+            future metric use and are not blended into the official gauges.
+          </p>
+        </section>
+
+        <section className="v1-card v1-enter space-y-4">
           <h2 className="text-xl font-bold text-ink">Zones</h2>
           <ul className="text-sm text-ink-secondary list-disc pl-5 space-y-1">
             {ZONES.map((z) => (

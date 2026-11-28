@@ -174,6 +174,15 @@ Both gauges use the same zone boundaries:
 
 For Majors Part A, a score near 50 means the current YoY change sits near the middle of the 1990-2019 reference, not "average of the last 10 years."
 
+## Pilot Score
+
+Pilot score is reader sentiment, shown separately, not part of the official score.
+
+- Starts each month at the published official gauge score.
+- Each Higher vote adds 0.5; each Lower vote subtracts 0.5; clamped 0-100.
+- One vote per gauge per browser per week (localStorage/cookie) plus a hashed-IP limit server-side.
+- Month-end snapshots are stored for possible future metric use and are not blended into the official gauges.
+
 ## Update Frequency
 
 - **Majors Part A:** Monthly, after BTS P-1(a) and FRED releases

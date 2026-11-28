@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:unit": "tsx --test lib/subscribe/*.test.ts"
+    "test:unit": "tsx --test lib/subscribe/*.test.ts lib/vote/*.test.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
