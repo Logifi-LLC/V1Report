@@ -293,7 +293,7 @@ export default async function Home() {
             </div>
             
             {/* Industry Guidance */}
-            <div className="border rounded-lg p-4 bg-gray-50">
+            <div className="border rounded-lg p-4 bg-gray-50 self-start">
               <h3 className="font-semibold text-lg mb-3">Industry Guidance</h3>
               {data.guidance_tile?.available && data.guidance_tile.items ? (
                 <div>
@@ -357,22 +357,32 @@ export default async function Home() {
                         ) : (
                           <>
                             {carrier.bonus ? (
-                              <div className="text-gray-600">
-                                💰 ${(carrier.bonus / 1000).toFixed(1)}k {carrier.bonus_type || 'bonus'}
+                              <div className="text-gray-700">
+                                <span className="text-xs uppercase text-gray-500">Sign-on</span>{' '}
+                                <span className="font-semibold text-gray-900">
+                                  ${carrier.bonus >= 1000 ? `${(carrier.bonus / 1000).toFixed(carrier.bonus % 1000 === 0 ? 0 : 1)}k` : carrier.bonus} {carrier.bonus_type || 'FO'}
+                                </span>
                               </div>
                             ) : (
-                              <div className="text-gray-500">No bonus posted</div>
+                              <div className="text-gray-500 italic text-xs">No bonus posted</div>
                             )}
                             {carrier.dec_captain_bonus && (
-                              <div className="text-gray-600">
-                                💼 ${(carrier.dec_captain_bonus / 1000).toFixed(0)}k DEC Captain
+                              <div className="text-gray-700">
+                                <span className="text-xs uppercase text-gray-500">Retention</span>{' '}
+                                <span className="font-semibold text-gray-900">
+                                  ${carrier.dec_captain_bonus >= 1000 ? `${(carrier.dec_captain_bonus / 1000).toFixed(0)}k` : carrier.dec_captain_bonus} DEC Captain
+                                </span>
                               </div>
                             )}
                             {carrier.minimums_text && (
-                              <div className="text-gray-600">📋 {carrier.minimums_text}</div>
+                              <div className="text-gray-500 text-xs">
+                                <span className="uppercase text-gray-400">Mins</span> {carrier.minimums_text}
+                              </div>
                             )}
                             {carrier.class_dates && carrier.class_dates.length > 0 && (
-                              <div className="text-gray-600">📅 {carrier.class_dates[0]}</div>
+                              <div className="text-gray-500 text-xs">
+                                <span className="uppercase text-gray-400">Class</span> {carrier.class_dates[0]}
+                              </div>
                             )}
                           </>
                         )}
