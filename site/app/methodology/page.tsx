@@ -70,6 +70,16 @@ export default function MethodologyPage() {
         </section>
 
         <section className="v1-card v1-enter space-y-4">
+          <h2 className="text-xl font-bold text-ink">Pilot score</h2>
+          <p className="text-sm text-ink-secondary">
+            Pilot score is reader sentiment, shown separately, not part of the official score.
+            Higher or Lower once per gauge per week moves it by 0.5 (0-100). It starts at the
+            official score and resets each month. Month-end snapshots are stored for later
+            metric use and are not scored.
+          </p>
+        </section>
+
+        <section className="v1-card v1-enter space-y-4">
           <h2 className="text-xl font-bold text-ink">Update frequency</h2>
           <p className="text-sm text-ink-secondary">
             The pipeline runs weekly. Approval email goes out only when something

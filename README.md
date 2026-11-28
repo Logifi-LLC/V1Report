@@ -201,9 +201,15 @@ Add these as GitHub Actions secrets and in your local `.env` (DO NOT COMMIT):
 | `V1_FROM_EMAIL` | Sender email (must be verified in Resend) | Currently `info@logifi.io` |
 | `V1_TO_EMAIL` | Recipient for approvals and alerts | `derek.farmer@logifi.io` |
 | `NEXT_PUBLIC_APP_URL` | Public site URL used in confirm links | `https://v1report.com` |
+| `SUPABASE_URL` | Supabase project URL for pilot-score voting | Project Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server secret key (prefer new `sb_secret_...`; legacy JWT `service_role` also works). Never expose to the browser. | Project Settings → API Keys |
+| `SUPABASE_SECRET_KEY` | (optional alias) Same as above if you prefer the new env name | Project Settings → API Keys |
+| `VOTE_IP_HASH_SALT` | (optional) Salt for hashing voter IPs; falls back to subscribe/approval secrets | `openssl rand -hex 16` |
 | `VERCEL_TOKEN` | (optional) Vercel deploy hook | https://vercel.com/account/tokens |
 
 Add `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `V1_FROM_EMAIL`, and `SUBSCRIBE_TOKEN_SECRET` (or `APPROVAL_SECRET`) on the Vercel project `v1-report` (Production + Preview). Missing signup env vars make `/api/subscribe` return a friendly 503; the page still loads.
+
+**Pilot score voting:** Apply `supabase/migrations/20261128180000_pilot_scores.sql` in a Supabase project (free tier is enough), then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on Vercel (Production + Preview). Missing those env vars hide the Pilot score widget; the official gauges still load.
 
 **Current state:** Prefer `info@logifi.io` / `v1report@logifi.io` on the verified `logifi.io` Resend domain until `v1report.com` is added in Resend.
 

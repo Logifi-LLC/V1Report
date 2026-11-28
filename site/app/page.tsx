@@ -3,6 +3,7 @@ import HistoryChart from '@/components/HistoryChart';
 import HistoryTable from '@/components/HistoryTable';
 import FactorCard from '@/components/FactorCard';
 import EmailSignup from '@/components/EmailSignup';
+import PilotScore from '@/components/PilotScore';
 import { HistoryDataPoint, HistoryRow, V1ReportData } from '@/lib/types';
 import { formatTimestampET, formatYearMonthUTC } from '@/lib/dates';
 import { MAJORS_SCORING, REGIONALS_SCORING, ZONES } from '@/lib/scoringCopy';
@@ -156,8 +157,17 @@ export default async function Home() {
         {/* Current Reading */}
         <section className="v1-enter">
           <div className="grid md:grid-cols-2 gap-8 mb-6">
-            <Gauge title="Majors" reading={data.majors} />
-            <Gauge title="Entry-Level / Regionals" reading={data.regionals} />
+            <div className="flex flex-col items-center">
+              <Gauge title="Majors" reading={data.majors} />
+              <PilotScore gauge="majors" officialScore={data.majors.score} />
+            </div>
+            <div className="flex flex-col items-center">
+              <Gauge title="Entry-Level / Regionals" reading={data.regionals} />
+              <PilotScore
+                gauge="regionals"
+                officialScore={data.regionals.score}
+              />
+            </div>
           </div>
           
           <div className="text-center text-sm text-ink-muted">
@@ -170,6 +180,9 @@ export default async function Home() {
               .
             </p>
             <p>Regional data as of {formatDate(data.regionals_fetched_at)}</p>
+            <p className="mt-2 text-xs">
+              Pilot score is reader sentiment, shown separately, not part of the official score.
+            </p>
             <p className="mt-2 text-xs">
               Checked as of {formatDate(data.checked_as_of || data.generated_at)} ET
             </p>
@@ -501,6 +514,12 @@ export default async function Home() {
               ))}
             </ul>
             
+            <h3 className="text-lg font-bold mt-4 text-ink">Pilot score</h3>
+            <p className="text-ink-secondary">
+              Pilot score is reader sentiment, shown separately, not part of the official score.
+              Higher or Lower moves it by 0.5. Resets to the official score each month.
+            </p>
+
             <h3 className="text-lg font-bold mt-4 text-ink">What this isn&apos;t</h3>
             <p className="text-ink-secondary">
               Not open seats or class dates. BTS is all employees (~6-week lag),
