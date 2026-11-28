@@ -79,6 +79,9 @@ export default function MethodologyPage() {
             This is not a count of open seats or class dates. Readings show where recent public data
             sits versus the past decade. Contact: info@logifi.io
           </p>
+          <p className="text-sm text-ink-muted">
+            Historical scores are recomputed with today&apos;s method.
+          </p>
         </section>
 
         <footer className="border-t border-gray-800/50 pt-8 pb-12 text-sm text-ink-muted">

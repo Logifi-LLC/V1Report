@@ -33,12 +33,31 @@ export interface RegionalCarrier {
   confidence: 'low' | 'medium' | 'high' | 'blocked';
   status_display?: string;
   status_note?: string;
+  class_dates?: string[];
+  minimums?: Record<string, unknown>;
+  excerpts?: string[];
 }
 
 export interface HistoryDataPoint {
   date: string;
-  majors: number;
-  regionals: number;
+  majors: number | null;
+  regionals: number | null;
+  bts_as_of?: string;
+  fred_as_of?: string;
+}
+
+export interface HistoryRow {
+  date: string;
+  month: string;
+  majors: number | null;
+  regionals: number | null;
+  bts_majors_yoy_pct: number | null;
+  bts_majors_mom3_pct: number | null;
+  fred_ces4348100001: number | null;
+  regionals_yoy_pct: number | null;
+  data_as_of: string;
+  bts_as_of?: string;
+  fred_as_of?: string;
 }
 
 export interface SourceInfo {
@@ -54,6 +73,8 @@ export interface V1ReportData {
   bts_as_of: string;
   fred_as_of: string;
   regionals_fetched_at: string;
+  fred_scored_as_of?: string;
+  score_month_note?: string;
   
   majors: GaugeReading;
   regionals: GaugeReading & {
@@ -73,6 +94,7 @@ export interface V1ReportData {
   regional_carriers: RegionalCarrier[];
   
   history_12m: HistoryDataPoint[];
+  history?: HistoryRow[];
   
   sources: SourceInfo[];
   
