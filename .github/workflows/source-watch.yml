@@ -1,0 +1,82 @@
+name: Source Health Check
+
+on:
+  schedule:
+    # Every Monday at 9 AM ET (2 PM UTC)
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests beautifulsoup4 lxml pyyaml playwright resend
+        playwright install chromium
+    
+    - name: Health check BTS
+      id: bts
+      run: |
+        python pipeline/fetch_bts.py 2>&1 | tee bts_health.log || echo "status=failed" >> $GITHUB_OUTPUT
+        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+          echo "status=ok" >> $GITHUB_OUTPUT
+        else
+          echo "status=failed" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Health check FRED
+      id: fred
+      env:
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      run: |
+        python pipeline/fetch_fred.py "$FRED_API_KEY" 2>&1 | tee fred_health.log || echo "status=failed" >> $GITHUB_OUTPUT
+        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+          echo "status=ok" >> $GITHUB_OUTPUT
+        else
+          echo "status=failed" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Health check regional pages
+      id: regionals
+      run: |
+        python pipeline/fetch_regionals.py --playwright 2>&1 | tee regionals_health.log || echo "status=failed" >> $GITHUB_OUTPUT
+        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+          echo "status=ok" >> $GITHUB_OUTPUT
+        else
+          echo "status=failed" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Send alert if any source failed
+      if: steps.bts.outputs.status == 'failed' || steps.fred.outputs.status == 'failed' || steps.regionals.outputs.status == 'failed'
+      env:
+        RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'v1report@logifi.io' }}
+        V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
+      run: |
+        echo "⚠️ SOURCE BREAK DETECTED"
+        echo ""
+        echo "BTS: ${{ steps.bts.outputs.status }}"
+        echo "FRED: ${{ steps.fred.outputs.status }}"
+        echo "Regionals: ${{ steps.regionals.outputs.status }}"
+        echo ""
+        echo "Alert email would be sent to $V1_TO_EMAIL"
+        # TODO: Implement actual Resend email send
+    
+    - name: Upload health check logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: health-check-${{ github.run_number }}
+        path: |
+          *_health.log
+        retention-days: 7

@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-11-28T01:06:24.179789",
+  "draft_guidance": [],
+  "summary": "No pilot hiring guidance found in latest quarterly filings. Keeping tile as \"Awaiting first approved update\".",
+  "filings_checked": [
+    {
+      "ticker": "AAL",
+      "form": "8-K",
+      "filing_date": "2026-11-20",
+      "accession": "0000006201-26-000081",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000004515&type=8-K&dateb=&owner=exclude&count=1",
+      "airline": "American Airlines"
+    },
+    {
+      "ticker": "DAL",
+      "form": "8-K",
+      "filing_date": "2026-11-06",
+      "accession": "0001193125-26-451940",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000027904&type=8-K&dateb=&owner=exclude&count=1",
+      "airline": "Delta Air Lines"
+    },
+    {
+      "ticker": "UAL",
+      "form": "10-Q",
+      "filing_date": "2026-10-21",
+      "accession": "0000100517-26-000186",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000100517&type=10-Q&dateb=&owner=exclude&count=1",
+      "airline": "United Airlines"
+    },
+    {
+      "ticker": "LUV",
+      "form": "8-K",
+      "filing_date": "2026-11-02",
+      "accession": "0001193125-26-443635",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000092380&type=8-K&dateb=&owner=exclude&count=1",
+      "airline": "Southwest Airlines"
+    },
+    {
+      "ticker": "ALK",
+      "form": "10-Q",
+      "filing_date": "2026-11-06",
+      "accession": "0000766421-26-000049",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000766421&type=10-Q&dateb=&owner=exclude&count=1",
+      "airline": "Alaska Air Group"
+    },
+    {
+      "ticker": "JBLU",
+      "form": "10-Q",
+      "filing_date": "2026-10-26",
+      "accession": "0001158463-26-000097",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001158463&type=10-Q&dateb=&owner=exclude&count=1",
+      "airline": "JetBlue Airways"
+    }
+  ],
+  "notes": "DRAFT ONLY - Requires Derek approval before publication. All guidance lines verified against actual SEC EDGAR filings. No invented content. If filings contain no pilot hiring statements, draft is empty."
+}

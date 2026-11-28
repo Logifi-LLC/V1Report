@@ -1,0 +1,130 @@
+"""
+Test data integrity constraints for latest.json.
+Prevents regressions where publish_data.py overwrites critical fields.
+"""
+import json
+from pathlib import Path
+import pytest
+
+LATEST_JSON = Path(__file__).parent.parent / 'site' / 'public' / 'data' / 'latest.json'
+
+
+def test_regionals_has_real_data():
+    """
+    Fail if regionals.score is 0 with fewer than 4 carriers.
+    Real regionals data should have score > 0 and at least 4 carriers.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    
+    regionals = data['regionals']
+    score = regionals.get('score', 0)
+    
+    # Check if we have real carrier data
+    # empfte can be a float (latest value) or list (history)
+    has_regional_carriers = len(data.get('regional_carriers', [])) >= 4
+    
+    if has_regional_carriers:
+        # We have carrier data, so score must not be 0
+        assert score > 0, f"Regionals has carrier data but score is {score}"
+    else:
+        # Placeholder data is OK if explicitly flagged
+        # But if score is 0 and n_carriers < 4, something is wrong
+        n_carriers = regionals.get('n_carriers', 0)
+        if score == 0.0 and n_carriers < 4:
+            pytest.fail(f"Regionals appears broken: score={score}, n_carriers={n_carriers}")
+
+
+def test_guidance_tile_approved_data():
+    """
+    Fail if guidance_tile is missing approved summary when guidance is approved.
+    When guidance is approved, the tile should have items and not be awaiting_approval.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    
+    guidance_tile = data.get('guidance_tile', {})
+    
+    # If awaiting_approval=True and available=False, that's a placeholder (OK)
+    if guidance_tile.get('awaiting_approval') and not guidance_tile.get('available'):
+        return  # Placeholder is acceptable
+    
+    # If available=True, must have approved data
+    if guidance_tile.get('available'):
+        assert 'items' in guidance_tile, "guidance_tile.available but no items"
+        assert len(guidance_tile.get('items', [])) > 0, "guidance_tile.items is empty"
+        assert 'summary' in guidance_tile, "guidance_tile missing summary"
+        assert 'approved_by' in guidance_tile, "guidance_tile missing approved_by"
+
+
+def test_deliveries_tile_not_placeholder_when_data_exists():
+    """
+    Fail if deliveries_tile is placeholder when Boeing data exists.
+    If we have Boeing delivery data, the tile should not be a placeholder.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    
+    deliveries_tile = data.get('deliveries_tile', {})
+    
+    # If placeholder=True, check if we actually have data
+    if deliveries_tile.get('placeholder'):
+        # This is OK if no data source available
+        assert not deliveries_tile.get('available'), \
+            "deliveries_tile marked as placeholder but available=True"
+    
+    # If available=True, must not be placeholder
+    if deliveries_tile.get('available'):
+        assert not deliveries_tile.get('placeholder'), \
+            "deliveries_tile.available but marked as placeholder"
+        # Should have actual delivery data
+        assert 'latest_quarter_deliveries' in deliveries_tile or 'oem' in deliveries_tile or 'items' in deliveries_tile, \
+            "deliveries_tile.available but no data"
+
+
+def test_majors_score_valid():
+    """Majors score should be in valid range."""
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    
+    majors_score = data['majors']['score']
+    assert 0 <= majors_score <= 100, f"Majors score {majors_score} out of range [0, 100]"
+
+
+def test_guidance_active_consistency():
+    """
+    When guidance_active is true, guidance_weight should be > 0.
+    When false, guidance_weight should be 0.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+    
+    guidance_active = data['majors'].get('guidance_active', False)
+    guidance_weight = data['majors']['components'].get('guidance_weight', 0)
+    
+    if guidance_active:
+        assert guidance_weight > 0, \
+            f"guidance_active=true but guidance_weight={guidance_weight}"
+    else:
+        assert guidance_weight == 0, \
+            f"guidance_active=false but guidance_weight={guidance_weight}"
+
+
+if __name__ == '__main__':
+    # Run tests standalone
+    test_regionals_has_real_data()
+    print("✓ Regionals data integrity")
+    
+    test_guidance_tile_approved_data()
+    print("✓ Guidance tile integrity")
+    
+    test_deliveries_tile_not_placeholder_when_data_exists()
+    print("✓ Deliveries tile integrity")
+    
+    test_majors_score_valid()
+    print("✓ Majors score valid")
+    
+    test_guidance_active_consistency()
+    print("✓ Guidance active consistency")
+    
+    print("\nAll data integrity tests passed")

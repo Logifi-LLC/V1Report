@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-11-27T22:02:31.747405",
+  "snapshot_dir": "/workspace/data/snapshots/regionals_20261127_220119",
+  "carriers": {
+    "endeavor": {
+      "carrier": "Endeavor Air",
+      "code": "9E",
+      "fetched_at": "2026-11-27T22:01:19.926884",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": null,
+      "failure_reason": "No extractable data found in 41135 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.endeavorair.com/pilots",
+      "html_size": 41135,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/endeavor/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_220119/endeavor/page.png",
+      "excerpts": [],
+      "confidence": "failed"
+    },
+    "envoy": {
+      "carrier": "Envoy Air",
+      "code": "MQ",
+      "fetched_at": "2026-11-27T22:01:24.595872",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": null,
+      "failure_reason": "No extractable data found in 300 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.envoyair.com/pilots",
+      "html_size": 300,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/envoy/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_220119/envoy/page.png",
+      "excerpts": [],
+      "confidence": "failed"
+    },
+    "piedmont": {
+      "carrier": "Piedmont Airlines",
+      "code": "PT",
+      "fetched_at": "2026-11-27T22:01:27.629963",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
+      "fetch_error": null,
+      "failure_reason": null,
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": 4500.0,
+      "dec_captain_bonus": null,
+      "bonuses": [
+        {
+          "amount": 4500.0,
+          "type": "cadet",
+          "context": "   Cadet Program Looking to start your pilot career? Join Piedmont\u2019s pilot Cadet Program, receive a "
+        }
+      ],
+      "minimums": {
+        "total_time": 500,
+        "certificate": "ATP"
+      },
+      "minimums_text": "500 TT, ATP",
+      "class_dates": [],
+      "pay_rates": {
+        "captain": 165.0,
+        "first_officer": 102.0
+      },
+      "url": "https://piedmont-airlines.com/pilots/",
+      "html_size": 72566,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/piedmont/page.html",
+      "screenshot_path": null,
+      "excerpts": [
+        "Cadet: $4,500",
+        "Minimums: 500 TT, ATP",
+        "Pay: {'captain': 165.0, 'first_officer': 102.0}"
+      ],
+      "confidence": "medium"
+    },
+    "mesa": {
+      "carrier": "Mesa Airlines",
+      "code": "YV",
+      "fetched_at": "2026-11-27T22:01:39.829704",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
+      "fetch_error": null,
+      "failure_reason": null,
+      "fo_sign_on_bonus": 40000.0,
+      "cadet_bonus": null,
+      "dec_captain_bonus": 110000.0,
+      "bonuses": [
+        {
+          "amount": 110000.0,
+          "type": "dec_captain",
+          "context": "irect-Entry Captain Referral Program            Apply Here        Direct-Entry Captain Program      "
+        },
+        {
+          "amount": 40000.0,
+          "type": "fo_sign_on",
+          "context": "re        Near-Entry Captain Program      New hire to Mesa750+ hours towards 121 upgrade eligibility"
+        }
+      ],
+      "minimums": {
+        "certificate": "ATP"
+      },
+      "minimums_text": "ATP",
+      "class_dates": [],
+      "pay_rates": {
+        "first_officer": 75.0
+      },
+      "url": "https://www.mesa-air.com/home-1",
+      "html_size": 495106,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/mesa/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_220119/mesa/page.png",
+      "excerpts": [
+        "FO Sign-on: $40,000",
+        "DEC Captain: $110,000",
+        "Minimums: ATP",
+        "Pay: {'first_officer': 75.0}"
+      ],
+      "confidence": "high"
+    },
+    "psa": {
+      "carrier": "PSA Airlines",
+      "code": "OH",
+      "fetched_at": "2026-11-27T22:01:45.295243",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": null,
+      "failure_reason": "No extractable data found in 306 byte page",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://psaairlines.com/first-officers/",
+      "html_size": 306,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/psa/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_220119/psa/page.png",
+      "excerpts": [],
+      "confidence": "failed"
+    },
+    "republic": {
+      "carrier": "Republic Airways",
+      "code": "YX",
+      "fetched_at": "2026-11-27T22:01:48.408477",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
+      "fetch_error": null,
+      "failure_reason": null,
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {
+        "captain": 93.65
+      },
+      "url": "https://careers.rjet.com/airline-careers/pilot/",
+      "html_size": 561145,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/republic/page.html",
+      "screenshot_path": "/workspace/data/snapshots/regionals_20261127_220119/republic/page.png",
+      "excerpts": [
+        "Pay: {'captain': 93.65}"
+      ],
+      "confidence": "failed"
+    },
+    "air_wisconsin": {
+      "carrier": "Air Wisconsin",
+      "code": "ZW",
+      "fetched_at": "2026-11-27T22:01:53.670085",
+      "fetch_success": true,
+      "fetch_blocked": false,
+      "extraction_success": true,
+      "fetch_error": null,
+      "failure_reason": null,
+      "fo_sign_on_bonus": 5000.0,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [
+        {
+          "amount": 5000.0,
+          "type": "fo_sign_on",
+          "context": "d Head Pay \u00a0      Longevity Pay Longevity pay match with no cap for pilots with 121 experience      "
+        }
+      ],
+      "minimums": {
+        "certificate": "R-ATP or ATP"
+      },
+      "minimums_text": "R-ATP or ATP",
+      "class_dates": [],
+      "pay_rates": {
+        "first_officer": 96.0
+      },
+      "url": "https://www.airwis.com/pilots",
+      "html_size": 51561,
+      "html_path": "/workspace/data/snapshots/regionals_20261127_220119/air_wisconsin/page.html",
+      "screenshot_path": null,
+      "excerpts": [
+        "FO Sign-on: $5,000",
+        "Minimums: R-ATP or ATP",
+        "Pay: {'first_officer': 96.0}"
+      ],
+      "confidence": "medium"
+    },
+    "gojet": {
+      "carrier": "GoJet Airlines",
+      "code": "G7",
+      "fetched_at": "2026-11-27T22:01:55.817160",
+      "fetch_success": false,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": "TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.gojetairlines.com/pilot\", waiting until \"networkidle\"\n",
+      "failure_reason": "TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.gojetairlines.com/pilot\", waiting until \"networkidle\"\n",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.gojetairlines.com/pilot",
+      "html_size": 0,
+      "html_path": null,
+      "screenshot_path": null,
+      "excerpts": [],
+      "confidence": "failed"
+    },
+    "commutair": {
+      "carrier": "CommutAir",
+      "code": "C5",
+      "fetched_at": "2026-11-27T22:02:28.180926",
+      "fetch_success": false,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": "Error: Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://www.commutair.com/careers\nCall log:\n  - navigating to \"https://www.commutair.com/careers\", waiting until \"networkidle\"\n",
+      "failure_reason": "Error: Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://www.commutair.com/careers\nCall log:\n  - navigating to \"https://www.commutair.com/careers\", waiting until \"networkidle\"\n",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.commutair.com/careers",
+      "html_size": 0,
+      "html_path": null,
+      "screenshot_path": null,
+      "excerpts": [],
+      "confidence": "failed"
+    },
+    "skywest": {
+      "carrier": "SkyWest Airlines",
+      "code": "OO",
+      "fetched_at": "2026-11-27T22:02:31.746926",
+      "fetch_success": false,
+      "fetch_blocked": false,
+      "extraction_success": false,
+      "fetch_error": null,
+      "failure_reason": "Terms of use bar automated access and data compilation",
+      "fo_sign_on_bonus": null,
+      "cadet_bonus": null,
+      "dec_captain_bonus": null,
+      "bonuses": [],
+      "minimums": {},
+      "minimums_text": "",
+      "class_dates": [],
+      "pay_rates": {},
+      "url": "https://www.skywest.com/skywest-airline-jobs/pilot-jobs/",
+      "html_size": 0,
+      "html_path": null,
+      "screenshot_path": null,
+      "excerpts": [],
+      "confidence": "excluded"
+    }
+  }
+}
