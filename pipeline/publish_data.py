@@ -157,17 +157,27 @@ def generate_latest_json(
     ]
     
     # Build complete data structure
-    # Load existing data to preserve deliveries_tile and guidance_tile if present
+    # Load existing data to preserve deliveries_tile, guidance_tile, and regionals if present
     existing_deliveries = None
     existing_guidance = None
+    existing_regionals = None
+    existing_regional_carriers = None
     
     if output_path.exists():
         try:
             existing = json.loads(output_path.read_text())
             existing_deliveries = existing.get('deliveries_tile')
             existing_guidance = existing.get('guidance_tile')
+            # Preserve regionals if it has real data (score > 0 and carriers)
+            if existing.get('regionals', {}).get('score', 0) > 0:
+                existing_regionals = existing.get('regionals')
+                existing_regional_carriers = existing.get('regional_carriers')
         except:
             pass
+    
+    # Use existing regionals if available, otherwise use newly computed
+    final_regionals = existing_regionals if existing_regionals else regionals_data
+    final_regional_carriers = existing_regional_carriers if existing_regional_carriers else regional_carriers
     
     data = {
         'generated_at': datetime.now().isoformat(),
@@ -175,8 +185,8 @@ def generate_latest_json(
         'fred_as_of': fred_series.index[-1].strftime('%Y-%m'),
         'regionals_fetched_at': regionals_date.isoformat(),
         'majors': majors_data,
-        'regionals': regionals_data,
-        'regional_carriers': regional_carriers,
+        'regionals': final_regionals,
+        'regional_carriers': final_regional_carriers,
         'history_12m': history_12m,
         'sources': sources
     }
@@ -205,7 +215,9 @@ def generate_latest_json(
     
     print(f"Published to {output_path}")
     print(f"  Majors: {majors_data['score']} ({majors_data['zone']})")
-    print(f"  Regionals: {regionals_data['score']} ({regionals_data['zone']})")
+    print(f"  Regionals: {final_regionals['score']} ({final_regionals['zone']}) {'[preserved]' if existing_regionals else '[computed]'}")
+    print(f"  Guidance tile: {'preserved' if existing_guidance else 'placeholder'}")
+    print(f"  Deliveries tile: {'preserved' if existing_deliveries else 'placeholder'}")
     print(f"  History: {len(history_12m)} months")
     
     return output_path
