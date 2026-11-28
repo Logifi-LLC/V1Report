@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T01:00:30.431711",
+  "generated_at": "2026-11-28T12:38:23.471033",
   "bts_as_of": "2026-09",
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
@@ -11,11 +11,11 @@
       "mom3": 15.1,
       "fyoy": 15.1,
       "fmom3": 8.4,
-      "guidance_weight": 0.1,
       "yoy_weight": 0.135,
       "mom3_weight": 0.27,
       "fred_yoy_weight": 0.135,
       "fred_mom3_weight": 0.36,
+      "guidance_weight": 0.1,
       "guidance_percentile": 28.9
     },
     "guidance_active": true,
@@ -348,8 +348,7 @@
         "verbatim_quote": "Block hour production ~ 880,000 No change",
         "source_url": "https://www.sec.gov/Archives/edgar/data/810332/000162828026068028/republicairwaysholdingsinc.htm",
         "http_status": 200,
-        "filing_date": "2026-10-29",
-        "disclosure": "Derek Farmer (builder of this meter) flies for Republic Airways."
+        "filing_date": "2026-10-29"
       }
     ],
     "regionals_informational": true,

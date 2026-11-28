@@ -38,8 +38,6 @@ def main() -> int:
             "http_status": c.get("http_status"),
             "filing_date": c.get("filing_date"),
         }
-        if c.get("disclosure"):
-            item["disclosure"] = c["disclosure"]
         # Guard: require 200-checked EDGAR URL
         url = item.get("source_url") or ""
         if "sec.gov/Archives/edgar" not in url:
@@ -87,8 +85,6 @@ def main() -> int:
     print(f"  Regionals items: {len(regional_items)}")
     for i in regional_items:
         print(f"  - {i['ticker']}: {i['guidance']}")
-        if i.get("disclosure"):
-            print(f"    disclosure: {i['disclosure']}")
     return 0
 
 

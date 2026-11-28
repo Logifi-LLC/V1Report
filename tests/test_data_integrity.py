@@ -114,8 +114,8 @@ def test_regionals_sec_guidance_guard():
     """
     Publicly traded regionals (SKYW, RJET) on the guidance tile must use the
     same SEC guard as majors: EDGAR URL + http_status 200. No skywest.com.
-    Republic must carry employer disclosure. Informational only — regionals
-    score components must not gain a guidance weight.
+    Informational only — regionals score components must not gain a guidance
+    weight. No Republic disclosure field on guidance items.
     """
     with open(LATEST_JSON) as f:
         data = json.load(f)
@@ -134,14 +134,12 @@ def test_regionals_sec_guidance_guard():
         assert 'skywest.com' not in url.lower(), "skywest.com must stay excluded"
         assert item.get('http_status') == 200, f"{item.get('ticker')}: http_status != 200"
         assert item.get('guidance'), f"{item.get('ticker')}: missing guidance"
+        assert 'disclosure' not in item, \
+            f"{item.get('ticker')}: guidance items must not carry disclosure"
         # No inventing: if no verbatim, must be the explicit no-guidance string
         if not item.get('verbatim_quote'):
             assert item['guidance'] == 'no guidance in latest filing', \
                 f"{item.get('ticker')}: inferred guidance without quote"
-
-    rjet = next(i for i in regionals if i.get('ticker') == 'RJET')
-    assert rjet.get('disclosure'), "Republic line must show employer disclosure"
-    assert 'Republic' in rjet['disclosure']
 
     # Regionals score must not silently pick up a guidance component
     reg = data.get('regionals') or {}

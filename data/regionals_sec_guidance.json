@@ -17,7 +17,6 @@
       "form": "8-K",
       "items": "2.02,9.01",
       "quarter": "Q3 2026",
-      "disclosure": null,
       "checked_documents": [
         {
           "url": "https://www.sec.gov/Archives/edgar/data/793733/000110465926120182/skyw-ex99d1.htm",
@@ -44,7 +43,6 @@
       "form": "8-K",
       "items": "2.02",
       "quarter": "Q3 2026",
-      "disclosure": "Derek Farmer (builder of this meter) flies for Republic Airways.",
       "checked_documents": [
         {
           "url": "https://www.sec.gov/Archives/edgar/data/810332/000162828026068028/republicairwaysholdingsinc.htm",

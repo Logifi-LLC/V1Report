@@ -9,7 +9,7 @@ interface HistoryChartProps {
 
 export default function HistoryChart({ data }: HistoryChartProps) {
   if (!data || data.length === 0) {
-    return <div className="text-gray-500">No history data available</div>;
+    return <div className="text-ink-muted">No history data available</div>;
   }
   
   // Chart dimensions
@@ -65,14 +65,14 @@ export default function HistoryChart({ data }: HistoryChartProps) {
               y1={yScale(value)}
               x2={width - padding.right}
               y2={yScale(value)}
-              stroke="#e5e7eb"
+              stroke="#1f2937"
               strokeWidth="1"
             />
             <text
               x={padding.left - 10}
               y={yScale(value) + 4}
               fontSize="12"
-              fill="#6b7280"
+              fill="#9ca3af"
               textAnchor="end"
             >
               {value}
@@ -86,16 +86,16 @@ export default function HistoryChart({ data }: HistoryChartProps) {
           y1={yScale(50)}
           x2={width - padding.right}
           y2={yScale(50)}
-          stroke="#9ca3af"
+          stroke="#4b5563"
           strokeWidth="2"
           strokeDasharray="4"
         />
         
-        {/* Majors line */}
+        {/* Majors line - instrument teal (V1 primary), not Logifi blue */}
         <path
           d={majorsPath}
           fill="none"
-          stroke="#3b82f6"
+          stroke="#14b8a6"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -117,7 +117,7 @@ export default function HistoryChart({ data }: HistoryChartProps) {
         {/* Data points */}
         {data.map((d, i) => (
           <g key={i}>
-            <circle cx={xScale(i)} cy={yScale(d.majors)} r="4" fill="#3b82f6" />
+            <circle cx={xScale(i)} cy={yScale(d.majors)} r="4" fill="#14b8a6" />
             {d.regionals !== null && d.regionals !== undefined && (
               <circle cx={xScale(i)} cy={yScale(d.regionals)} r="4" fill="#f59e0b" />
             )}
@@ -133,7 +133,7 @@ export default function HistoryChart({ data }: HistoryChartProps) {
                 x={xScale(i)}
                 y={height - padding.bottom + 20}
                 fontSize="11"
-                fill="#6b7280"
+                fill="#9ca3af"
                 textAnchor="middle"
               >
                 {formatMonth(d.date)}
@@ -145,11 +145,11 @@ export default function HistoryChart({ data }: HistoryChartProps) {
         
         {/* Legend */}
         <g transform={`translate(${width - padding.right - 150}, ${padding.top})`}>
-          <line x1="0" y1="0" x2="30" y2="0" stroke="#3b82f6" strokeWidth="3" />
-          <text x="35" y="4" fontSize="12" fill="#374151">Majors</text>
+          <line x1="0" y1="0" x2="30" y2="0" stroke="#14b8a6" strokeWidth="3" />
+          <text x="35" y="4" fontSize="12" fill="#d1d5dc">Majors</text>
           
           <line x1="0" y1="20" x2="30" y2="20" stroke="#f59e0b" strokeWidth="3" />
-          <text x="35" y="24" fontSize="12" fill="#374151">Regionals</text>
+          <text x="35" y="24" fontSize="12" fill="#d1d5dc">Regionals</text>
         </g>
       </svg>
     </div>

@@ -35,12 +35,10 @@ CARRIERS = {
     "SKYW": {
         "name": "SkyWest Inc.",
         "cik": "0000793733",
-        "disclosure": None,
     },
     "RJET": {
         "name": "Republic Airways Holdings",
         "cik": "0000810332",
-        "disclosure": "Derek Farmer (builder of this meter) flies for Republic Airways.",
     },
 }
 
@@ -346,7 +344,6 @@ def process_carrier(ticker: str, info: dict) -> dict:
             "http_status": None,
             "filing_date": None,
             "quarter": None,
-            "disclosure": info.get("disclosure"),
             "notes": "No 8-K found",
         }
 
@@ -402,7 +399,6 @@ def process_carrier(ticker: str, info: dict) -> dict:
         "form": filing["form"],
         "items": filing["items"],
         "quarter": filing_quarter_label(filing_date),
-        "disclosure": info.get("disclosure"),
         "checked_documents": checked,
         "notes": None
         if quotes
@@ -432,7 +428,6 @@ def main() -> int:
                     "verbatim_quote": None,
                     "source_url": None,
                     "http_status": None,
-                    "disclosure": info.get("disclosure"),
                     "error": str(e),
                 }
             )

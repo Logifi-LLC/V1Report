@@ -94,7 +94,6 @@ export interface V1ReportData {
       verbatim_quote?: string | null;
       http_status?: number;
       filing_date?: string;
-      disclosure?: string;
     }>;
     summary?: string;
     regionals_informational?: boolean;
