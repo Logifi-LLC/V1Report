@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',
+  // Pages stay statically generated at build time. API routes need a server
+  // runtime, so this is no longer a pure static export.
   images: {
     unoptimized: true
   },

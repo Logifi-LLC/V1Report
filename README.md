@@ -67,12 +67,14 @@ pytest tests/test_scoring_fixtures.py -v
 # Generate latest.json from historical data
 python3 pipeline/publish_data.py
 
-# Build Next.js site
+# Build Next.js site (pages are statically generated; API routes need next start)
 cd site
 npm run build
 npm run start
 # Visit http://localhost:3000
 ```
+
+List signup lives in the header and posts to `/api/subscribe` (Resend Audience, double opt-in).
 
 ## Repository Structure
 
@@ -193,13 +195,18 @@ Add these as GitHub Actions secrets and in your local `.env` (DO NOT COMMIT):
 | Secret | Description | How to Obtain |
 |--------|-------------|---------------|
 | `FRED_API_KEY` | FRED API key (32 chars) | Free account at https://fredaccount.stlouisfed.org |
-| `RESEND_API_KEY` | Resend API key | https://resend.com/api-keys |
+| `RESEND_API_KEY` | Resend API key (approval email + list signup) | https://resend.com/api-keys |
+| `RESEND_AUDIENCE_ID` | Resend Audience/Segment id for V1 Report subscribers | https://resend.com/audiences (create "V1 Report") |
 | `APPROVAL_SECRET` | Random string for signing approval links | `openssl rand -hex 32` |
-| `V1_FROM_EMAIL` | Sender email (must be verified in Resend) | Currently `v1report@logifi.io` (not set up yet — default to `updates@logifi.io`) |
+| `SUBSCRIBE_TOKEN_SECRET` | HMAC secret for confirm/unsubscribe links (falls back to `APPROVAL_SECRET`) | `openssl rand -hex 32` |
+| `V1_FROM_EMAIL` | Sender email (must be verified in Resend) | Currently `info@logifi.io` |
 | `V1_TO_EMAIL` | Recipient for approvals and alerts | `derek.farmer@logifi.io` |
+| `NEXT_PUBLIC_APP_URL` | Public site URL used in confirm links | `https://v1report.com` |
 | `VERCEL_TOKEN` | (optional) Vercel deploy hook | https://vercel.com/account/tokens |
 
-**Current state:** `v1report.com` is NOT on Resend yet. Use `v1report@logifi.io` (on the verified `logifi.io` domain) until DNS is cut over and Resend domain is added.
+Add `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `V1_FROM_EMAIL`, and `SUBSCRIBE_TOKEN_SECRET` (or `APPROVAL_SECRET`) on the Vercel project `v1-report` (Production + Preview). Missing signup env vars make `/api/subscribe` return a friendly 503; the page still loads.
+
+**Current state:** Prefer `info@logifi.io` / `v1report@logifi.io` on the verified `logifi.io` Resend domain until `v1report.com` is added in Resend.
 
 ## GitHub Actions Workflows
 
@@ -225,7 +232,16 @@ pytest tests/test_scoring_fixtures.py::TestRegionalsBonusFixture -v
 
 # See current scores
 pytest tests/test_scoring_fixtures.py::TestCurrentScores -v -s
+
+# Subscribe validation + endpoint unit tests
+cd site && npm run test:unit && cd ..
+
+# Playwright (build site first)
+cd site && npm run build && cd ..
+npx playwright test
 ```
+
+Monthly subscriber broadcast is stubbed only: `python3 pipeline/send_monthly_update.py` (never sends).
 
 **Expected results:**
 - M3 matches fixture within 0.5 points (max diff < 2.0)

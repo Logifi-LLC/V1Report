@@ -2,6 +2,7 @@ import Gauge from '@/components/Gauge';
 import HistoryChart from '@/components/HistoryChart';
 import HistoryTable from '@/components/HistoryTable';
 import FactorCard from '@/components/FactorCard';
+import EmailSignup from '@/components/EmailSignup';
 import { HistoryDataPoint, HistoryRow, V1ReportData } from '@/lib/types';
 import { formatTimestampET, formatYearMonthUTC } from '@/lib/dates';
 import { MAJORS_SCORING, REGIONALS_SCORING, ZONES } from '@/lib/scoringCopy';
@@ -118,20 +119,23 @@ export default async function Home() {
       {/* Header */}
       <header className="border-b border-gray-800/50 bg-card">
         <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+          <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-start">
             <div className="flex-1 v1-enter min-w-0">
               <h1 className="text-3xl sm:text-4xl font-bold text-ink break-words">V1 Report</h1>
               <p className="text-ink-secondary mt-2">Airline Pilot Hiring Meter</p>
+              <div className="mt-2 text-sm">
+                <a 
+                  href="https://www.logifi.io" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-ink-secondary hover:text-v1 transition-colors"
+                >
+                  Brought to you by Logifi.io
+                </a>
+              </div>
             </div>
-            <div className="text-sm shrink-0">
-              <a 
-                href="https://www.logifi.io" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-ink-secondary hover:text-v1 transition-colors"
-              >
-                Brought to you by Logifi.io
-              </a>
+            <div className="v1-enter shrink-0 w-full lg:w-auto relative">
+              <EmailSignup />
             </div>
           </div>
         </div>
