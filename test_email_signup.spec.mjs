@@ -4,6 +4,8 @@
  */
 import { test, expect } from '@playwright/test';
 
+const SUBSCRIBE_API = /\/api\/subscribe\/?$/;
+
 test.describe('Email signup form', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -31,7 +33,7 @@ test.describe('Email signup form', () => {
 
   test('invalid email shows server validation error', async ({ page }) => {
     let subscribeCalls = 0;
-    await page.route('**/api/subscribe', async (route) => {
+    await page.route(SUBSCRIBE_API, async (route) => {
       subscribeCalls += 1;
       const posted = route.request().postDataJSON();
       expect(posted.email).toBe('not-an-email');
@@ -56,7 +58,7 @@ test.describe('Email signup form', () => {
   });
 
   test('success state after mocked subscribe', async ({ page }) => {
-    await page.route('**/api/subscribe', async (route) => {
+    await page.route(SUBSCRIBE_API, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -78,7 +80,7 @@ test.describe('Email signup form', () => {
   });
 
   test('server-missing-config shows friendly error', async ({ page }) => {
-    await page.route('**/api/subscribe', async (route) => {
+    await page.route(SUBSCRIBE_API, async (route) => {
       await route.fulfill({
         status: 503,
         contentType: 'application/json',
