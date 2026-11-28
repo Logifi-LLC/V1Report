@@ -74,12 +74,6 @@ export default function MethodologyPage() {
           </p>
         </section>
 
-        <section className="v1-card v1-enter">
-          <p className="text-sm text-ink-secondary">
-            V1 Report is built by Derek Farmer, a Republic Airways pilot.
-          </p>
-        </section>
-
         <footer className="border-t border-gray-800/50 pt-8 pb-12 text-sm text-ink-muted">
           <p>
             <a href="/" className="text-v1 hover:underline">

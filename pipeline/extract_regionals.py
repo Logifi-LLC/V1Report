@@ -278,7 +278,7 @@ def extract_psa(html: str, url_key: str) -> ExtractionResult:
 
 
 def extract_republic(html: str, url_key: str) -> ExtractionResult:
-    """Extract Republic Airways data. DISCLOSURE REQUIRED."""
+    """Extract Republic Airways data."""
     result = ExtractionResult('Republic Airways', url_key)
     
     text = BeautifulSoup(html, 'lxml').get_text()
