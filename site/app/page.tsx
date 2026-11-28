@@ -302,17 +302,32 @@ export default async function Home() {
                   <div className="space-y-3 mb-3">
                     {data.guidance_tile.items.map((item, idx) => (
                       <div key={idx} className="text-xs">
-                        <a 
-                          href={item.source_url} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-v1 hover:underline font-semibold"
-                        >
-                          {item.airline}
-                        </a>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <a 
+                            href={item.source_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-v1 hover:underline font-semibold"
+                          >
+                            {item.airline}
+                            {item.ticker ? ` (${item.ticker})` : ''}
+                          </a>
+                          {item.panel === 'regionals' && (
+                            <span className="text-ink-muted">Regionals · informational</span>
+                          )}
+                        </div>
+                        <p className="text-ink-secondary mt-0.5">
+                          {item.guidance}
+                          {item.quarter ? ` · ${item.quarter}` : ''}
+                        </p>
                       </div>
                     ))}
                   </div>
+                  {data.guidance_tile.regionals_note && (
+                    <p className="text-xs text-ink-muted mb-2">
+                      {data.guidance_tile.regionals_note}
+                    </p>
+                  )}
                   {data.guidance_tile.as_of && (
                     <p className="text-xs text-ink-muted italic">
                       Data as of {data.guidance_tile.as_of}

@@ -110,6 +110,44 @@ def test_guidance_active_consistency():
             f"guidance_active=false but guidance_weight={guidance_weight}"
 
 
+def test_regionals_sec_guidance_guard():
+    """
+    Publicly traded regionals (SKYW, RJET) on the guidance tile must use the
+    same SEC guard as majors: EDGAR URL + http_status 200. No skywest.com.
+    Informational only — regionals score components must not gain a guidance
+    weight. No Republic disclosure field on guidance items.
+    """
+    with open(LATEST_JSON) as f:
+        data = json.load(f)
+
+    tile = data.get('guidance_tile') or {}
+    items = tile.get('items') or []
+    regionals = [i for i in items if i.get('panel') == 'regionals']
+
+    assert len(regionals) >= 2, "Expected SKYW and RJET on guidance_tile"
+    tickers = {i.get('ticker') for i in regionals}
+    assert 'SKYW' in tickers and 'RJET' in tickers
+
+    for item in regionals:
+        url = item.get('source_url') or ''
+        assert 'sec.gov/Archives/edgar' in url, f"{item.get('ticker')}: not EDGAR URL"
+        assert 'skywest.com' not in url.lower(), "skywest.com must stay excluded"
+        assert item.get('http_status') == 200, f"{item.get('ticker')}: http_status != 200"
+        assert item.get('guidance'), f"{item.get('ticker')}: missing guidance"
+        assert 'disclosure' not in item, \
+            f"{item.get('ticker')}: guidance items must not carry disclosure"
+        # No inventing: if no verbatim, must be the explicit no-guidance string
+        if not item.get('verbatim_quote'):
+            assert item['guidance'] == 'no guidance in latest filing', \
+                f"{item.get('ticker')}: inferred guidance without quote"
+
+    # Regionals score must not silently pick up a guidance component
+    reg = data.get('regionals') or {}
+    comps = reg.get('components') or {}
+    assert comps.get('guidance_weight', 0) in (0, 0.0, None) or 'guidance_weight' not in comps
+    assert tile.get('regionals_informational') is True
+
+
 if __name__ == '__main__':
     # Run tests standalone
     test_regionals_has_real_data()
@@ -126,5 +164,8 @@ if __name__ == '__main__':
     
     test_guidance_active_consistency()
     print("PASS: Guidance active consistency")
+
+    test_regionals_sec_guidance_guard()
+    print("PASS: Regionals SEC guidance guard")
     
     print("\nAll data integrity tests passed")

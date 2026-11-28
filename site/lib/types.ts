@@ -89,8 +89,15 @@ export interface V1ReportData {
       source_url: string;
       date?: string;
       quarter: string;
+      ticker?: string;
+      panel?: 'majors' | 'regionals';
+      verbatim_quote?: string | null;
+      http_status?: number;
+      filing_date?: string;
     }>;
     summary?: string;
+    regionals_informational?: boolean;
+    regionals_note?: string;
   };
 }
 
