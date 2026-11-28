@@ -1,0 +1,37 @@
+---
+description: V1 Report site UI conventions (Logifi-feel, not a Logifi clone)
+globs: site/**
+alwaysApply: false
+---
+
+# UI conventions (`site/`)
+
+## Theme
+
+- Dark-only. Page background `#0a0e1a` (also `theme-color` meta). Card `#141a28`. Panel `#12203a` / `#172554`.
+- V1 primary is instrument teal `#14b8a6` (not Logifi blue `#155dfc`). Hover borders use a darker shade `#0f766e`.
+- Text: headings/body `#f3f4f6`, secondary `#d1d5dc`, muted `#9ca3af`.
+- Card borders `gray-800` at 50%. Depth from borders and layering, barely any shadows.
+
+## Typography
+
+- Quicksand only, weights 400/500/600/700, self-hosted via `next/font` (no external CDN at runtime).
+- Headings and buttons bold; chips semibold.
+
+## Shape and spacing
+
+- `rounded-lg` for buttons, chips, and icon tiles; `rounded-xl` for cards.
+- Cards: `bg` `#141a28`, `p-8` (smaller on mobile), `rounded-xl`, border `gray-800/50`, hover border `#0f766e`.
+- Sections `py-20 lg:py-28` (tighten where the dashboard needs density).
+
+## Motion
+
+- Subtle fade-in 1s plus slide-up 20px 0.8s ease-out on first paint.
+- Disabled under `prefers-reduced-motion`.
+
+## Components
+
+- Reuse existing components instead of inventing new primitives.
+- Keep helper text to one line.
+- New pages must look like the same product (same tokens, type, card language).
+- Header stays plain text "Brought to you by Logifi.io" linking to https://www.logifi.io (no logo).

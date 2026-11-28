@@ -111,6 +111,7 @@ def generate_latest_json(
                 majors_data['components']['guidance_weight'] = 0.10
                 majors_data['components']['guidance_percentile'] = round(pct, 1)
                 meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+                typical = meta.get('typical_range_yoy_pct') or {}
                 majors_data['capacity_baseline'] = {
                     'source': 'BTS T-100 Domestic Segment (U.S. Carriers)',
                     'metric': 'ASM = SEATS x DISTANCE',
@@ -121,6 +122,22 @@ def generate_latest_json(
                     'download_date': meta.get('download_date', 'unknown'),
                     'quarters': int(len(hist)),
                     'mean_yoy_pct': round(float(hist.mean()), 2),
+                    'median_yoy_pct': round(
+                        float(meta.get('panel_median_yoy_pct', hist.median())), 2
+                    ),
+                    'typical_range_years': meta.get(
+                        'typical_range_years', '2016-2019 and 2023-2026'
+                    ),
+                    'typical_range_yoy_pct': {
+                        'min': round(float(typical.get('min', 0)), 2),
+                        'max': round(float(typical.get('max', 0)), 2),
+                        'median': round(float(typical.get('median', 0)), 2),
+                        'n_quarters': int(typical.get('n_quarters', 0)),
+                    },
+                    'mean_note': meta.get(
+                        'mean_note',
+                        'Raw mean is COVID-skewed; prefer median and typical range for description.',
+                    ),
                     'guidance_value_pct': guidance_value,
                     'guidance_percentile': round(pct, 1),
                     'min_quarters_required': 12,
@@ -210,6 +227,7 @@ def generate_latest_json(
     existing_regional_carriers = None
     existing_history = None
     existing_sources = None
+    existing_regionals_fetched_at = None
     
     if output_path.exists():
         try:
@@ -218,6 +236,7 @@ def generate_latest_json(
             existing_guidance = existing.get('guidance_tile')
             existing_history = existing.get('history_12m')
             existing_sources = existing.get('sources')
+            existing_regionals_fetched_at = existing.get('regionals_fetched_at')
             # Preserve regionals if it has real data (score > 0 and carriers)
             if existing.get('regionals', {}).get('score', 0) > 0:
                 existing_regionals = existing.get('regionals')
@@ -228,6 +247,11 @@ def generate_latest_json(
     # Use existing regionals if available, otherwise use newly computed
     final_regionals = existing_regionals if existing_regionals else regionals_data
     final_regional_carriers = existing_regional_carriers if existing_regional_carriers else regional_carriers
+    final_regionals_fetched_at = (
+        existing_regionals_fetched_at
+        if existing_regionals and existing_regionals_fetched_at
+        else regionals_date.isoformat()
+    )
 
     # Prefer existing 12m history when it has non-zero regionals
     final_history = history_12m
@@ -251,7 +275,7 @@ def generate_latest_json(
         'generated_at': datetime.now().isoformat(),
         'bts_as_of': majors_date.strftime('%Y-%m'),
         'fred_as_of': fred_series.index[-1].strftime('%Y-%m'),
-        'regionals_fetched_at': regionals_date.isoformat(),
+        'regionals_fetched_at': final_regionals_fetched_at,
         'majors': majors_data,
         'regionals': final_regionals,
         'regional_carriers': final_regional_carriers,

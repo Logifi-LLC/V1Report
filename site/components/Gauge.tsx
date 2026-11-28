@@ -36,12 +36,13 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   // Neutral: 40-60 → midpoint 50 → needle angle 0° → SVG angle 0° - 90° = -90°
   // Warm: 60-80 → midpoint 70 → needle angle +36° → SVG angle +36° - 90° = -54°
   // Hot: 80-100 → midpoint 90 → needle angle +72° → SVG angle +72° - 90° = -18°
+  // Label fills are lightened for dark page bg; arc gradient stops stay unchanged
   const zoneLabelPositions = [
-    { score: 10, needleAngle: -72, label: 'Ice Cold', color: '#1e3a8a', anchor: 'end' as const },
-    { score: 30, needleAngle: -36, label: 'Cold', color: '#0891b2', anchor: 'end' as const },
-    { score: 50, needleAngle: 0, label: 'Neutral', color: '#64748b', anchor: 'middle' as const },
-    { score: 70, needleAngle: 36, label: 'Warm', color: '#f59e0b', anchor: 'start' as const },
-    { score: 90, needleAngle: 72, label: 'Hot', color: '#dc2626', anchor: 'start' as const },
+    { score: 10, needleAngle: -72, label: 'Ice Cold', color: '#60a5fa', anchor: 'end' as const },
+    { score: 30, needleAngle: -36, label: 'Cold', color: '#22d3ee', anchor: 'end' as const },
+    { score: 50, needleAngle: 0, label: 'Neutral', color: '#94a3b8', anchor: 'middle' as const },
+    { score: 70, needleAngle: 36, label: 'Warm', color: '#fbbf24', anchor: 'start' as const },
+    { score: 90, needleAngle: 72, label: 'Hot', color: '#f87171', anchor: 'start' as const },
   ].map(({ score, needleAngle, label, color, anchor }) => {
     // Convert needle angle to SVG angle (subtract 90° because SVG 0° is right, not up)
     const svgAngle = needleAngle - 90;
@@ -56,7 +57,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-2xl font-bold mb-4 text-center" style={{ color: '#111827' }}>
+      <h2 className="text-2xl font-bold mb-4 text-center text-ink">
         {title}
       </h2>
       
@@ -65,7 +66,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
         <svg
           viewBox="-40 0 350 200"
           className="w-full h-auto"
-          style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))', overflow: 'visible' }}
+          style={{ overflow: 'visible' }}
         >
           <defs>
             {/* Smooth gradient: Blue → Teal → Amber → Red - UNIQUE ID per gauge */}
@@ -81,8 +82,8 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             
             {/* Needle gradient for depth - UNIQUE ID */}
             <linearGradient id={needleGradientId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1f2937" />
-              <stop offset="100%" stopColor="#374151" />
+              <stop offset="0%" stopColor="#f3f4f6" />
+              <stop offset="100%" stopColor="#9ca3af" />
             </linearGradient>
             
             {/* Glow for active needle - UNIQUE ID */}
@@ -99,17 +100,17 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           <path
             d="M 50 125 A 85 85 0 0 1 220 125"
             fill="none"
-            stroke="#e5e7eb"
+            stroke="#1f2937"
             strokeWidth="24"
             strokeLinecap="round"
-            opacity="0.3"
+            opacity="0.6"
           />
           
           {/* Main gradient arc - GREY ONLY when isInsufficientData is true */}
           <path
             d="M 50 125 A 85 85 0 0 1 220 125"
             fill="none"
-            stroke={isInsufficientData ? '#d1d5db' : `url(#${gradientId})`}
+            stroke={isInsufficientData ? '#4b5563' : `url(#${gradientId})`}
             strokeWidth="20"
             strokeLinecap="round"
             opacity={isInsufficientData ? 0.5 : 1}
@@ -177,13 +178,13 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
               <path
                 d="M 132 125 L 135 40 L 138 125 Z"
                 fill={`url(#${needleGradientId})`}
-                stroke="#1f2937"
+                stroke="#d1d5dc"
                 strokeWidth="1"
               />
               {/* Needle hub (outer ring) */}
-              <circle cx="135" cy="125" r="10" fill="#1f2937" stroke="#374151" strokeWidth="2" />
+              <circle cx="135" cy="125" r="10" fill="#141a28" stroke="#374151" strokeWidth="2" />
               {/* Needle hub (inner circle) */}
-              <circle cx="135" cy="125" r="6" fill={color} stroke="#ffffff" strokeWidth="1" />
+              <circle cx="135" cy="125" r="6" fill={color} stroke="#f3f4f6" strokeWidth="1" />
             </g>
           )}
           
@@ -197,8 +198,8 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
         <div className="absolute bottom-0 left-0 right-0 text-center pb-2">
           {isInsufficientData ? (
             <>
-              <div className="text-4xl font-bold text-gray-400">—</div>
-              <div className="text-sm font-semibold mt-1 text-gray-500 uppercase tracking-wide">
+              <div className="text-4xl font-bold text-ink-muted">-</div>
+              <div className="text-sm font-semibold mt-1 text-ink-muted uppercase tracking-wide">
                 Insufficient Data
               </div>
             </>
@@ -206,10 +207,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             <>
               <div 
                 className="text-5xl font-bold tabular-nums"
-                style={{ 
-                  color,
-                  textShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                }}
+                style={{ color }}
               >
                 {Math.round(score)}
               </div>
