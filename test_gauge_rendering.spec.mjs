@@ -107,5 +107,54 @@ test.describe('Gauge Rendering with Guidance', () => {
     for (const snippet of DISCLOSURE_SNIPPETS) {
       expect(bodyText).not.toContain(snippet);
     }
+    await expect(
+      page.getByText('Historical scores are recomputed with today\'s method.')
+    ).toBeVisible();
+  });
+
+  test('History range toggle updates chart', async ({ page }) => {
+    const historyHeading = page.getByRole('heading', { name: 'History' });
+    await expect(historyHeading).toBeVisible();
+
+    const toggle12 = page.locator('button[data-range="12M"]');
+    const toggle5y = page.locator('button[data-range="5Y"]');
+    const toggleAll = page.locator('button[data-range="All"]');
+    await expect(toggle12).toBeVisible();
+    await expect(toggle5y).toBeVisible();
+    await expect(toggleAll).toBeVisible();
+    await expect(toggle12).toHaveAttribute('aria-pressed', 'true');
+
+    await toggleAll.click();
+    await expect(toggleAll).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('svg[data-range-active="All"]')).toBeVisible();
+
+    await toggle5y.click();
+    await expect(toggle5y).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('svg[data-range-active="5Y"]')).toBeVisible();
+  });
+
+  test('All data table and CSV download link', async ({ page }) => {
+    const section = page.getByTestId('all-data-section');
+    await expect(section).toBeVisible();
+    await expect(section.getByRole('heading', { name: 'All data' })).toBeVisible();
+
+    const csvLink = page.getByTestId('history-csv-link');
+    await expect(csvLink).toBeVisible();
+    await expect(csvLink).toHaveAttribute('href', '/data/history.csv');
+
+    const csvResponse = await page.request.get('/data/history.csv');
+    expect(csvResponse.ok()).toBeTruthy();
+    const csvText = await csvResponse.text();
+    expect(csvText).toContain('month,majors_score,regionals_score');
+    expect(csvText.split('\n').length).toBeGreaterThan(20);
+
+    const tableToggle = page.getByTestId('all-data-toggle');
+    await expect(tableToggle).toBeVisible();
+    await tableToggle.click();
+    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('table th', { hasText: 'Month' })).toBeVisible();
+    await expect(page.locator('table th', { hasText: 'Majors' })).toBeVisible();
+    await expect(page.locator('table th', { hasText: 'Regionals' })).toBeVisible();
+    await expect(page.locator('table tbody tr').first()).toBeVisible();
   });
 });

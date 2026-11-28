@@ -1,7 +1,8 @@
 import Gauge from '@/components/Gauge';
 import HistoryChart from '@/components/HistoryChart';
+import HistoryTable from '@/components/HistoryTable';
 import FactorCard from '@/components/FactorCard';
-import { V1ReportData } from '@/lib/types';
+import { HistoryDataPoint, HistoryRow, V1ReportData } from '@/lib/types';
 import { formatTimestampET, formatYearMonthUTC } from '@/lib/dates';
 import { MAJORS_SCORING, REGIONALS_SCORING, ZONES } from '@/lib/scoringCopy';
 
@@ -55,6 +56,7 @@ async function getData(): Promise<V1ReportData> {
     },
     regional_carriers: [],
     history_12m: [],
+    history: [],
     sources: [],
     deliveries_tile: {
       available: false,
@@ -67,8 +69,38 @@ async function getData(): Promise<V1ReportData> {
   };
 }
 
+function chartPoints(data: V1ReportData): HistoryDataPoint[] {
+  if (data.history && data.history.length > 0) {
+    return data.history.map((row: HistoryRow) => ({
+      date: row.date,
+      majors: row.majors,
+      regionals: row.regionals,
+      bts_as_of: row.bts_as_of,
+      fred_as_of: row.fred_as_of,
+    }));
+  }
+  return data.history_12m || [];
+}
+
 export default async function Home() {
   const data = await getData();
+  const historyPoints = chartPoints(data);
+  const historyRows: HistoryRow[] =
+    data.history && data.history.length > 0
+      ? data.history
+      : (data.history_12m || []).map((h) => ({
+          date: h.date,
+          month: h.date.slice(0, 7),
+          majors: h.majors,
+          regionals: h.regionals,
+          bts_majors_yoy_pct: null,
+          bts_majors_mom3_pct: null,
+          fred_ces4348100001: null,
+          regionals_yoy_pct: null,
+          data_as_of: h.date.slice(0, 7),
+          bts_as_of: h.bts_as_of,
+          fred_as_of: h.fred_as_of,
+        }));
   
   const formatDate = formatTimestampET;
   const guidanceActive = Boolean(data.majors.guidance_active);
@@ -435,12 +467,17 @@ export default async function Home() {
         </section>
         
         {/* History Chart */}
-        {data.history_12m.length > 0 && (
+        {historyPoints.length > 0 && (
           <section className="v1-card v1-enter">
-            <h2 className="text-2xl font-bold mb-6 text-ink">12-Month History</h2>
-            <HistoryChart data={data.history_12m} />
+            <h2 className="text-2xl font-bold mb-2 text-ink">History</h2>
+            <p className="text-sm text-ink-muted mb-6">
+              Majors and Regionals scores. Regionals gaps mean the month was not computable.
+            </p>
+            <HistoryChart data={historyPoints} />
           </section>
         )}
+
+        {historyRows.length > 0 && <HistoryTable rows={historyRows} />}
         
         {/* How It's Scored */}
         <section className="v1-card v1-enter">

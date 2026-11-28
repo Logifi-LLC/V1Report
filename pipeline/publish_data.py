@@ -15,6 +15,7 @@ if str(pipeline_dir) not in sys.path:
 
 from scoring_core import score_majors_m3, score_regionals_bonus, MAJ, REG
 from data_loader import load_historical_bts, load_historical_fred, load_historical_bonuses
+from build_history import build_full_history, history_for_chart, write_history_csv
 
 # Optional import for extractions
 try:
@@ -204,25 +205,11 @@ def generate_latest_json(
             }
             regional_carriers.append(carrier_data)
     
-    # Generate 12-month history
-    history_12m = []
-    
-    # Get last 12 months of data
-    majors_history = majors_result['score'].dropna().tail(12)
-    regionals_history = regionals_result['score'].tail(12)
-    
-    # Align dates
-    for date in majors_history.index[-12:]:
-        m_score = majors_history.get(date, None)
-        r_score = regionals_history.get(date, 0.0)
-        
-        if m_score is not None:
-            history_12m.append({
-                'date': date.strftime('%Y-%m-%d'),
-                'majors': round(m_score, 1),
-                'regionals': round(r_score, 1) if r_score == r_score else 0.0  # NaN check
-            })
-    
+    # Full history (Majors M3 + Regionals BTS base); null regionals stay null
+    full_history = build_full_history(bts_df, fred_series)
+    history_chart = history_for_chart(full_history)
+    history_12m = history_chart[-12:] if len(history_chart) >= 12 else history_chart
+
     # Build sources list
     sources = [
         {
@@ -254,7 +241,6 @@ def generate_latest_json(
     existing_guidance = None
     existing_regionals = None
     existing_regional_carriers = None
-    existing_history = None
     existing_sources = None
     existing_regionals_fetched_at = None
     
@@ -263,7 +249,6 @@ def generate_latest_json(
             existing = json.loads(output_path.read_text())
             existing_deliveries = existing.get('deliveries_tile')
             existing_guidance = existing.get('guidance_tile')
-            existing_history = existing.get('history_12m')
             existing_sources = existing.get('sources')
             existing_regionals_fetched_at = existing.get('regionals_fetched_at')
             # Preserve regionals if it has real data (score > 0 and carriers)
@@ -282,21 +267,6 @@ def generate_latest_json(
         else regionals_date.isoformat()
     )
 
-    # Prefer existing 12m history when it has non-zero regionals
-    final_history = history_12m
-    if existing_history and any((h.get('regionals') or 0) > 0 for h in existing_history):
-        # Keep majors from newly computed history when possible, else keep existing rows
-        by_date = {h['date']: h for h in existing_history}
-        merged = []
-        for h in history_12m:
-            prev = by_date.get(h['date'], {})
-            merged.append({
-                'date': h['date'],
-                'majors': h['majors'],
-                'regionals': prev.get('regionals', h['regionals']) if (prev.get('regionals') or 0) > 0 else h['regionals'],
-            })
-        final_history = merged or existing_history
-
     # Prefer existing sources notes (e.g. 7-carrier regional note) when present
     final_sources = existing_sources if existing_sources else sources
     
@@ -308,7 +278,8 @@ def generate_latest_json(
         'majors': majors_data,
         'regionals': final_regionals,
         'regional_carriers': final_regional_carriers,
-        'history_12m': final_history,
+        'history': full_history,
+        'history_12m': history_12m,
         'sources': final_sources
     }
     
@@ -333,13 +304,16 @@ def generate_latest_json(
     
     # Write to file
     output_path.write_text(json.dumps(data, indent=2))
+    csv_path = output_path.parent / 'history.csv'
+    write_history_csv(full_history, csv_path)
     
     print(f"Published to {output_path}")
     print(f"  Majors: {majors_data['score']} ({majors_data['zone']})")
     print(f"  Regionals: {final_regionals['score']} ({final_regionals['zone']}) {'[preserved]' if existing_regionals else '[computed]'}")
     print(f"  Guidance tile: {'preserved' if existing_guidance else 'placeholder'}")
     print(f"  Deliveries tile: {'preserved' if existing_deliveries else 'placeholder'}")
-    print(f"  History: {len(history_12m)} months")
+    print(f"  History: {len(full_history)} months (12m slice: {len(history_12m)})")
+    print(f"  CSV: {csv_path}")
     
     return output_path
 

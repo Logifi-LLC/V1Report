@@ -25,7 +25,7 @@ jobs:
     
     - name: Run scoring fixture tests
       run: |
-        pytest tests/test_scoring_fixtures.py tests/test_data_integrity.py tests/test_t100_quarter_completeness.py -v
+        pytest tests/test_scoring_fixtures.py tests/test_data_integrity.py tests/test_t100_quarter_completeness.py tests/test_history_builder.py -v
     
     - name: Show current scores
       run: |
@@ -70,6 +70,7 @@ jobs:
       run: |
         ls -lh site/out/
         test -f site/out/index.html
+        test -f site/out/data/history.csv
         echo "Site built successfully"
 
     - name: Upload static site

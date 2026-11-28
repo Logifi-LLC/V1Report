@@ -6,7 +6,10 @@ import pandas as pd
 import numpy as np
 from typing import Dict, List, Optional
 import sys
-sys.path.insert(0, '/workspace/pipeline')
+from pathlib import Path
+_pipeline = Path(__file__).parent
+if str(_pipeline) not in sys.path:
+    sys.path.insert(0, str(_pipeline))
 from scoring_core import panel, REG, shutdown_filter, pct_trailing
 
 def detect_shutdowns(reg_panel: pd.DataFrame) -> Dict[str, pd.Timestamp]:
