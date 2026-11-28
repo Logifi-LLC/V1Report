@@ -46,9 +46,9 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
     // Convert needle angle to SVG angle (subtract 90° because SVG 0° is right, not up)
     const svgAngle = needleAngle - 90;
     const rad = (svgAngle * Math.PI) / 180;
-    const r = 112; // Label radius pushed further out (was 108)
-    const cx = 125; // Centered in viewBox 250
-    const cy = 115; // Shifted down in taller viewBox 180
+    const r = 112; // Label radius pushed further out
+    const cx = 135; // Centered in viewBox 270 (270/2 = 135)
+    const cy = 125; // Shifted down in taller viewBox 200
     const x = cx + r * Math.cos(rad);
     const y = cy + r * Math.sin(rad);
     return { x, y, label, color, anchor };
@@ -56,14 +56,14 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-2xl font-bold mb-4 text-center text-gray-800 dark:text-gray-100">
+      <h2 className="text-2xl font-bold mb-4 text-center text-gray-900 dark:text-white">
         {title}
       </h2>
       
       <div className="relative" style={{ width: size, height: size / 2 + 100 }}>
         {/* SVG gauge - Premium Fear & Greed style */}
         <svg
-          viewBox="0 0 250 180"
+          viewBox="0 0 270 200"
           className="w-full h-auto"
           style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.1))' }}
         >
@@ -97,7 +97,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           
           {/* Background arc track (subtle) */}
           <path
-            d="M 40 115 A 85 85 0 0 1 210 115"
+            d="M 50 125 A 85 85 0 0 1 220 125"
             fill="none"
             stroke="#e5e7eb"
             strokeWidth="24"
@@ -107,7 +107,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           
           {/* Main gradient arc - GREY ONLY when isInsufficientData is true */}
           <path
-            d="M 40 115 A 85 85 0 0 1 210 115"
+            d="M 50 125 A 85 85 0 0 1 220 125"
             fill="none"
             stroke={isInsufficientData ? '#d1d5db' : `url(#${gradientId})`}
             strokeWidth="20"
@@ -121,8 +121,8 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             const tickRad = (tickAngle * Math.PI) / 180;
             const innerR = 70;
             const outerR = 85;
-            const cx = 125; // Centered in wider viewBox 250
-            const cy = 115; // Centered in taller viewBox 180
+            const cx = 135; // Centered in viewBox 270
+            const cy = 125; // Centered in viewBox 200
             const x1 = cx + innerR * Math.cos(tickRad);
             const y1 = cy + innerR * Math.sin(tickRad);
             const x2 = cx + outerR * Math.cos(tickRad);
@@ -159,31 +159,31 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
           
           {/* Premium needle with shadow - SHORTENED to end at arc (radius 85) */}
           {!isInsufficientData && (
-            <g transform={`rotate(${needleAngle} 125 115)`} filter={`url(#${glowId})`}>
+            <g transform={`rotate(${needleAngle} 135 125)`} filter={`url(#${glowId})`}>
               {/* Needle shadow */}
               <path
-                d="M 122 115 L 125 30 L 128 115 Z"
+                d="M 132 125 L 135 40 L 138 125 Z"
                 fill="#000000"
                 opacity="0.15"
                 transform="translate(2, 2)"
               />
-              {/* Needle body - tip at y=30 (85 pixels from center at y=115) */}
+              {/* Needle body - tip at y=40 (85 pixels from center at y=125) */}
               <path
-                d="M 122 115 L 125 30 L 128 115 Z"
+                d="M 132 125 L 135 40 L 138 125 Z"
                 fill={`url(#${needleGradientId})`}
                 stroke="#1f2937"
                 strokeWidth="1"
               />
               {/* Needle hub (outer ring) */}
-              <circle cx="125" cy="115" r="10" fill="#1f2937" stroke="#374151" strokeWidth="2" />
+              <circle cx="135" cy="125" r="10" fill="#1f2937" stroke="#374151" strokeWidth="2" />
               {/* Needle hub (inner circle) */}
-              <circle cx="125" cy="115" r="6" fill={color} stroke="#ffffff" strokeWidth="1" />
+              <circle cx="135" cy="125" r="6" fill={color} stroke="#ffffff" strokeWidth="1" />
             </g>
           )}
           
           {/* Insufficient data indicator */}
           {isInsufficientData && (
-            <circle cx="125" cy="115" r="8" fill="#9ca3af" opacity="0.6" />
+            <circle cx="135" cy="125" r="8" fill="#9ca3af" opacity="0.6" />
           )}
         </svg>
         
