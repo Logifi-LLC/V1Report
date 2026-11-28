@@ -213,10 +213,14 @@ export default async function Home() {
               Both gauges use a <strong>trailing 10-year percentile scale</strong>: a score of 50 means hiring is average for the decade; 
               20s means slower than the decade average (not frozen); 80s means hotter than most of the past 10 years.
             </p>
+            <p className="text-xs text-gray-600 mb-2">
+              <strong>Majors</strong> blends four momentum signals (15% / 30% / 15% / 40% weights chosen by backtest) 
+              plus a <strong>10% forward capacity guidance component</strong> when available.
+              Guidance is extracted quarterly from SEC 8-K earnings filings (EX-99 exhibits) for AAL, DAL, UAL, LUV, ALK, JBLU.
+              When fewer than 3 carriers provide forward capacity/ASM guidance, the guidance component is dropped and 
+              the momentum signals are renormalized to 100%.
+            </p>
             <p className="text-xs text-gray-600">
-              <strong>Majors weights</strong> (15% / 30% / 15% / 40%) were chosen by 10-year backtest 
-              to maximize correlation with major airline hiring announcements and staffing changes.
-              {' '}
               <strong>Regionals</strong> uses a 17-carrier BTS regional panel with constant-panel YoY/3-mo momentum 
               (30% / 70% weights) plus bonus overlay. Constant-panel excludes shutdowns from comparisons 
               (ExpressJet Aug 2022: pilots moved to other carriers, not hiring freeze). 
