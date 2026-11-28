@@ -76,8 +76,8 @@ export function createResendAudienceClient(
         'unsubscribe',
         config.tokenSecret
       );
-      const confirmUrl = `${config.appUrl}/api/confirm?token=${encodeURIComponent(confirmToken)}`;
-      const unsubscribeUrl = `${config.appUrl}/api/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
+      const confirmUrl = `${config.appUrl}/api/confirm/?token=${encodeURIComponent(confirmToken)}`;
+      const unsubscribeUrl = `${config.appUrl}/api/unsubscribe/?token=${encodeURIComponent(unsubToken)}`;
 
       const text = [
         'Confirm your V1 Report subscription',
