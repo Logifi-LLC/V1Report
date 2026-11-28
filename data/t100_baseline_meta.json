@@ -1,0 +1,80 @@
+{
+  "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
+  "download_date": "2026-11-28",
+  "quarter_count": 42,
+  "panel_mean_yoy_pct": 11.28,
+  "panel_median_yoy_pct": 3.91,
+  "panel_yoy_quarter_count": 38,
+  "typical_range_years": "2016-2019 and 2023-2026",
+  "typical_range_yoy_pct": {
+    "min": -0.12,
+    "max": 13.6,
+    "median": 3.78,
+    "n_quarters": 26
+  },
+  "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
+  "dropped_incomplete_quarters": [
+    {
+      "YEAR": 2026,
+      "QUARTER": 3,
+      "period": "2026Q3",
+      "min_months": 2,
+      "n_carriers": 6,
+      "per_carrier_months": {
+        "AA": [
+          7,
+          8
+        ],
+        "AS": [
+          7,
+          8
+        ],
+        "B6": [
+          7,
+          8
+        ],
+        "DL": [
+          7,
+          8
+        ],
+        "UA": [
+          7,
+          8
+        ],
+        "WN": [
+          7,
+          8
+        ]
+      },
+      "reason": "incomplete_quarter_missing_months"
+    }
+  ],
+  "per_carrier_quarter_counts": {
+    "AA": 42,
+    "UA": 42,
+    "DL": 42,
+    "WN": 42,
+    "AS": 42,
+    "B6": 42
+  },
+  "asm_csv": "data/t100_quarterly_asm.csv",
+  "yoy_csv": "data/t100_yoy_growth.csv",
+  "completeness_json": "data/t100_quarter_completeness.json",
+  "raw_row_meta": {
+    "years_ok": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "row_count": 1648309,
+    "errors": []
+  }
+}

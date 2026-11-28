@@ -64,3 +64,7 @@ playwright-report/
 *.tmp
 *_temp.csv
 *_error.html
+
+# Large T-100 raw downloads (regenerate via pipeline/download_t100_playwright.py)
+data/t100_raw/
+data/t100_raw.csv

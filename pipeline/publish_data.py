@@ -71,17 +71,63 @@ def generate_latest_json(
         else:
             return 'hot'
     
-    # Build majors data
+    # Build majors data (M3 baseline; guidance applied below if T-100 history exists)
+    m3_score = round(float(majors_latest['score']), 1)
     majors_data = {
-        'score': round(majors_latest['score'], 1),
-        'zone': get_zone(majors_latest['score']),
+        'score': m3_score,
+        'zone': get_zone(m3_score),
         'components': {
             'yoy': round(majors_latest['yoy'], 1),
             'mom3': round(majors_latest['mom3'], 1),
             'fyoy': round(majors_latest['fyoy'], 1),
-            'fmom3': round(majors_latest['fmom3'], 1)
-        }
+            'fmom3': round(majors_latest['fmom3'], 1),
+            'yoy_weight': 0.15,
+            'mom3_weight': 0.30,
+            'fred_yoy_weight': 0.15,
+            'fred_mom3_weight': 0.40,
+            'guidance_weight': 0.0,
+            'guidance_percentile': None,
+        },
+        'guidance_active': False,
     }
+
+    # Optional T-100 guidance blend (10%) when baseline has >=12 YoY quarters
+    yoy_path = Path(__file__).parent.parent / 'data' / 't100_yoy_growth.csv'
+    meta_path = Path(__file__).parent.parent / 'data' / 't100_baseline_meta.json'
+    if yoy_path.exists():
+        try:
+            import pandas as pd
+            hist = pd.read_csv(yoy_path, comment='#')['panel_mean_yoy_pct'].dropna().astype(float)
+            if len(hist) >= 12:
+                guidance_value = 1.5
+                pct = 100.0 * float((hist < guidance_value).sum()) / float(len(hist))
+                majors_data['score'] = round(m3_score * 0.90 + pct * 0.10, 1)
+                majors_data['zone'] = get_zone(majors_data['score'])
+                majors_data['guidance_active'] = True
+                majors_data['components']['yoy_weight'] = 0.135
+                majors_data['components']['mom3_weight'] = 0.27
+                majors_data['components']['fred_yoy_weight'] = 0.135
+                majors_data['components']['fred_mom3_weight'] = 0.36
+                majors_data['components']['guidance_weight'] = 0.10
+                majors_data['components']['guidance_percentile'] = round(pct, 1)
+                meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+                majors_data['capacity_baseline'] = {
+                    'source': 'BTS T-100 Domestic Segment (U.S. Carriers)',
+                    'metric': 'ASM = SEATS x DISTANCE',
+                    'source_url': meta.get(
+                        'source_url',
+                        'https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45',
+                    ),
+                    'download_date': meta.get('download_date', 'unknown'),
+                    'quarters': int(len(hist)),
+                    'mean_yoy_pct': round(float(hist.mean()), 2),
+                    'guidance_value_pct': guidance_value,
+                    'guidance_percentile': round(pct, 1),
+                    'min_quarters_required': 12,
+                    'active': True,
+                }
+        except Exception as e:
+            print(f"  Warning: T-100 guidance not applied: {e}")
     
     # Build regionals data
     regionals_score = regionals_latest.get('score', 0.0)
@@ -162,22 +208,44 @@ def generate_latest_json(
     existing_guidance = None
     existing_regionals = None
     existing_regional_carriers = None
+    existing_history = None
+    existing_sources = None
     
     if output_path.exists():
         try:
             existing = json.loads(output_path.read_text())
             existing_deliveries = existing.get('deliveries_tile')
             existing_guidance = existing.get('guidance_tile')
+            existing_history = existing.get('history_12m')
+            existing_sources = existing.get('sources')
             # Preserve regionals if it has real data (score > 0 and carriers)
             if existing.get('regionals', {}).get('score', 0) > 0:
                 existing_regionals = existing.get('regionals')
                 existing_regional_carriers = existing.get('regional_carriers')
-        except:
+        except Exception:
             pass
     
     # Use existing regionals if available, otherwise use newly computed
     final_regionals = existing_regionals if existing_regionals else regionals_data
     final_regional_carriers = existing_regional_carriers if existing_regional_carriers else regional_carriers
+
+    # Prefer existing 12m history when it has non-zero regionals
+    final_history = history_12m
+    if existing_history and any((h.get('regionals') or 0) > 0 for h in existing_history):
+        # Keep majors from newly computed history when possible, else keep existing rows
+        by_date = {h['date']: h for h in existing_history}
+        merged = []
+        for h in history_12m:
+            prev = by_date.get(h['date'], {})
+            merged.append({
+                'date': h['date'],
+                'majors': h['majors'],
+                'regionals': prev.get('regionals', h['regionals']) if (prev.get('regionals') or 0) > 0 else h['regionals'],
+            })
+        final_history = merged or existing_history
+
+    # Prefer existing sources notes (e.g. 7-carrier regional note) when present
+    final_sources = existing_sources if existing_sources else sources
     
     data = {
         'generated_at': datetime.now().isoformat(),
@@ -187,8 +255,8 @@ def generate_latest_json(
         'majors': majors_data,
         'regionals': final_regionals,
         'regional_carriers': final_regional_carriers,
-        'history_12m': history_12m,
-        'sources': sources
+        'history_12m': final_history,
+        'sources': final_sources
     }
     
     # Preserve deliveries_tile if exists, otherwise placeholder

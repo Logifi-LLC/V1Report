@@ -4,16 +4,42 @@
   "fred_as_of": "2026-10",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 17.4,
+    "score": 18.6,
     "zone": "ice-cold",
     "components": {
       "yoy": 47.9,
       "mom3": 15.1,
       "fyoy": 15.1,
       "fmom3": 8.4,
-      "guidance_weight": 0.0
+      "guidance_weight": 0.1,
+      "yoy_weight": 0.135,
+      "mom3_weight": 0.27,
+      "fred_yoy_weight": 0.135,
+      "fred_mom3_weight": 0.36,
+      "guidance_percentile": 28.9
     },
-    "guidance_active": false
+    "guidance_active": true,
+    "capacity_baseline": {
+      "source": "BTS T-100 Domestic Segment (U.S. Carriers)",
+      "metric": "ASM = SEATS x DISTANCE",
+      "source_url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4+Pn44vr45",
+      "download_date": "2026-11-28",
+      "quarters": 38,
+      "mean_yoy_pct": 11.28,
+      "median_yoy_pct": 3.91,
+      "typical_range_years": "2016-2019 and 2023-2026",
+      "typical_range_yoy_pct": {
+        "min": -0.12,
+        "max": 13.6,
+        "median": 3.78,
+        "n_quarters": 26
+      },
+      "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
+      "guidance_value_pct": 1.5,
+      "guidance_percentile": 28.9,
+      "min_quarters_required": 12,
+      "active": true
+    }
   },
   "regionals": {
     "score": 58.987394957983184,
@@ -43,8 +69,8 @@
       "class_dates": [],
       "pay_rates": {},
       "url": "https://www.endeavorair.com/pilots",
-      "fetched_at": "2026-11-27T22:01:19.926884",
-      "confidence": "failed",
+      "fetched_at": "2026-11-28T02:35:14.634308",
+      "confidence": "medium",
       "excerpts": []
     },
     {
@@ -58,10 +84,11 @@
       "minimums_text": "",
       "class_dates": [],
       "pay_rates": {},
-      "url": "https://www.envoyair.com/pilots",
-      "fetched_at": "2026-11-27T22:01:24.595872",
-      "confidence": "failed",
-      "excerpts": []
+      "url": "https://www.envoyair.com/careers/pilots/",
+      "fetched_at": "2026-11-28T02:40:43.849059",
+      "confidence": "blocked",
+      "excerpts": [],
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
     },
     {
       "name": "Piedmont Airlines",
@@ -126,9 +153,10 @@
       "class_dates": [],
       "pay_rates": {},
       "url": "https://psaairlines.com/first-officers/",
-      "fetched_at": "2026-11-27T22:01:45.295243",
-      "confidence": "failed",
-      "excerpts": []
+      "fetched_at": "2026-11-28T02:40:43.849128",
+      "confidence": "blocked",
+      "excerpts": [],
+      "status_note": "Live fetch blocked (Akamai); no last good live fetch on file"
     },
     {
       "name": "Republic Airways",
@@ -144,8 +172,8 @@
         "captain": 93.65
       },
       "url": "https://careers.rjet.com/airline-careers/pilot/",
-      "fetched_at": "2026-11-27T22:01:48.408477",
-      "confidence": "failed",
+      "fetched_at": "2026-11-28T02:35:54.045679",
+      "confidence": "medium",
       "excerpts": [
         "Pay: {'captain': 93.65}"
       ]
@@ -260,7 +288,7 @@
       "url": "",
       "as_of": "2026-11-27T22:02:31.747405",
       "frequency": "Monthly",
-      "notes": "6 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic). SkyWest excluded (ToS). FAPA not yet granted."
+      "notes": "7 carriers tracked (Endeavor, Envoy, Piedmont, Mesa, PSA, Republic, Air Wisconsin). SkyWest excluded (ToS). FAPA not yet granted."
     }
   ],
   "deliveries_tile": {

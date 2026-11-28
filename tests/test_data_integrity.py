@@ -113,18 +113,18 @@ def test_guidance_active_consistency():
 if __name__ == '__main__':
     # Run tests standalone
     test_regionals_has_real_data()
-    print("✓ Regionals data integrity")
+    print("PASS: Regionals data integrity")
     
     test_guidance_tile_approved_data()
-    print("✓ Guidance tile integrity")
+    print("PASS: Guidance tile integrity")
     
     test_deliveries_tile_not_placeholder_when_data_exists()
-    print("✓ Deliveries tile integrity")
+    print("PASS: Deliveries tile integrity")
     
     test_majors_score_valid()
-    print("✓ Majors score valid")
+    print("PASS: Majors score valid")
     
     test_guidance_active_consistency()
-    print("✓ Guidance active consistency")
+    print("PASS: Guidance active consistency")
     
     print("\nAll data integrity tests passed")

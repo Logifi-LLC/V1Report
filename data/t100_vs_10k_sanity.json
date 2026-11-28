@@ -1,0 +1,110 @@
+[
+  {
+    "carrier": "AA",
+    "year": 2019,
+    "t100_domestic_b": 152.78,
+    "tenk_system_b": 285.09,
+    "ratio_pct": 53.6,
+    "url": "https://www.sec.gov/Archives/edgar/data/6201/000000620120000023/a10k123119.htm",
+    "note": "AAG consolidated system (mainline+regional+intl)"
+  },
+  {
+    "carrier": "AA",
+    "year": 2024,
+    "t100_domestic_b": 163.22,
+    "tenk_system_b": 292.95,
+    "ratio_pct": 55.7,
+    "url": "https://www.sec.gov/Archives/edgar/data/6201/000000620125000010/aal-20241231.htm",
+    "note": "AAG consolidated system (mainline+regional+intl)"
+  },
+  {
+    "carrier": "UA",
+    "year": 2019,
+    "t100_domestic_b": 130.57,
+    "tenk_system_b": 285.0,
+    "ratio_pct": 45.8,
+    "url": "https://www.sec.gov/Archives/edgar/data/100517/000010051720000010/ual201910k.htm",
+    "note": "UAL consolidated system"
+  },
+  {
+    "carrier": "UA",
+    "year": 2024,
+    "t100_domestic_b": 150.18,
+    "tenk_system_b": 311.19,
+    "ratio_pct": 48.3,
+    "url": "https://www.sec.gov/Archives/edgar/data/100517/000010051725000046/ual-20241231.htm",
+    "note": "UAL consolidated system"
+  },
+  {
+    "carrier": "DL",
+    "year": 2019,
+    "t100_domestic_b": 150.23,
+    "tenk_system_b": 275.38,
+    "ratio_pct": 54.6,
+    "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790420000004/dal-20191231.htm",
+    "note": "Delta consolidated system"
+  },
+  {
+    "carrier": "DL",
+    "year": 2024,
+    "t100_domestic_b": 165.66,
+    "tenk_system_b": 288.39,
+    "ratio_pct": 57.4,
+    "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790425000004/dal-20241231.htm",
+    "note": "Delta consolidated system"
+  },
+  {
+    "carrier": "WN",
+    "year": 2019,
+    "t100_domestic_b": 152.07,
+    "tenk_system_b": 157.25,
+    "ratio_pct": 96.7,
+    "url": "https://www.sec.gov/Archives/edgar/data/92380/000009238020000024/luv-12312019x10k.htm",
+    "note": "Southwest system (mostly domestic)"
+  },
+  {
+    "carrier": "WN",
+    "year": 2024,
+    "t100_domestic_b": 171.63,
+    "tenk_system_b": 177.25,
+    "ratio_pct": 96.8,
+    "url": "https://www.sec.gov/Archives/edgar/data/92380/000009238025000024/luv-20241231.htm",
+    "note": "Southwest system (mostly domestic)"
+  },
+  {
+    "carrier": "AS",
+    "year": 2019,
+    "t100_domestic_b": 56.79,
+    "tenk_system_b": 66.65,
+    "ratio_pct": 85.2,
+    "url": "https://www.sec.gov/Archives/edgar/data/766421/000076642120000013/alk-20191231.htm",
+    "note": "Alaska Air Group consolidated (mainline+regional)"
+  },
+  {
+    "carrier": "AS",
+    "year": 2024,
+    "t100_domestic_b": 58.44,
+    "tenk_system_b": 76.17,
+    "ratio_pct": 76.7,
+    "url": "https://www.sec.gov/Archives/edgar/data/766421/000076642125000009/alk-20241231.htm",
+    "note": "Alaska Air Group consolidated (mainline+regional)"
+  },
+  {
+    "carrier": "B6",
+    "year": 2019,
+    "t100_domestic_b": 48.98,
+    "tenk_system_b": 63.84,
+    "ratio_pct": 76.7,
+    "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846320000012/a201910-k.htm",
+    "note": "JetBlue system"
+  },
+  {
+    "carrier": "B6",
+    "year": 2024,
+    "t100_domestic_b": 44.13,
+    "tenk_system_b": 66.08,
+    "ratio_pct": 66.8,
+    "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846325000005/jblu-20241231.htm",
+    "note": "JetBlue system"
+  }
+]
