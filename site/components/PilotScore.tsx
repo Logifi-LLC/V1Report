@@ -178,7 +178,7 @@ export default function PilotScore({ gauge, officialScore }: PilotScoreProps) {
       setMessage('Thanks for voting.');
       setStatus('ready');
     } catch {
-      setMessage('Could not reach the vote service. Try again later.');
+      setMessage('Could not reach voting. Try again later.');
       setStatus('ready');
     }
   }

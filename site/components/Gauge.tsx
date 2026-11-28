@@ -21,7 +21,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
   
   const color = isInsufficientData ? '#9ca3af' : getZoneColor(zone);
   const textColor = isInsufficientData ? '#9ca3af' : getZoneTextColor(zone);
-  const label = isInsufficientData ? 'Insufficient Data' : getZoneLabel(zone);
+  const label = isInsufficientData ? 'No data' : getZoneLabel(zone);
   
   // Create unique IDs for this gauge instance to avoid gradient collision
   const uniqueId = `gauge-${title.replace(/[^a-zA-Z0-9]/g, '-')}`;
@@ -201,7 +201,7 @@ export default function Gauge({ title, reading, size = 280 }: GaugeProps) {
             <>
               <div className="text-4xl font-bold text-ink-muted">-</div>
               <div className="text-sm font-semibold mt-1 text-ink-muted uppercase tracking-wide">
-                Insufficient Data
+                No data
               </div>
             </>
           ) : (

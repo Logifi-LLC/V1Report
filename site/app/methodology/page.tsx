@@ -4,7 +4,7 @@ import { MAJORS_SCORING, REGIONALS_SCORING, ZONES } from '@/lib/scoringCopy';
 export const metadata: Metadata = {
   title: 'Methodology - V1 Report',
   description:
-    'How V1 Report scores Majors and Regionals pilot hiring from public BTS, FRED, T-100, and regional recruiting data.',
+    'How Majors and Regionals scores are built from BTS, FRED, ALPA totals, and regional recruiting pages.',
 };
 
 export default function MethodologyPage() {
@@ -23,7 +23,7 @@ export default function MethodologyPage() {
             </p>
             <h1 className="text-3xl font-bold text-ink">Methodology</h1>
             <p className="text-ink-secondary mt-2">
-              Public data, fixed baselines where noted, no scrape of barred sources.
+              Public data. Fixed baselines where noted. No scrape of barred sources.
             </p>
             <p className="text-xs text-ink-muted mt-2">Data as of: {dataAsOf}</p>
           </div>
@@ -52,8 +52,9 @@ export default function MethodologyPage() {
           </ul>
           <p className="text-sm text-ink-muted">{MAJORS_SCORING.guidanceDetail}</p>
           <p className="text-sm text-ink-muted">
-            Hire inputs carry a source type (official, union, recruiter). Forum figures are never
-            scored. Part B history uses ALPA annual totals when monthly hire counts are unavailable.
+            Hire inputs are tagged official, union, or recruiter. Forum figures
+            are never scored. Part B history uses ALPA annual totals when monthly
+            hire counts are unavailable.
           </p>
         </section>
 
@@ -69,13 +70,27 @@ export default function MethodologyPage() {
         </section>
 
         <section className="v1-card v1-enter space-y-4">
-          <h2 className="text-xl font-bold text-ink">Pilot Score</h2>
+          <h2 className="text-xl font-bold text-ink">Pilot score</h2>
           <p className="text-sm text-ink-secondary">
             Pilot score is reader sentiment, shown separately, not part of the official score.
-            Readers can vote Higher or Lower once per gauge per week; each vote moves the pilot
-            reading by 0.5, clamped 0-100. It starts at the official score and resets to the new
-            official score at the start of each month. Month-end snapshots are stored for possible
-            future metric use and are not blended into the official gauges.
+            Higher or Lower once per gauge per week moves it by 0.5 (0-100). It starts at the
+            official score and resets each month. Month-end snapshots are stored for later
+            metric use and are not scored.
+          </p>
+        </section>
+
+        <section className="v1-card v1-enter space-y-4">
+          <h2 className="text-xl font-bold text-ink">Update frequency</h2>
+          <p className="text-sm text-ink-secondary">
+            The pipeline runs weekly. Approval email goes out only when something
+            materially changed (gauge score, new BTS/FRED month, hiring-pace hire
+            count, or regional bonus/minimum/class date). If nothing changed, the
+            checked-as-of timestamp refreshes automatically with no email.
+          </p>
+          <p className="text-sm text-ink-muted">
+            BTS and FRED are monthly releases, so the Majors employment trend
+            normally only moves when a new month lands. Source-break alerts always
+            email, whether or not readings changed.
           </p>
         </section>
 
@@ -87,16 +102,14 @@ export default function MethodologyPage() {
             ))}
           </ul>
           <p className="text-sm text-ink-muted">
-            This is not a count of open seats or class dates. Majors employment trend is judged
-            against a fixed 1990-2019 baseline; hiring pace against ALPA annual totals. Contact:
+            Not open seats or class dates. Employment trend uses a fixed
+            1990-2019 baseline; hiring pace uses ALPA annual totals. Contact:
             info@logifi.io
           </p>
           <p className="text-sm text-ink-muted">
-            Historical scores are recomputed with today&apos;s method. The newest
-            month matches the headline gauges. Majors Part B history uses ALPA
-            annual totals where monthly hire counts are unavailable. Regionals
-            older months use the base series only when live bonus posts are not
-            available as a continuous historical series.
+            Historical scores use today&apos;s method. Newest month matches the
+            gauges. Older Regionals months use the base series when live bonuses
+            are not available historically.
           </p>
         </section>
 

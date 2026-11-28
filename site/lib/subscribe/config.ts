@@ -11,7 +11,7 @@ export type ConfigResult =
   | { ok: false; message: string };
 
 const MISSING_CONFIG_MESSAGE =
-  'Email signup is temporarily unavailable. Try again later.';
+  'Email signup unavailable right now. Try again later.';
 
 function firstNonEmpty(...values: Array<string | undefined>): string {
   for (const value of values) {

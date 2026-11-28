@@ -37,9 +37,8 @@ export default function HistoryTable({ rows }: HistoryTableProps) {
         <div>
           <h2 className="text-2xl font-bold text-ink">All data</h2>
           <p className="text-sm text-ink-muted mt-1">
-            {newestFirst.length} months, newest first. The newest row matches the
-            headline gauges. Older months omit Majors guidance and the Regionals
-            bonus overlay (those inputs are not available historically).
+            {newestFirst.length} months, newest first. Newest row matches the
+            gauges. Older months omit guidance and the bonus overlay.
           </p>
         </div>
         <a

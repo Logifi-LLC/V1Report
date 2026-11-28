@@ -34,9 +34,9 @@ const quicksand = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://v1report.com'),
-  title: 'V1 Report  -  Airline Pilot Hiring Meter',
+  title: 'V1 Report - Pilot Hiring Meter',
   description:
-    'Hot/cold gauge of airline pilot hiring at the Majors and Regionals, built on free public BTS, FRED, and SEC data.',
+    'Hot/cold gauges for Majors and Regionals pilot hiring. Public BTS, FRED, and recruiting data.',
   keywords:
     'pilot hiring, airline jobs, aviation careers, pilot careers, airline employment',
   robots: {
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'V1 Report  -  Airline Pilot Hiring Meter',
+    title: 'V1 Report - Pilot Hiring Meter',
     description:
-      'Public-data hiring meter for Majors and Regionals. Trailing percentiles, SEC capacity guidance, no career advice.',
+      'Majors and Regionals hiring gauges from public data. Not career advice.',
     url: 'https://v1report.com',
     siteName: 'V1 Report',
     type: 'website',
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'V1 Report  -  Airline Pilot Hiring Meter',
+    title: 'V1 Report - Pilot Hiring Meter',
     description:
-      'Public-data hiring meter for Majors and Regionals. Trailing percentiles and SEC capacity guidance.',
+      'Majors and Regionals hiring gauges from public data. Not career advice.',
   },
   icons: {
     icon: '/favicon.svg',

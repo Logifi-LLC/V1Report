@@ -62,15 +62,18 @@ jobs:
         RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         V1_FROM_EMAIL: ${{ secrets.V1_FROM_EMAIL || 'info@logifi.io' }}
         V1_TO_EMAIL: ${{ secrets.V1_TO_EMAIL || 'derek.farmer@logifi.io' }}
+        BTS_STATUS: ${{ steps.bts.outputs.status }}
+        FRED_STATUS: ${{ steps.fred.outputs.status }}
+        REGIONALS_STATUS: ${{ steps.regionals.outputs.status }}
+        # Source breaks always try to email (script dry-runs if RESEND_API_KEY missing).
+        # Not gated by weekly gauge change detection.
+        DRY_RUN: 'false'
       run: |
-        echo "⚠️ SOURCE BREAK DETECTED"
-        echo ""
-        echo "BTS: ${{ steps.bts.outputs.status }}"
-        echo "FRED: ${{ steps.fred.outputs.status }}"
-        echo "Regionals: ${{ steps.regionals.outputs.status }}"
-        echo ""
-        echo "Alert email would be sent to $V1_TO_EMAIL"
-        # TODO: Implement actual Resend email send
+        echo "SOURCE BREAK DETECTED"
+        echo "BTS: $BTS_STATUS"
+        echo "FRED: $FRED_STATUS"
+        echo "Regionals: $REGIONALS_STATUS"
+        python pipeline/send_source_alert.py
     
     - name: Upload health check logs
       if: always()

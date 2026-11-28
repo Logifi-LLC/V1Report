@@ -29,22 +29,18 @@ export default function EmailSignup() {
 
       if (!response.ok || data.ok === false) {
         setStatus('error');
-        setMessage(
-          data.error ||
-            'Could not complete signup right now. Try again later.'
-        );
+        setMessage(data.error || 'Signup failed. Try again later.');
         return;
       }
 
       setStatus('success');
       setMessage(
-        data.message ||
-          'Check your email to confirm. One message a month, unsubscribe anytime.'
+        data.message || 'Check your email to confirm. Unsubscribe anytime.'
       );
       setEmail('');
     } catch {
       setStatus('error');
-      setMessage('Could not reach the signup service. Try again later.');
+      setMessage('Could not reach signup. Try again later.');
     }
   }
 
@@ -59,7 +55,7 @@ export default function EmailSignup() {
         noValidate
       >
         <label className="sr-only" htmlFor="v1-signup-email">
-          Email for monthly gauge updates
+          Email
         </label>
         <input
           id="v1-signup-email"
@@ -103,7 +99,7 @@ export default function EmailSignup() {
         className="mt-2 text-xs text-ink-muted leading-snug"
         data-testid="email-signup-privacy"
       >
-        One email a month when gauges update. No spam. Unsubscribe anytime.
+        One email a month. Unsubscribe anytime.
       </p>
       {message ? (
         <p

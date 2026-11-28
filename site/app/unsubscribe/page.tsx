@@ -15,12 +15,12 @@ export default function UnsubscribePage({
 
   if (status === 'unsubscribed') {
     title = 'You are unsubscribed';
-    body = 'No more V1 Report emails will be sent to this address.';
+    body = 'No more V1 Report emails to this address.';
   } else if (status === 'error') {
     title = 'Could not unsubscribe';
     body =
       detail ||
-      'This unsubscribe link is invalid or expired. Reply to any V1 Report email and we will remove you.';
+      'Link invalid or expired. Reply to any V1 Report email to be removed.';
   }
 
   return (
