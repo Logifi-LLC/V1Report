@@ -217,8 +217,8 @@ export default async function Home() {
               <strong>Majors</strong> blends four BTS/FRED momentum signals (weights: BTS YoY 13.5%, BTS 3-mo 27%, FRED YoY 13.5%, FRED 3-mo 36%, scaled from original 15/30/15/40) 
               plus a <strong>10% forward capacity guidance component</strong>.
               The guidance component scores approved quarterly guidance (extracted verbatim from SEC 8-K EX-99 exhibits) 
-              as a percentile against 10 years of actual capacity growth history (BTS EMPFTE as proxy).
-              For example, Q3 2026 guidance of ~1.5% YoY is at the 26th percentile (conservative vs historical 4% average).
+              as a percentile against 10 years of actual capacity growth (ASMs from carrier 10-K/10-Q filings).
+              For example, Q3 2026 guidance of ~1.5% YoY is at the 30th percentile (conservative vs historical 3.6% average).
               When fewer than 3 carriers provide guidance or guidance is unapproved, the component is dropped and momentum signals renormalized to 100%.
             </p>
             <p className="text-xs text-gray-600">

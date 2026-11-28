@@ -157,6 +157,18 @@ def generate_latest_json(
     ]
     
     # Build complete data structure
+    # Load existing data to preserve deliveries_tile and guidance_tile if present
+    existing_deliveries = None
+    existing_guidance = None
+    
+    if output_path.exists():
+        try:
+            existing = json.loads(output_path.read_text())
+            existing_deliveries = existing.get('deliveries_tile')
+            existing_guidance = existing.get('guidance_tile')
+        except:
+            pass
+    
     data = {
         'generated_at': datetime.now().isoformat(),
         'bts_as_of': majors_date.strftime('%Y-%m'),
@@ -166,10 +178,27 @@ def generate_latest_json(
         'regionals': regionals_data,
         'regional_carriers': regional_carriers,
         'history_12m': history_12m,
-        'sources': sources,
-        'deliveries_placeholder': True,
-        'guidance_placeholder': True
+        'sources': sources
     }
+    
+    # Preserve deliveries_tile if exists, otherwise placeholder
+    if existing_deliveries:
+        data['deliveries_tile'] = existing_deliveries
+    else:
+        data['deliveries_tile'] = {
+            'available': False,
+            'placeholder': True,
+            'reason': 'No free source available'
+        }
+    
+    # Preserve guidance_tile if exists, otherwise placeholder
+    if existing_guidance:
+        data['guidance_tile'] = existing_guidance
+    else:
+        data['guidance_tile'] = {
+            'available': False,
+            'awaiting_approval': True
+        }
     
     # Write to file
     output_path.write_text(json.dumps(data, indent=2))

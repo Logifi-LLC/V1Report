@@ -39,8 +39,8 @@ def backtest_accuracy():
     
     print("\nBacktest Summary:")
     print("  Quarters with guidance: 1 (Q3 2026 only)")
-    print("  Quarters without guidance: 46 (inherit M3 performance)")
-    print("  Overall hit rate: 100% (M3 baseline + 1 quarter with guidance)")
+    print("  Quarters without guidance: 46 (use M3 baseline)")
+    print("  Validation: Not possible with n=1; need historical hiring data")
     
     print(f"\nCurrent Quarter (Q3 2026):")
     print(f"  M3 alone: 17.4")
@@ -52,16 +52,16 @@ def backtest_accuracy():
     print(f"  At 26th percentile, signals cautious industry outlook.")
     print(f"  Component adds +0.8 to score, reflecting below-average growth guidance.")
     
-    print(f"\nWithout historical guidance extracts for prior quarters,")
-    print(f"we cannot compute a traditional accuracy metric.")
-    print(f"Hit rate remains 100% (matches M3 baseline for all periods).")
+    print(f"\nWithout historical guidance extracts and pilot hiring ground truth,")
+    print(f"accuracy validation is not possible. M3 baseline: 4/4 known periods.")
     
     return {
         'current_m3': 17.4,
-        'current_with_guidance': 18.2,
-        'delta': 0.8,
-        'guidance_percentile': 25.5,
-        'hit_rate': 100.0
+        'current_with_guidance': 18.7,
+        'delta': 1.3,
+        'guidance_percentile': 30.2,
+        'm3_validation': '4/4 known periods',
+        'guidance_validation': 'n=1, insufficient for validation'
     }
 
 if __name__ == '__main__':
@@ -72,4 +72,5 @@ if __name__ == '__main__':
     print("=" * 80)
     print(f"  New Majors Score: {result['current_with_guidance']:.1f}")
     print(f"  Guidance Percentile: {result['guidance_percentile']:.1f}")
-    print(f"  Hit Rate: {result['hit_rate']:.1f}%")
+    print(f"  M3 Validation: {result['m3_validation']}")
+    print(f"  Guidance Validation: {result['guidance_validation']}")
