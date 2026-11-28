@@ -302,17 +302,37 @@ export default async function Home() {
                   <div className="space-y-3 mb-3">
                     {data.guidance_tile.items.map((item, idx) => (
                       <div key={idx} className="text-xs">
-                        <a 
-                          href={item.source_url} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline font-medium"
-                        >
-                          {item.airline}
-                        </a>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <a 
+                            href={item.source_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:underline font-medium"
+                          >
+                            {item.airline}
+                            {item.ticker ? ` (${item.ticker})` : ''}
+                          </a>
+                          {item.panel === 'regionals' && (
+                            <span className="text-gray-400">Regionals · informational</span>
+                          )}
+                        </div>
+                        <p className="text-gray-700 mt-0.5">
+                          {item.guidance}
+                          {item.quarter ? ` · ${item.quarter}` : ''}
+                        </p>
+                        {item.disclosure && (
+                          <p className="text-amber-800 mt-0.5">
+                            Disclosure: {item.disclosure}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
+                  {data.guidance_tile.regionals_note && (
+                    <p className="text-xs text-gray-500 mb-2">
+                      {data.guidance_tile.regionals_note}
+                    </p>
+                  )}
                   {data.guidance_tile.as_of && (
                     <p className="text-xs text-gray-500 italic">
                       Data as of {data.guidance_tile.as_of}

@@ -306,8 +306,8 @@
   "guidance_tile": {
     "available": true,
     "approved_by": "Derek",
-    "approved_date": "2026-11-27",
-    "summary": "Majors are guiding modest capacity growth of about 0 to 3.5% YoY (Delta flat, Alaska ~1.25%, Southwest 3.5%), with no pilot-hiring targets disclosed.",
+    "approved_date": "2026-11-28",
+    "summary": "Majors are guiding modest capacity growth of about 0 to 3.5% YoY (Delta flat, Alaska ~1.25%, Southwest 3.5%), with no pilot-hiring targets disclosed. Regionals (informational): SkyWest no guidance in latest filing; Republic Full year 2026 block hour production ~ 880,000 (No change).",
     "as_of": "Q3 2026 earnings (Oct 2026)",
     "items": [
       {
@@ -327,7 +327,32 @@
         "quarter": "Q3 2026",
         "guidance": "3.5% capacity growth YoY",
         "source_url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000104/er-9302026xerdoc.htm"
+      },
+      {
+        "airline": "SkyWest Inc.",
+        "ticker": "SKYW",
+        "panel": "regionals",
+        "quarter": "Q3 2026",
+        "guidance": "no guidance in latest filing",
+        "verbatim_quote": null,
+        "source_url": "https://www.sec.gov/Archives/edgar/data/793733/000110465926120182/skyw-ex99d1.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-29"
+      },
+      {
+        "airline": "Republic Airways Holdings",
+        "ticker": "RJET",
+        "panel": "regionals",
+        "quarter": "Q3 2026",
+        "guidance": "Full year 2026 block hour production ~ 880,000 (No change)",
+        "verbatim_quote": "Block hour production ~ 880,000 No change",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/810332/000162828026068028/republicairwaysholdingsinc.htm",
+        "http_status": 200,
+        "filing_date": "2026-10-29",
+        "disclosure": "Derek Farmer (builder of this meter) flies for Republic Airways."
       }
-    ]
+    ],
+    "regionals_informational": true,
+    "regionals_note": "SkyWest (SKYW) and Republic (RJET) capacity/block-hour lines are informational for the Regionals side and are not scored. Source: SEC 8-K Item 2.02 EX-99 only (User-Agent V1Report derek.farmer@logifi.io)."
   }
 }
