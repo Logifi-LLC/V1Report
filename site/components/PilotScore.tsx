@@ -67,6 +67,7 @@ export default function PilotScore({ gauge, officialScore }: PilotScoreProps) {
         const res = await fetch(`/api/pilot-score/?gauge=${gauge}`, {
           method: 'GET',
           headers: { Accept: 'application/json' },
+          cache: 'no-store',
         });
         const body = (await res.json().catch(() => ({}))) as Partial<PilotScoreData> & {
           ok?: boolean;
