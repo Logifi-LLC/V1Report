@@ -100,7 +100,8 @@ async function supabaseRequest(
     headers.set(key, value);
   }
   headers.set('Content-Type', 'application/json');
-  return fetch(url, { ...init, headers });
+  // Next.js 14 Data Cache caches GET fetch() indefinitely unless opted out.
+  return fetch(url, { ...init, headers, cache: 'no-store' });
 }
 
 export function createSupabaseVoteStore(config: VoteConfig): VoteStore {
