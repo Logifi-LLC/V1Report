@@ -34,8 +34,11 @@ site/build/
 .env.*.local
 *.env
 
-# Data snapshots (too large for git, except historical seeds)
+# Data snapshots (too large for git, except historical seeds and small live JSON)
 data/snapshots/*/
+data/snapshots/p1a_*.csv
+data/snapshots/fred_*.json
+data/snapshots/bts_error_*.html
 !data/snapshots/.gitkeep
 data/drafts/
 !data/drafts/.gitkeep

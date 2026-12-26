@@ -349,7 +349,7 @@ def send_approval_email(
         latest_data, approval_link, change_reasons=change_reasons
     )
     
-    if dry_run or not resend_api_key:
+    if dry_run:
         print("=" * 80)
         print("DRY RUN - Email would be sent:")
         print("=" * 80)
@@ -359,9 +359,12 @@ def send_approval_email(
         print("=" * 80)
         print(text_body)
         print("=" * 80)
-        if not resend_api_key:
-            print("\n⚠️  RESEND_API_KEY not set - set it to send real emails")
         return True
+
+    if not resend_api_key:
+        print("ERROR: RESEND_API_KEY not set; refusing silent dry-run fallback")
+        print("Set RESEND_API_KEY, or set DRY_RUN=true only on deliberate manual dispatch")
+        return False
     
     # Send via Resend
     try:
@@ -377,11 +380,11 @@ def send_approval_email(
         }
         
         email = resend.Emails.send(params)
-        print(f"✓ Email sent: {email}")
+        print(f"Email sent: {email}")
         return True
         
     except Exception as e:
-        print(f"✗ Email send failed: {e}")
+        print(f"Email send failed: {e}")
         return False
 
 
@@ -392,10 +395,10 @@ if __name__ == '__main__':
     latest_path = Path(__file__).parent.parent / 'site' / 'public' / 'data' / 'latest.json'
     if not latest_path.exists():
         print(f"ERROR: {latest_path} not found")
-        print("Run: python3 pipeline/publish_data_v2.py")
+        print("Run: python3 pipeline/publish_data.py")
         sys.exit(1)
     
-    # Send (dry-run by default)
+    # DRY_RUN must be explicit. Scheduled weekly runs set DRY_RUN=false.
     dry_run = os.environ.get('DRY_RUN', 'true').lower() in ('true', '1', 'yes')
     
     success = send_approval_email(latest_path, dry_run=dry_run)

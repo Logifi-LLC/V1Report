@@ -63,7 +63,7 @@ def send_source_alert(statuses: dict[str, str], dry_run: bool = True) -> bool:
     subject = "V1 Report SOURCE BREAK - check pipeline"
     text_body, html_body = build_alert_body(statuses)
 
-    if dry_run or not resend_api_key:
+    if dry_run:
         print("=" * 80)
         print("DRY RUN - Source alert would be sent:")
         print("=" * 80)
@@ -71,9 +71,13 @@ def send_source_alert(statuses: dict[str, str], dry_run: bool = True) -> bool:
         print(f"To: {to_email}")
         print(f"Subject: {subject}")
         print(text_body)
-        if not resend_api_key:
-            print("\nRESEND_API_KEY not set - set it to send real emails")
         return True
+
+    if not resend_api_key:
+        print("ERROR: RESEND_API_KEY not set; refusing silent dry-run fallback")
+        print("Set RESEND_API_KEY, or set DRY_RUN=true only on deliberate manual dispatch")
+        print(text_body)
+        return False
 
     try:
         import resend
@@ -103,6 +107,7 @@ if __name__ == "__main__":
         "FRED": os.environ.get("FRED_STATUS", "unknown"),
         "Regionals": os.environ.get("REGIONALS_STATUS", "unknown"),
     }
-    dry_run = os.environ.get("DRY_RUN", "true").lower() in ("true", "1", "yes")
+    # Default false: scheduled runs must send or fail, not silently dry-run.
+    dry_run = os.environ.get("DRY_RUN", "false").lower() in ("true", "1", "yes")
     ok = send_source_alert(statuses, dry_run=dry_run)
     sys.exit(0 if ok else 1)

@@ -13,9 +13,10 @@ pipeline_dir = Path(__file__).parent
 if str(pipeline_dir) not in sys.path:
     sys.path.insert(0, str(pipeline_dir))
 
-from scoring_core import score_majors, score_regionals_bonus, MAJ, REG
+from scoring_core import score_majors, MAJ, REG
 from hiring_pace import score_hiring_pace
 from data_loader import load_historical_bts, load_historical_fred, load_historical_bonuses
+from scoring_regionals_unified import score_regionals_unified
 from build_history import (
     apply_headline_scores,
     build_full_history,
@@ -29,6 +30,35 @@ try:
 except ImportError:
     ExtractionResult = None
     consolidate_carrier_results = None
+
+
+def bonus_data_from_regional_carriers(carriers: list) -> list:
+    """
+    Map published regional_carriers rows into score_regionals_unified bonus_data.
+
+    Preserves FO / cadet classification from bonus_type when present.
+    Carriers with no posted FO/cadet bonus contribute nothing to the median.
+    """
+    bonus_data = []
+    for row in carriers or []:
+        bonus_type = row.get('bonus_type')
+        bonus_val = row.get('bonus')
+        fo = row.get('fo_sign_on_bonus')
+        cadet = row.get('cadet_bonus')
+        bt = (bonus_type or '').lower()
+        if fo is None and bonus_val is not None and ('fo' in bt or 'sign' in bt):
+            fo = bonus_val
+        if cadet is None and bonus_val is not None and 'cadet' in bt:
+            cadet = bonus_val
+        bonus_data.append({
+            'carrier': row.get('name') or row.get('carrier'),
+            'code': row.get('code'),
+            'bonus': bonus_val,
+            'bonus_type': bonus_type,
+            'fo_sign_on_bonus': fo,
+            'cadet_bonus': cadet,
+        })
+    return bonus_data
 
 
 def generate_latest_json(
@@ -73,13 +103,10 @@ def generate_latest_json(
     majors_latest = majors_result.dropna(subset=['score']).iloc[-1]
     majors_date = majors_latest.name
     
-    # Score regionals
-    regionals_result = score_regionals_bonus(bonus_df)
-    regionals_latest = regionals_result.dropna(subset=['bonus_index_k']).iloc[-1]
-    regionals_date = regionals_latest.name
-    
     # Helper to determine zone
     def get_zone(score: float) -> str:
+        if score is None:
+            return 'unknown'
         if score < 20:
             return 'ice-cold'
         elif score < 40:
@@ -213,19 +240,7 @@ def generate_latest_json(
         except Exception as e:
             print(f"  Warning: T-100 capacity baseline metadata not attached: {e}")
     
-    # Build regionals data
-    regionals_score = regionals_latest.get('score', 0.0)
-    if regionals_score is None or (isinstance(regionals_score, float) and regionals_score != regionals_score):  # NaN check
-        regionals_score = 0.0
-    
-    regionals_data = {
-        'score': round(regionals_score, 1),
-        'zone': get_zone(regionals_score),
-        'bonus_index_k': round(regionals_latest['bonus_index_k'], 1),
-        'n_carriers': int(regionals_latest['n_carriers'])
-    }
-    
-    # Build regional carriers list
+    # Build regional carriers list from extractions when provided
     regional_carriers = []
     if regional_extractions:
         for carrier_key, extraction in regional_extractions.items():
@@ -241,10 +256,81 @@ def generate_latest_json(
                 'confidence': extraction.confidence
             }
             regional_carriers.append(carrier_data)
-    
+
     # Full history (Majors M3 + Regionals BTS base); null regionals stay null.
     # Newest row is aligned to headline scores after final_regionals is known.
     full_history = build_full_history(bts_df, fred_series)
+
+    # Load existing data to preserve deliveries/guidance tiles and the
+    # regional carrier table. Regionals SCORE is always recomputed below.
+    existing_deliveries = None
+    existing_guidance = None
+    existing_regional_carriers = None
+    existing_sources = None
+    existing_regionals_fetched_at = None
+
+    if output_path.exists():
+        try:
+            existing = json.loads(output_path.read_text())
+            existing_deliveries = existing.get('deliveries_tile')
+            existing_guidance = existing.get('guidance_tile')
+            existing_sources = existing.get('sources')
+            existing_regionals_fetched_at = existing.get('regionals_fetched_at')
+            if existing.get('regional_carriers'):
+                existing_regional_carriers = existing.get('regional_carriers')
+        except Exception:
+            pass
+
+    # Keep the published regional carrier table (bonuses/minimums) intact unless
+    # this run supplied fresh extractions.
+    final_regional_carriers = (
+        regional_carriers if regional_carriers else (existing_regional_carriers or [])
+    )
+
+    # Recompute Regionals from latest BTS month + current bonus boost.
+    # Never preserve a stale regionals.score from a prior publish.
+    bonus_data = bonus_data_from_regional_carriers(final_regional_carriers)
+    if not bonus_data:
+        live_path = (
+            Path(__file__).parent.parent / 'data' / 'snapshots' / 'live_regionals_latest.json'
+        )
+        if live_path.exists():
+            from scoring_regionals_v3 import load_live_regionals_json
+            bonus_data = load_live_regionals_json(live_path)
+
+    regionals_result = score_regionals_unified(bts_df, bonus_data)
+    regionals_score = regionals_result.get('score')
+    if regionals_score is None or (
+        isinstance(regionals_score, float) and regionals_score != regionals_score
+    ):
+        raise RuntimeError('Regionals score unavailable after BTS + bonus recompute')
+
+    final_regionals = {
+        'score': round(float(regionals_score), 1),
+        'zone': get_zone(float(regionals_score)),
+        'base_score': round(float(regionals_result['base_score']), 1),
+        'bonus_boost': round(float(regionals_result['bonus_boost']), 1),
+        'yoy': regionals_result.get('yoy'),
+        'mom3': regionals_result.get('mom3'),
+        'yoy_pct': regionals_result.get('yoy_pct'),
+        'mom3_pct': regionals_result.get('mom3_pct'),
+        'yoy_weight': regionals_result.get('yoy_weight', 0.3),
+        'mom3_weight': regionals_result.get('mom3_weight', 0.7),
+        'bonus_index_k': regionals_result.get('bonus_index_k'),
+        'n_carriers_with_bonus': regionals_result.get('n_carriers_with_bonus', 0),
+        'empfte': regionals_result.get('empfte'),
+    }
+    bts_regionals_month = bts_df['date'].max()
+    regionals_as_of = (
+        bts_regionals_month.strftime('%Y-%m')
+        if hasattr(bts_regionals_month, 'strftime')
+        else str(bts_regionals_month)[:7]
+    )
+    final_regionals_fetched_at = (
+        existing_regionals_fetched_at
+        if existing_regionals_fetched_at
+        else datetime.now().isoformat()
+    )
 
     # Build sources list
     sources = [
@@ -266,47 +352,22 @@ def generate_latest_json(
             'name': 'Regional Airline Recruiting Pages',
             'description': 'Posted hiring bonuses and minimums',
             'url': '',
-            'as_of': regionals_date.strftime('%Y-%m'),
+            'as_of': regionals_as_of,
             'frequency': 'Weekly'
         }
     ]
-    
-    # Build complete data structure
-    # Load existing data to preserve deliveries_tile, guidance_tile, and regionals if present
-    existing_deliveries = None
-    existing_guidance = None
-    existing_regionals = None
-    existing_regional_carriers = None
-    existing_sources = None
-    existing_regionals_fetched_at = None
-    
-    if output_path.exists():
-        try:
-            existing = json.loads(output_path.read_text())
-            existing_deliveries = existing.get('deliveries_tile')
-            existing_guidance = existing.get('guidance_tile')
-            existing_sources = existing.get('sources')
-            existing_regionals_fetched_at = existing.get('regionals_fetched_at')
-            # Preserve regionals if it has real data (score > 0 and carriers)
-            if existing.get('regionals', {}).get('score', 0) > 0:
-                existing_regionals = existing.get('regionals')
-                existing_regional_carriers = existing.get('regional_carriers')
-        except Exception:
-            pass
-    
-    # Use existing regionals if available, otherwise use newly computed
-    final_regionals = existing_regionals if existing_regionals else regionals_data
-    final_regional_carriers = existing_regional_carriers if existing_regional_carriers else regional_carriers
-    final_regionals_fetched_at = (
-        existing_regionals_fetched_at
-        if existing_regionals and existing_regionals_fetched_at
-        else regionals_date.isoformat()
-    )
 
     # Prefer existing sources notes (e.g. 7-carrier regional note) when present
     final_sources = existing_sources if existing_sources else sources
+    # Keep BTS/FRED as_of current even when preserving source notes
+    for src in final_sources:
+        name = (src.get('name') or '')
+        if 'P-1(a)' in name:
+            src['as_of'] = majors_date.strftime('%Y-%m')
+        elif 'FRED' in name or 'CES4348100001' in name:
+            src['as_of'] = fred_series.index[-1].strftime('%Y-%m')
 
-    # Align newest history month to published headline (guidance + bonus overlay)
+    # Align newest history month to published headline (bonus overlay)
     full_history = apply_headline_scores(
         full_history,
         majors_data['score'],
@@ -356,7 +417,11 @@ def generate_latest_json(
     
     print(f"Published to {output_path}")
     print(f"  Majors: {majors_data['score']} ({majors_data['zone']})")
-    print(f"  Regionals: {final_regionals['score']} ({final_regionals['zone']}) {'[preserved]' if existing_regionals else '[computed]'}")
+    print(
+        f"  Regionals: {final_regionals['score']} ({final_regionals['zone']}) "
+        f"[recomputed base {final_regionals['base_score']} + "
+        f"bonus {final_regionals['bonus_boost']}]"
+    )
     print(f"  Guidance tile: {'preserved' if existing_guidance else 'placeholder'}")
     print(f"  Deliveries tile: {'preserved' if existing_deliveries else 'placeholder'}")
     print(f"  History: {len(full_history)} months (12m slice: {len(history_12m)})")
@@ -366,7 +431,7 @@ def generate_latest_json(
 
 
 if __name__ == '__main__':
-    # Load historical data
+    # Load historical data (must already include merged snapshots)
     print("Loading historical data...")
     bts = load_historical_bts()
     fred = load_historical_fred()
@@ -374,9 +439,9 @@ if __name__ == '__main__':
     
     print(f"BTS: {len(bts)} rows, through {bts['date'].max().strftime('%Y-%m')}")
     print(f"FRED: {len(fred)} months, through {fred.index[-1].strftime('%Y-%m')}")
-    print(f"Bonus: {bonus.shape}, through {bonus.index[-1].strftime('%Y-%m')}")
+    print(f"Bonus history: {bonus.shape}, through {bonus.index[-1].strftime('%Y-%m')}")
     
     # Generate latest.json
     output = generate_latest_json(bts, fred, bonus)
     
-    print(f"\n✓ Published to {output}")
+    print(f"\nPublished to {output}")

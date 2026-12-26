@@ -5,6 +5,11 @@ on:
     # Every Monday at 9 AM ET (2 PM UTC)
     - cron: '0 14 * * 1'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run alert email (log only; do not send)'
+        required: false
+        default: 'false'
 
 jobs:
   health-check:
@@ -21,17 +26,21 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install requests beautifulsoup4 lxml pyyaml playwright resend
+        pip install requests beautifulsoup4 lxml pyyaml playwright resend pandas
         playwright install chromium
     
     - name: Health check BTS
       id: bts
       run: |
-        python pipeline/fetch_bts.py 2>&1 | tee bts_health.log || echo "status=failed" >> $GITHUB_OUTPUT
-        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+        set +e
+        python pipeline/fetch_bts.py 2>&1 | tee bts_health.log
+        status=$?
+        set -e
+        if [ "$status" -eq 0 ]; then
           echo "status=ok" >> $GITHUB_OUTPUT
         else
           echo "status=failed" >> $GITHUB_OUTPUT
+          echo "BTS health check FAILED"
         fi
     
     - name: Health check FRED
@@ -39,21 +48,34 @@ jobs:
       env:
         FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       run: |
-        python pipeline/fetch_fred.py "$FRED_API_KEY" 2>&1 | tee fred_health.log || echo "status=failed" >> $GITHUB_OUTPUT
-        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+        set +e
+        if [ -z "$FRED_API_KEY" ]; then
+          echo "ERROR: FRED_API_KEY secret is not set" | tee fred_health.log
+          echo "status=failed" >> $GITHUB_OUTPUT
+          exit 0
+        fi
+        python pipeline/fetch_fred.py "$FRED_API_KEY" 2>&1 | tee fred_health.log
+        status=$?
+        set -e
+        if [ "$status" -eq 0 ]; then
           echo "status=ok" >> $GITHUB_OUTPUT
         else
           echo "status=failed" >> $GITHUB_OUTPUT
+          echo "FRED health check FAILED"
         fi
     
     - name: Health check regional pages
       id: regionals
       run: |
-        python pipeline/fetch_regionals.py --playwright 2>&1 | tee regionals_health.log || echo "status=failed" >> $GITHUB_OUTPUT
-        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+        set +e
+        python pipeline/fetch_regionals.py --playwright 2>&1 | tee regionals_health.log
+        status=$?
+        set -e
+        if [ "$status" -eq 0 ]; then
           echo "status=ok" >> $GITHUB_OUTPUT
         else
           echo "status=failed" >> $GITHUB_OUTPUT
+          echo "Regional pages health check FAILED (does not fail the job alone)"
         fi
     
     - name: Send alert if any source failed
@@ -65,15 +87,22 @@ jobs:
         BTS_STATUS: ${{ steps.bts.outputs.status }}
         FRED_STATUS: ${{ steps.fred.outputs.status }}
         REGIONALS_STATUS: ${{ steps.regionals.outputs.status }}
-        # Source breaks always try to email (script dry-runs if RESEND_API_KEY missing).
-        # Not gated by weekly gauge change detection.
-        DRY_RUN: 'false'
+        # Dry-run only when deliberately requested on manual dispatch.
+        DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' && 'true' || 'false' }}
       run: |
         echo "SOURCE BREAK DETECTED"
         echo "BTS: $BTS_STATUS"
         echo "FRED: $FRED_STATUS"
         echo "Regionals: $REGIONALS_STATUS"
+        echo "DRY_RUN=$DRY_RUN"
         python pipeline/send_source_alert.py
+
+    - name: Fail on official series break
+      if: always() && (steps.bts.outputs.status == 'failed' || steps.fred.outputs.status == 'failed')
+      run: |
+        echo "Official series health check failed (BTS and/or FRED)."
+        echo "BTS=${{ steps.bts.outputs.status }} FRED=${{ steps.fred.outputs.status }}"
+        exit 1
     
     - name: Upload health check logs
       if: always()

@@ -38,7 +38,8 @@ jobs:
     
     - name: Publish data
       run: |
-        # Regenerate latest.json (in production, this would copy from drafts/)
+        # Historical series are merged and committed by the weekly draft job
+        # when BTS/FRED update. Regenerate latest.json from those files.
         python pipeline/publish_data.py
         
         # Copy to data/published for history
@@ -50,7 +51,10 @@ jobs:
         git config user.name "V1 Report Bot"
         git config user.email "v1report@logifi.io"
         
-        git add site/public/data/latest.json data/published/
+        # Include merged historical series so the next weekly run scores fresh data.
+        git add site/public/data/latest.json site/public/data/history.csv \
+          data/published/ data/historical/p1a.csv data/historical/fred.csv \
+          data/majors_hiring_pace.json || true
         
         if git diff --staged --quiet; then
           echo "No changes to commit"
