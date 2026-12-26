@@ -44,20 +44,32 @@ jobs:
         cp site/public/data/latest.json data/drafts/published_before_run.json
     
     - name: Fetch BTS P-1(a)
-      env:
-        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       run: |
-        python pipeline/fetch_bts.py || echo "BTS fetch failed - will use latest historical"
+        # Fail loudly. Do not fall back to a silent weekly no-change commit.
+        python pipeline/fetch_bts.py
     
     - name: Fetch FRED
       env:
         FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       run: |
-        python pipeline/fetch_fred.py "$FRED_API_KEY" || echo "FRED fetch failed - will use latest historical"
+        if [ -z "$FRED_API_KEY" ]; then
+          echo "ERROR: FRED_API_KEY secret is not set"
+          exit 1
+        fi
+        python pipeline/fetch_fred.py "$FRED_API_KEY"
+
+    - name: Merge snapshots into historical
+      run: |
+        # Validate CSV/JSON snapshots and merge into data/historical before scoring.
+        python pipeline/merge_snapshots.py --require-both
     
     - name: Fetch regional pages
       run: |
-        python pipeline/fetch_regionals.py --playwright || echo "Regional fetch failed - will use latest historical"
+        # A single regional page failure does not block the official series path.
+        python pipeline/fetch_regionals.py --playwright || {
+          echo "WARNING: Regional fetch failed - continuing with last known regional carrier table"
+          echo "Regional page failure does not block BTS/FRED scoring."
+        }
     
     - name: Draft hiring pace (Part B)
       run: |
@@ -89,18 +101,37 @@ jobs:
       if: steps.changes.outputs.changed != 'True' && github.event.inputs.force_email != 'true'
       run: |
         # Restore last published content, then only bump checked_as_of.
+        # Historical merges from this run are still staged below so approved
+        # series updates are not discarded when scores happen not to move.
         cp data/drafts/published_before_run.json site/public/data/latest.json
         python pipeline/refresh_checked_as_of.py --latest site/public/data/latest.json
         git config user.name "V1 Report Bot"
         git config user.email "v1report@logifi.io"
-        git add site/public/data/latest.json
+        git add site/public/data/latest.json data/historical/p1a.csv data/historical/fred.csv
         if git diff --staged --quiet; then
-          echo "checked_as_of already current"
+          echo "checked_as_of already current and historical unchanged"
         else
           git commit -m "chore: weekly no-change check ($(date -u +%Y-%m-%d))"
           git push
         fi
         echo "No material changes. Skipped approval email. Published checked_as_of refresh."
+
+    - name: Persist historical merges for publish
+      if: steps.changes.outputs.changed == 'True' || github.event.inputs.force_email == 'true'
+      run: |
+        # data/drafts/ is gitignored. Commit merged historical series now so an
+        # approved Publish run scores the new BTS/FRED months, not stale CSVs.
+        # Do NOT publish site/public/data/latest.json here (approval still required).
+        git config user.name "V1 Report Bot"
+        git config user.email "v1report@logifi.io"
+        git add data/historical/p1a.csv data/historical/fred.csv
+        if git diff --staged --quiet; then
+          echo "Historical series already up to date"
+        else
+          git commit -m "data: merge weekly BTS/FRED snapshots ($(date -u +%Y-%m-%d))"
+          git push
+          echo "Committed merged historical series for upcoming publish approval"
+        fi
 
     - name: Send approval email (changes only)
       if: steps.changes.outputs.changed == 'True' || github.event.inputs.force_email == 'true'
@@ -113,7 +144,7 @@ jobs:
         DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || 'false' }}
         CHANGE_REASONS_FILE: data/drafts/change_report.json
       run: |
-        # Keep the draft reading for the email body.
+        # Keep the draft reading for the email body (not committed until approval).
         cp data/drafts/draft_latest.json site/public/data/latest.json
         if [ "$DRY_RUN" = "true" ]; then
           echo "DRY RUN MODE - Email would be sent to $V1_TO_EMAIL"
@@ -121,7 +152,7 @@ jobs:
         else
           DRY_RUN=false python pipeline/send_approval_email.py
         fi
-        echo "Material changes found. Approval email path used (no auto-publish)."
+        echo "Material changes found. Approval email path used (no auto-publish of latest.json)."
     
     - name: Save draft artifacts
       uses: actions/upload-artifact@v4
@@ -132,5 +163,7 @@ jobs:
           data/drafts/
           data/draft_hiring_pace.json
           data/majors_hiring_pace.json
+          data/historical/p1a.csv
+          data/historical/fred.csv
           data/snapshots/
         retention-days: 30

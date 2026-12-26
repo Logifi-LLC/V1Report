@@ -1,51 +1,51 @@
 {
-  "generated_at": "2026-12-21T22:22:51.837602",
-  "checked_as_of": "2026-12-21T22:22:51.837602",
-  "bts_as_of": "2026-09",
-  "fred_as_of": "2026-10",
+  "generated_at": "2026-12-26T13:54:56.382190",
+  "checked_as_of": "2026-12-26T13:54:56.382190",
+  "bts_as_of": "2026-10",
+  "fred_as_of": "2026-11",
   "regionals_fetched_at": "2026-11-27T22:02:31.747405",
   "majors": {
-    "score": 67.4,
+    "score": 69.0,
     "zone": "warm",
     "components": {
-      "employment_trend": 57.0,
+      "employment_trend": 60.2,
       "hiring_pace": 77.8,
       "employment_trend_weight": 0.5,
       "hiring_pace_weight": 0.5,
-      "bts_yoy_pctile": 60.9,
-      "fred_yoy_pctile": 53.2,
+      "bts_yoy_pctile": 63.2,
+      "fred_yoy_pctile": 57.2,
       "guidance_weight": 0.0,
       "guidance_percentile": 31.6,
-      "bts_scored_as_of": "2026-09",
-      "fred_scored_as_of": "2026-10",
-      "fred_series_latest": "2026-10",
-      "hiring_pace_as_of": "2026-11-18",
-      "employment_trend_as_of": "2026-09",
-      "fred_align_note": "Employment trend: BTS YoY and FRED YoY each scored against a fixed 1990-2019 reference. BTS month 2026-09; FRED month 2026-10 (BTS+1 when published)."
+      "bts_scored_as_of": "2026-10",
+      "fred_scored_as_of": "2026-11",
+      "fred_series_latest": "2026-11",
+      "hiring_pace_as_of": "2026-12-08",
+      "employment_trend_as_of": "2026-10",
+      "fred_align_note": "Employment trend: BTS YoY and FRED YoY each scored against a fixed 1990-2019 reference. BTS month 2026-10; FRED month 2026-11 (BTS+1 when published)."
     },
     "employment_trend": {
-      "score": 57.0,
-      "as_of": "2026-09",
-      "bts_as_of": "2026-09",
-      "fred_as_of": "2026-10",
-      "bts_yoy_pctile": 60.9,
-      "fred_yoy_pctile": 53.2
+      "score": 60.2,
+      "as_of": "2026-10",
+      "bts_as_of": "2026-10",
+      "fred_as_of": "2026-11",
+      "bts_yoy_pctile": 63.2,
+      "fred_yoy_pctile": 57.2
     },
     "hiring_pace": {
       "score": 77.8,
-      "as_of": "2026-11-18",
-      "annualized_hires": 5200.9,
+      "as_of": "2026-12-08",
+      "annualized_hires": 5210.8,
       "year": 2026,
       "carriers": [
         {
           "carrier": "DL",
-          "ytd_hires": 1869.0,
-          "as_of": "2026-11-10",
-          "annualized": 2172.6,
-          "source_url": "https://afm.aero/delta-air-lines-welcomes-53-new-pilots-in-november-2026-reaches-1869-hires",
+          "ytd_hires": 2045.0,
+          "as_of": "2026-12-08",
+          "annualized": 2182.5,
+          "source_url": "",
           "source_type": "union",
           "carried_forward": false,
-          "notes": "AFM (ALPA Delta MEC) report: 1,869 hires through Nov 10 2026"
+          "notes": "Delta pilots post on X: 2,045 hired through Dec 8, 2026"
         },
         {
           "carrier": "AA",
@@ -88,31 +88,30 @@
         "n_quarters": 26
       },
       "mean_note": "Raw mean is COVID-skewed; prefer median and typical range for description.",
-      "guidance_value_pct": 1.9167,
-      "guidance_statistic": "mean of derived midpoints",
+      "guidance_value_pct": 1.9166666666666667,
       "guidance_percentile": 31.6,
-      "score_raw": 67.4,
-      "score_rounded": 67.4,
-      "rounding_note": "Informational only. Majors score is 50% employment trend + 50% hiring pace; capacity guidance is not blended into the gauge.",
       "min_quarters_required": 12,
       "active": true,
-      "scored_in_majors": false
+      "scored_in_majors": false,
+      "score_raw": 69.0,
+      "score_rounded": 69.0,
+      "rounding_note": "Informational only. Majors score is 50% employment trend + 50% hiring pace; capacity guidance is not blended."
     }
   },
   "regionals": {
-    "score": 59.0,
+    "score": 46.8,
     "zone": "neutral",
-    "base_score": 58.5,
+    "base_score": 46.3,
     "bonus_boost": 0.5,
-    "yoy": 5.395622178690052,
-    "mom3": 0.8184087406053697,
-    "yoy_pct": 77.3109243697479,
-    "mom3_pct": 50.42016806722689,
+    "yoy": 4.390988927071393,
+    "mom3": 0.4510655063957314,
+    "yoy_pct": 68.0672268907563,
+    "mom3_pct": 36.97478991596638,
     "yoy_weight": 0.3,
     "mom3_weight": 0.7,
     "bonus_index_k": 5.0,
     "n_carriers_with_bonus": 3,
-    "empfte": 49498.0
+    "empfte": 49212.0
   },
   "regional_carriers": [
     {
@@ -1807,42 +1806,50 @@
     {
       "date": "2026-08-01",
       "month": "2026-08",
-      "majors": 66.0,
+      "majors": 66.1,
       "regionals": 62.8,
       "bts_majors_yoy_pct": 2.33,
       "bts_majors_mom3_pct": 0.3,
-      "fred_ces4348100001": 570.5,
+      "fred_ces4348100001": 571.4,
       "regionals_yoy_pct": 5.59,
       "data_as_of": "2026-08",
       "bts_as_of": "2026-08",
       "fred_as_of": "2026-09",
-      "employment_trend": 54.2,
+      "employment_trend": 54.5,
       "hiring_pace": 77.8
     },
     {
       "date": "2026-09-01",
       "month": "2026-09",
-      "majors": 67.4,
-      "regionals": 59.0,
+      "majors": 67.9,
+      "regionals": 58.5,
       "bts_majors_yoy_pct": 2.51,
       "bts_majors_mom3_pct": -0.22,
-      "fred_ces4348100001": 574.0,
+      "fred_ces4348100001": 575.2,
       "regionals_yoy_pct": 5.4,
       "data_as_of": "2026-09",
       "bts_as_of": "2026-09",
       "fred_as_of": "2026-10",
-      "employment_trend": 57.0,
+      "employment_trend": 58.0,
+      "hiring_pace": 77.8
+    },
+    {
+      "date": "2026-10-01",
+      "month": "2026-10",
+      "majors": 69.0,
+      "regionals": 46.8,
+      "bts_majors_yoy_pct": 2.76,
+      "bts_majors_mom3_pct": -0.26,
+      "fred_ces4348100001": 576.8,
+      "regionals_yoy_pct": 4.39,
+      "data_as_of": "2026-10",
+      "bts_as_of": "2026-10",
+      "fred_as_of": "2026-11",
+      "employment_trend": 60.2,
       "hiring_pace": 77.8
     }
   ],
   "history_12m": [
-    {
-      "date": "2025-10-01",
-      "majors": 32.9,
-      "regionals": 79.3,
-      "bts_as_of": "2025-10",
-      "fred_as_of": "2025-11"
-    },
     {
       "date": "2025-11-01",
       "majors": 32.9,
@@ -1908,17 +1915,24 @@
     },
     {
       "date": "2026-08-01",
-      "majors": 66.0,
+      "majors": 66.1,
       "regionals": 62.8,
       "bts_as_of": "2026-08",
       "fred_as_of": "2026-09"
     },
     {
       "date": "2026-09-01",
-      "majors": 67.4,
-      "regionals": 59.0,
+      "majors": 67.9,
+      "regionals": 58.5,
       "bts_as_of": "2026-09",
       "fred_as_of": "2026-10"
+    },
+    {
+      "date": "2026-10-01",
+      "majors": 69.0,
+      "regionals": 46.8,
+      "bts_as_of": "2026-10",
+      "fred_as_of": "2026-11"
     }
   ],
   "sources": [
@@ -1926,7 +1940,7 @@
       "name": "BTS Schedule P-1(a)",
       "description": "Monthly carrier employment (EMPFTE, all occupations)",
       "url": "https://www.transtats.bts.gov/Tables.asp?DB_ID=135&DB_Name=Air%20Carrier%20Financial%20Reports%20%28Form%2041%20Financial%20Data%29",
-      "as_of": "2026-09",
+      "as_of": "2026-10",
       "frequency": "Monthly",
       "notes": "All employees (not pilots only), ~6-week lag"
     },
@@ -1934,7 +1948,7 @@
       "name": "FRED CES4348100001",
       "description": "All Employees, Air Transportation (thousands, seasonally adjusted)",
       "url": "https://fred.stlouisfed.org/series/CES4348100001",
-      "as_of": "2026-10",
+      "as_of": "2026-11",
       "frequency": "Monthly",
       "notes": "Scored on BTS-aligned month; series latest may be newer."
     },
@@ -2039,6 +2053,5 @@
         "LUV": 3.5
       }
     }
-  },
-  "refresh_kind": "no_change"
+  }
 }

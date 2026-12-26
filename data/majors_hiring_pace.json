@@ -1,19 +1,19 @@
 {
   "year": 2026,
   "status": "approved",
-  "updated_at": "2026-11-28",
-  "notes": "Seeded Big-3 YTD pilot hires for Majors Part B. Prefer official, then union, then recruiter. Never use forum figures. Never scrape Vectors To Hired, FAPA, SkyWest, or Airbus pages.",
+  "updated_at": "2026-12-26",
+  "notes": "Dec 26 2026 refresh: Delta YTD hires updated to 2,045 through Dec 8 from Delta pilots post on X. UA and AA carried forward from prior sourced figures. Never scrape Vectors To Hired, FAPA, SkyWest, or Airbus pages.",
   "flags": [],
   "carriers": [
     {
       "carrier": "DL",
       "name": "Delta Air Lines",
-      "ytd_hires": 1869,
-      "as_of": "2026-11-10",
-      "source_url": "https://afm.aero/delta-air-lines-welcomes-53-new-pilots-in-november-2026-reaches-1869-hires",
+      "ytd_hires": 2045,
+      "as_of": "2026-12-08",
+      "source_url": "",
       "source_type": "union",
       "carried_forward": false,
-      "notes": "AFM (ALPA Delta MEC) report: 1,869 hires through Nov 10 2026"
+      "notes": "Delta pilots post on X: 2,045 hired through Dec 8, 2026"
     },
     {
       "carrier": "AA",

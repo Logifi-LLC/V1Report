@@ -29,7 +29,7 @@ from scoring_core import (  # noqa: E402
 
 
 class TestEmploymentTrendPartA:
-    def test_current_near_expected_57(self):
+    def test_current_near_expected_60(self):
         bts = load_historical_bts()
         fred = load_historical_fred()
         result = score_majors_employment_trend(bts, fred)
@@ -39,8 +39,8 @@ class TestEmploymentTrendPartA:
         print(f"  BTS pctile: {current['bts_yoy_pctile']:.1f}")
         print(f"  FRED pctile: {current['fred_yoy_pctile']:.1f}")
         assert 0 <= score <= 100
-        # Diagnosis expected ~57.0 with current vintage
-        assert abs(score - 57.0) < 1.5, f"Expected ~57.0, got {score:.1f}"
+        # Dec 26 2026 vintage (BTS through Oct 2026, FRED through Nov 2026)
+        assert abs(score - 60.2) < 1.5, f"Expected ~60.2, got {score:.1f}"
 
     def test_equal_weight_of_bts_and_fred(self):
         bts = load_historical_bts()
@@ -100,8 +100,8 @@ class TestMajorsBlend:
         print(f"\nMajors blend: {current['score']:.1f}")
         print(f"  Part A: {current['employment_trend']:.1f}")
         print(f"  Part B: {current['hiring_pace']:.1f}")
-        # Expected ~ (57 + 78) / 2 = 67.5
-        assert abs(float(current['score']) - 67.5) < 2.0
+        # Expected ~ (60.2 + 77.8) / 2 = 69.0
+        assert abs(float(current['score']) - 69.0) < 2.0
 
     def test_requires_both_halves(self):
         bts = load_historical_bts()
